@@ -20,10 +20,22 @@ import TypeScriptIcon from "@/components/icons/colored/TypeScriptIcon.astro";
 import StatisticsIcon from "@/components/icons/StatisticsIcon.astro";
 import LightBulbIcon from "@/components/icons/LightBulbIcon.astro";
 import PersonIcon from "@/components/icons/PersonIcon.astro";
-
+import ReactIcon from "@/components/icons/colored/ReactIcon.astro";
 
 export const experienceData: Experience[] = [
-
+  {
+    title: "experience.novasmart.title",
+    company: "Nova Smart Telecom",
+    description: "experience.novasmart.description",
+    logo: companiesLogo.novaSmartLogo,
+    date: "experience.novasmart.date",
+    stack: [
+      { title: "React 19", Icon: ReactIcon },
+      { title: "TypeScript", Icon: TypeScriptIcon },
+      { title: "Tailwind CSS", Icon: TailwindCSSIcon },
+      { title: "Supabase (RLS)", Icon: SupabaseIcon },
+    ],
+  },
   {
     title: "experience.lexia.title",
     company: "Lexia LegalTech S.A.C.",

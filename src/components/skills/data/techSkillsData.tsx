@@ -8,7 +8,9 @@ import {
   AndroidIcon,
   BootstrapIcon,
   NextIcon,
+  ReactIcon,
   TailwindIcon,
+  ViteIcon,
 } from "@/components/skills/icons/client-side";
 import {
   CSharpIcon,
@@ -19,6 +21,7 @@ import {
   KotlinIcon,
   PythonIcon,
   SQLLanguageIcon,
+  TypeScriptIcon,
 } from "@/components/skills/icons/languages";
 import {
   MongoIcon,
@@ -28,14 +31,17 @@ import {
 } from "@/components/skills/icons/databases";
 import {
   AwsIcon,
+  DockerIcon,
   FirebaseIcon,
+  SupabaseIcon,
   VercelIcon,
 } from "@/components/skills/icons/cloud-devops";
 import {
   AndroidStudioIcon,
+  AntigravityIcon,
   GitHubIcon,
   GitIcon,
-  IntellijIdeaIcon,
+  PostmanIcon,
   TerminalIcon,
   VisualStudioIcon,
 } from "@/components/skills/icons/tools-ides";
@@ -50,20 +56,21 @@ export const techSkillsData: Partial<Record<TranslationKey, TechGridItem[]>> = {
   ],
 
   "skills.categories.client": [
+    { Icon: ReactIcon, name: "React", tooltip: { color: "#61DAFB" } },
     { Icon: NextIcon, name: "Next.js", tooltip: { color: "#000000" } },
+    { Icon: ViteIcon, name: "Vite", tooltip: { color: "#646CFF" } },
     { Icon: TailwindIcon, name: "Tailwind CSS", tooltip: { color: "#06B6D4" } },
     { Icon: BootstrapIcon, name: "Bootstrap", tooltip: { color: "#563D7C" } },
     { Icon: AndroidIcon, name: "Android", tooltip: { color: "#a4c639" } },
   ],
 
   "skills.categories.languages": [
-    { Icon: PythonIcon, name: "Python", tooltip: { color: "#3776AB" } },
+    { Icon: TypeScriptIcon, name: "TypeScript", tooltip: { color: "#3178C6" } },
     { Icon: JavaScriptIcon, name: "JavaScript", tooltip: { color: "#f7df1e" } },
+    { Icon: PythonIcon, name: "Python", tooltip: { color: "#3776AB" } },
     { Icon: JavaIcon, name: "Java", tooltip: { color: "#007396" } },
     { Icon: KotlinIcon, name: "Kotlin", tooltip: { color: "#7F52FF" } },
     { Icon: CSharpIcon, name: "C#", tooltip: { color: "#68217A" } },
-    { Icon: HtmlIcon, name: "HTML", tooltip: { color: "#E34F26" } },
-    { Icon: CssIcon, name: "CSS", tooltip: { color: "#1572B6" } },
     { Icon: SQLLanguageIcon, name: "SQL", tooltip: { color: "#00bcf2" } },
   ],
 
@@ -75,17 +82,19 @@ export const techSkillsData: Partial<Record<TranslationKey, TechGridItem[]>> = {
   ],
 
   "skills.categories.cloud": [
+    { Icon: SupabaseIcon, name: "Supabase", tooltip: { color: "#3ECF8E" } },
     { Icon: AwsIcon, name: "AWS", tooltip: { color: "#FF9900" } },
     { Icon: FirebaseIcon, name: "Firebase", tooltip: { color: "#ffc24a" } },
     { Icon: VercelIcon, name: "Vercel", tooltip: { color: "#000000" } },
+    { Icon: DockerIcon, name: "Docker", tooltip: { color: "#2496ED" } },
   ],
 
   "skills.categories.tools": [
+    { Icon: AntigravityIcon, name: "Antigravity IDE", tooltip: { color: "#6366F1" } },
     { Icon: GitIcon, name: "Git", tooltip: { color: "#F05032" } },
     { Icon: GitHubIcon, name: "GitHub", tooltip: { color: "#181717" } },
     { Icon: TerminalIcon, name: "Terminal / CLI", tooltip: { color: "#323232" } },
     { Icon: VisualStudioIcon, name: "VS Code", tooltip: { color: "#007ACC" } },
-    { Icon: IntellijIdeaIcon, name: "IntelliJ IDEA", tooltip: { color: "#3068B1" } },
     { Icon: AndroidStudioIcon, name: "Android Studio", tooltip: { color: "#3DDC84" } },
   ],
 };

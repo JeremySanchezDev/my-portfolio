@@ -76,6 +76,12 @@ export const ui = {
     `,
     "experience.hult.date": "Concurrent with Lexia experience – 2025",
 
+    "experience.novasmart.title": "Full Stack Developer — Nova Smart Corporate Portal",
+    "experience.novasmart.description": `
+      Developed the comprehensive corporate portal for telecom (ISP) sales and operations management using <span class="text-accent">React 19</span>, <span class="text-accent">TypeScript</span>, <span class="text-accent">Tailwind CSS</span>, and <span class="text-accent">Supabase</span>. 
+      Built <span class="text-accent">real-time KPI dashboards</span> (sales, advisor rankings, area progress), a <span class="text-accent">multi-step sales workflow</span> with DNI/RUC API lookup and geolocation, a technical <span class="text-accent">installation assignment & status tracking system</span>, customer management, <span class="text-accent">facial biometric attendance tracking</span>, and <span class="text-accent">hierarchical role security (RLS)</span>.
+    `,
+    "experience.novasmart.date": "2026 – Present",
 
     "projects.title": "Projects",
     "projects.description": `
@@ -246,12 +252,21 @@ export const ui = {
     `,
     "experience.hult.date": "Simultáneo a experiencia en Lexia – 2025",
 
+    "experience.novasmart.title": "Desarrollador Full Stack — Portal Corporativo Nova Smart",
+    "experience.novasmart.description": `
+      Creé el portal corporativo integral de gestión operativa y comercial para telecomunicaciones (ISP) utilizando <span class="text-accent">React 19</span>, <span class="text-accent">TypeScript</span>, <span class="text-accent">Tailwind CSS</span> y <span class="text-accent">Supabase</span>. 
+      Desarrollé <span class="text-accent">dashboards de KPIs en tiempo real</span> (ventas, ranking de asesores y metas por área), un <span class="text-accent">módulo de ventas multi-paso</span> con consulta DNI/RUC vía API y geolocalización, flujo de <span class="text-accent">gestión e instalaciones</span> para técnicos, módulo de clientes, <span class="text-accent">control de asistencia biométrica facial</span> y un sistema de <span class="text-accent">permisos granulares jerárquicos (RLS)</span>.
+    `,
+    "experience.novasmart.date": "2026 – Presente",
 
     "projects.title": "Proyectos",
     "projects.description": `
       Una selección de <span class="text-accent">mis proyectos públicos</span> desarrollados con 
       <span class="text-accent">tecnologías modernas</span>, con código open-source e integraciones en la nube.
     `,
+    "projects.nova_smart.title": "Nova Smart Intranet",
+    "projects.nova_smart.description":
+      "Portal corporativo de gestión integral para telecomunicaciones. Incluye dashboards de KPIs en tiempo real, flujo multi-paso de ventas con búsqueda DNI/RUC y geolocalización, asignación de instalaciones para técnicos, módulo de clientes, biometría facial y permisos granulares (RLS).",
     "projects.mika.title": "Mika - Beauty Salon",
     "projects.mika.description":
       "Sitio web oficial para la campaña de empoderamiento femenino organizada por Mika Beauty Salon. El proyecto busca inspirar a las mujeres mediante el Heels Dance (también conocido como Strip Dance), promoviendo la autoestima, la sensualidad y el poder personal.",

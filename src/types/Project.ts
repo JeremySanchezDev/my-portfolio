@@ -11,7 +11,7 @@ export interface Project {
   description: TranslationKey;
   stack: TechStack[];
   image: ImageMetadata;
-  codeUrl: string;
+  codeUrl?: string;
   demoUrl: string;
   demoLabel?: TranslationKey;
 }

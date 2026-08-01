@@ -7,4 +7,4 @@ export { PhpStormIcon } from "./PhpStormIcon";
 export { GitLabIcon } from "./GitLabIcon";
 export { PostmanIcon } from "./PostmanIcon";
 export { TerminalIcon } from "./TerminalIcon";
-export { VirtualBoxIcon } from "./VirtualBoxIcon";
+export { VirtualBoxIcon } from "./VirtualBoxIcon";export { AntigravityIcon } from "./AntigravityIcon";
