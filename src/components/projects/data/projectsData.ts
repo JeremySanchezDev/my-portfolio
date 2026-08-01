@@ -16,6 +16,8 @@ import CodeIcon from "@/components/icons/CodeIcon.astro";
 import PythonIcon from "@/components/icons/colored/PythonIcon.astro";
 import BashIcon from "@/components/icons/colored/BashIcon.astro";
 
+import FirebaseIcon from "@/components/icons/colored/FirebaseIcon.astro";
+
 export const projectsData: Project[] = [
   {
     title: "projects.nova_smart.title",
@@ -36,18 +38,18 @@ export const projectsData: Project[] = [
     title: "projects.review_star.title",
     description: "projects.review_star.description",
     image: reviewStarImage,
-    demoUrl: "https://reviewstar-web.vercel.app/",
+    demoUrl: "https://review-star-web.vercel.app/",
     codeUrl: "https://github.com/JeremySanchezDev/ReviewStar",
     demoLabel: "projects.button.visit",
     stack: [
-      { title: "Next.js", Icon: NextIcon },
-      { title: "JavaScript", Icon: JavaScriptIcon },
-      { title: "TypeScript", Icon: TypeScriptIcon },
-      { title: "Tailwind CSS", Icon: TailwindCSSIcon },
-      { title: "Node.js", Icon: NodeIcon },
-      { title: "Nodemailer", Icon: EmailIcon },
-      { title: "Vercel", Icon: VercelIcon },
-      { title: "Backend (Express/MongoDB)", Icon: CodeIcon },
+      { title: "React 18", Icon: ReactIcon },
+      { title: "Vite", Icon: ViteIcon },
+      { title: "Tailwind CSS v4", Icon: TailwindCSSIcon },
+      { title: "Node.js (Express v5)", Icon: NodeIcon },
+      { title: "MongoDB & Mongoose", Icon: CodeIcon },
+      { title: "Firebase Auth", Icon: FirebaseIcon },
+      { title: "Cloudinary API", Icon: CodeIcon },
+      { title: "Wikipedia REST API", Icon: CodeIcon },
     ],
   },
   {

@@ -97,7 +97,7 @@ export const ui = {
       "A personal portfolio built with Astro and React, featuring i18n (English/Spanish), dark/light mode, responsive design, and CI/CD with GitHub Actions to GitHub Pages.",
     "projects.review_star.title": "ReviewStar",
     "projects.review_star.description":
-      "A full-stack platform for reviews and ratings. Built with a robust MERN stack, featuring secure JWT authentication, Cloudinary for image management.",
+      "A full-stack community review platform for entertainment (video games, movies, books, and tech). Features JWT & Google Auth, interactive filtered feed, dynamic likes and comments system, real-time Wikipedia REST API integration for daily trivia, and Cloudinary media storage.",
     "projects.sentinel.title": "Sentinel Detector — Deep Auditor",
     "projects.sentinel.description":
       "A security auditor and scanner CLI for Windows. Combines real-time heuristic analysis with AI validation to detect and clean malware, registry persistences, and malicious files, featuring a built-in cybersecurity expert chatbot.",
@@ -277,7 +277,7 @@ export const ui = {
 
     "projects.review_star.title": "ReviewStar",
     "projects.review_star.description":
-      "Plataforma FullStack para reseñas y calificaciones. Construida con un robusto stack MERN, incluye autenticación segura JWT, gestión de imágenes con Cloudinary.",
+      "Plataforma web full-stack de reseñas comunitarias sobre entretenimiento (videojuegos, cine, libros y tecnología). Cuenta con autenticación JWT y Google Auth, feed interactivo con filtros, sistema de me gusta y comentarios dinámicos, integración en tiempo real con la API de Wikipedia para efemérides del día y almacenamiento multimedia en Cloudinary.",
     "projects.sentinel.title": "Sentinel Detector — Deep Auditor",
     "projects.sentinel.description":
       "Auditor y escáner de seguridad para Windows en terminal. Combina análisis heurístico en tiempo real con Inteligencia Artificial para detectar y limpiar malware, persistencias y archivos maliciosos sin falsos positivos, además de incluir un chatbot experto en ciberseguridad.",
