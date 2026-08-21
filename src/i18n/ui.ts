@@ -36,11 +36,15 @@ export const ui = {
     "nav.about": "About",
     "nav.contact": "Contact",
     "home.intro": "Hello, I'm Jeremy",
-    "home.roles": ["Software Engineer", "FullStack Dev", "Jr Data Analyst"],
+    "home.roles": [
+      "Programmer Analyst",
+      "Jr Full Stack Dev",
+      "Jr Data Analyst",
+    ],
     "home.description": `
-      <span class="text-accent font-semibold">Programmer Analyst</span> passionate about creating technological solutions that solve real problems. <br />
-      I master languages like <span class="text-accent">Python</span> and <span class="text-accent">JavaScript</span>, relational databases like <span class="text-accent">PostgreSQL</span> and NoSQL like <span class="text-accent">MongoDB</span>, visualization tools, and agile methodologies like <span class="text-accent">Scrum</span>. <br />
-      Open to exploring and contributing to any branch of software development, from <span class="text-accent">clean code</span> to <span class="text-accent font-semibold">scalable solutions</span>.
+      <span class="text-accent font-semibold">Programmer Analyst</span> focused on software development and solving real-world problems efficiently. <br />
+      Proficient in technologies like <span class="text-accent">TypeScript, React, Node.js, and Python</span>, integrating databases like <span class="text-accent">PostgreSQL, Supabase, and MongoDB</span> alongside data analytics and visualization. <br />
+      Passionate about <span class="text-accent">best practices, security, and performance</span>, with the versatility to adapt and deliver value in <span class="text-accent font-semibold">any technological challenge</span>.
     `,
     "home.contact-me": "Contact me:",
     "home.download-cv": "Download My CV",
@@ -61,9 +65,9 @@ export const ui = {
     "experience.lexia.title": "Data Engineer Jr",
     "experience.lexia.description": `
       Prepared and organized data for an <span class="text-accent">AI-powered legal assistant</span>. 
-      Designed <span class="text-accent">PostgreSQL schemas</span> (tables, relationships, keys) to facilitate ingestion and subsequent visualization. 
-      Loaded initial datasets and optimized the database for charts and dashboards. 
-      Created <span class="text-accent">interactive dashboards</span> in Looker Studio connected to PostgreSQL, and developed clear visualizations to communicate insights and support decision-making. 
+      Designed <span class="text-accent">PostgreSQL schemas (PL/SQL)</span> (tables, relationships, keys) and implemented <span class="text-accent">ETL pipelines</span> to facilitate data ingestion, cleaning, and visualization. 
+      Loaded initial datasets and optimized the database for queries and reporting. 
+      Created <span class="text-accent">interactive dashboards</span> in <span class="text-accent">Power BI & Looker Studio</span> connected to PostgreSQL, communicating clear visual insights to support decision-making. 
       Implemented <span class="text-accent">web scraping</span> with Python and Node.js for automatic extraction of public data, collaborating in a team under Scrum methodology with daily Google Meet meetings.
     `,
     "experience.lexia.date": "December 2024 – April 2025",
@@ -76,10 +80,12 @@ export const ui = {
     `,
     "experience.hult.date": "Concurrent with Lexia experience – 2025",
 
-    "experience.novasmart.title": "Full Stack Developer — Nova Smart Corporate Portal",
+    "experience.novasmart.title": "Jr Full Stack Developer — Nova Smart Corporate Portal",
     "experience.novasmart.description": `
-      Developed the comprehensive corporate portal for telecom (ISP) sales and operations management using <span class="text-accent">React 19</span>, <span class="text-accent">TypeScript</span>, <span class="text-accent">Tailwind CSS</span>, and <span class="text-accent">Supabase</span>. 
-      Built <span class="text-accent">real-time KPI dashboards</span> (sales, advisor rankings, area progress), a <span class="text-accent">multi-step sales workflow</span> with DNI/RUC API lookup and geolocation, a technical <span class="text-accent">installation assignment & status tracking system</span>, customer management, <span class="text-accent">facial biometric attendance tracking</span>, and <span class="text-accent">hierarchical role security (RLS)</span>.
+      Led the full-stack design and development of an enterprise intranet and ERP using <span class="text-accent">React 19</span>, <span class="text-accent">TypeScript</span>, and <span class="text-accent">Tailwind CSS</span> on the frontend, alongside <span class="text-accent">Supabase (PostgreSQL / PL/SQL)</span> for backend services and data architecture, while coordinating in parallel the development of a <span class="text-accent">mobile app version</span> (sharing the same database and business rules) and a <span class="text-accent">static corporate website</span>. 
+      Built a modular platform that centralizes staff management through attendance tracking, interactive organizational charts, and a user self-service portal. 
+      Additionally, automated operations and logistics workflows by optimizing warehouse inventory control, vehicle fleet tracking, and field installation management, while integrating the commercial area to handle clients, sales pipelines, and goal tracking. 
+      To ensure security and operational insights, implemented Role-Based Access Control (<span class="text-accent">RBAC</span>), end-to-end internal audit trails, <span class="text-accent">interactive analytical dashboards</span>, and automated corporate report generation in <span class="text-accent">Excel and PDF</span> formats.
     `,
     "experience.novasmart.date": "2026 – Present",
 
@@ -88,19 +94,16 @@ export const ui = {
       A selection of <span class="text-accent">my public projects</span> built with modern 
       <span class="text-accent">technologies</span>, featuring open-source code and cloud integrations.
     `,
-    "projects.mika.title": "Mika - Beauty Salon",
-    "projects.mika.description":
-      "Official website for the women's empowerment campaign organized by Mika Beauty Salon. The project aims to inspire women through Heels Dance (also known as Strip Dance), promoting self-esteem, sensuality, and personal power.",
+    "projects.nova_smart.title": "Nova Smart Intranet",
+    "projects.nova_smart.description":
+      "Enterprise ecosystem with an ERP/intranet, web and mobile app; featuring real-time KPIs, logistics, fleet tracking, and RLS security.",
 
     "projects.portfolio.title": "Portfolio Website",
     "projects.portfolio.description":
-      "A personal portfolio built with Astro and React, featuring i18n (English/Spanish), dark/light mode, responsive design, and CI/CD with GitHub Actions to GitHub Pages.",
-    "projects.review_star.title": "ReviewStar",
-    "projects.review_star.description":
-      "A full-stack community review platform for entertainment (video games, movies, books, and tech). Features JWT & Google Auth, interactive filtered feed, dynamic likes and comments system, real-time Wikipedia REST API integration for daily trivia, and Cloudinary media storage.",
+      "Personal portfolio built with Astro and React, featuring English/Spanish i18n, dark/light mode, responsive UI, and GitHub Actions CI/CD.",
     "projects.sentinel.title": "Sentinel Detector — Deep Auditor",
     "projects.sentinel.description":
-      "A security auditor and scanner CLI for Windows. Combines real-time heuristic analysis with AI validation to detect and clean malware, registry persistences, and malicious files, featuring a built-in cybersecurity expert chatbot.",
+      "Cybersecurity auditor and CLI scanner for Windows. Combines heuristic analysis with AI to detect and clean malware and threats.",
 
     "projects.placeholder.title": "More Projects Coming Soon",
     "projects.placeholder.description":
@@ -117,42 +120,37 @@ export const ui = {
     `,
     "about.who.title-1": "Who I Am?",
     "about.who.description-1": `
-      <span class="text-accent">Programmer Analyst</span> passionate about creating useful software that solves real problems and generates value, regardless of the branch or technology.
+      <span class="text-accent">Programmer Analyst</span> passionate about creating useful software that solves real problems and generates value, with the versatility to adapt and contribute across any branch of software development.
     `,
     "about.who.title-2": "My Approach",
     "about.who.description-2": `
-      I like building practical solutions with <span class="text-accent">clean code</span>, <span class="text-accent">good design</span>, and <span class="text-accent">teamwork</span>. 
-      I adapt quickly to different challenges: from prototypes and development to data organization and technical leadership.
+      I combine strong analytical fundamentals with modern software practices: <span class="text-accent">clean code</span>, <span class="text-accent">solid architecture</span>, and <span class="text-accent">collaborative teamwork</span>. I adapt quickly to technical challenges ranging from database modeling and backend systems to interactive web applications.
     `,
     "about.personal.name": "Name",
     "about.personal.place": "Place of Birth",
     "about.personal.education": "Education",
     "about.timeline.foundation.title": "Foundation: Technical Training",
     "about.timeline.foundation.desc": `
-      <span class="font-medium text-accent">Programmer Analyst</span>. 
-      Developing a solid foundation in programming (Python, JavaScript, etc.), databases, and analytical thinking to tackle any type of technological project.
+      <span class="font-medium text-accent">Programmer Analyst Background</span>. Solid foundation in software engineering, algorithmic logic, relational databases, and analytical thinking to tackle any technological project.
     `,
 
     "about.timeline.transition.title": "First Practical Steps",
     "about.timeline.transition.desc": `
-      I quickly moved from theoretical learning to real practice: working on data preparation, product prototyping, and collaboration in multidisciplinary teams.
+      Rapid transition to industry practice: building data pipelines (web scraping), data modeling, UI/UX prototyping, and agile team collaboration.
     `,
 
     "about.timeline.growth.title": "Growth: Simultaneous Experience and Leadership",
     "about.timeline.growth.desc": `
-      I worked simultaneously as a <span class="text-accent"> Data Engineer Jr</span> on a legal assistant project and as 
-      <span class="text-accent">CTO</span> at Hult Prize 2025 (MyPersonnel), leading technical vision and team prototyping.
+      Simultaneously worked as a <span class="text-accent">Data Engineer Jr</span> designing PostgreSQL schemas & analytics for a legal assistant, and as <span class="text-accent">CTO</span> at Hult Prize 2025 leading technical architecture and prototyping.
     `,
 
-    "about.timeline.focus.title": "Current Focus: Versatility and Useful Solutions",
+    "about.timeline.focus.title": "Current Focus: Enterprise Systems & Full Stack",
     "about.timeline.focus.desc": `
-      Today I focus on creating software that works well and brings real value, with flexibility to work in any area: 
-      web development, mobile, data, backend, or whatever the project needs.
+      Building modern enterprise platforms and intranets with <span class="text-accent">React 19, TypeScript, and Supabase</span>, integrating granular RBAC security, database performance tuning, and operational workflows.
     `,
 
     "about.closing": `
-      More than specializing in just one thing, I am motivated to <span class="font-semibold text-accent">learn continuously</span> and 
-      <span class="font-semibold text-accent">build practical solutions</span> that adapt to every need and context.
+      Rather than limiting myself to a single role, I am motivated to <span class="font-semibold text-accent">learn continuously</span> and <span class="font-semibold text-accent">build practical, scalable solutions</span> that adapt to any need, technology, and context.
     `,
 
     "contact.title": "Contact Me!",
@@ -189,7 +187,7 @@ export const ui = {
     "contact.form.error": "Something went wrong. Please try again.",
 
     "footer.description":
-      "Programmer Analyst | Exploring and building in any branch of development",
+      "Programmer Analyst & Jr Full Stack Dev | Building scalable, high-impact software solutions",
     "footer.copyright": "Jeremy Sánchez. All rights reserved.",
   },
   es: {
@@ -209,14 +207,14 @@ export const ui = {
     "nav.contact": "Contacto",
     "home.intro": "Hola, soy Jeremy",
     "home.roles": [
-      "Ingeniero de Software",
-      "Dev FullStack",
+      "Analista Programador",
+      "Dev Full Stack Jr",
       "Analista de Datos Jr",
     ],
     "home.description": `
-      <span class="text-accent font-semibold">Analista Programador</span> apasionado por crear soluciones tecnológicas que resuelvan problemas reales. <br />
-      Domino lenguajes como <span class="text-accent">Python</span> y <span class="text-accent">JavaScript</span>, bases de datos relacionales como <span class="text-accent">PostgreSQL</span> y NoSQL como <span class="text-accent">MongoDB</span>, herramientas de visualización y metodologías ágiles como <span class="text-accent">Scrum</span>. <br />
-      Abierto a explorar y contribuir en cualquier rama del desarrollo de software, desde <span class="text-accent">código limpio</span> hasta <span class="text-accent font-semibold">soluciones escalables</span>.
+      <span class="text-accent font-semibold">Analista Programador</span> enfocado en el desarrollo de software y la resolución eficiente de problemas reales. <br />
+      Domino tecnologías como <span class="text-accent">TypeScript, React, Node.js y Python</span>, integrando bases de datos como <span class="text-accent">PostgreSQL, Supabase y MongoDB</span> junto a analítica y visualización de datos. <br />
+      Apasionado por las <span class="text-accent">buenas prácticas, seguridad y rendimiento</span>, con la versatilidad para adaptarme y aportar valor en <span class="text-accent font-semibold">cualquier reto tecnológico</span>.
     `,
     "home.contact-me": "Contáctame:",
     "home.download-cv": "Descarga mi CV",
@@ -237,9 +235,9 @@ export const ui = {
     "experience.lexia.title": "Data Engineer Jr",
     "experience.lexia.description": `
       Preparé y organicé datos para un <span class="text-accent">asistente legal potenciado con IA</span>. 
-      Diseñé <span class="text-accent">schemas en PostgreSQL</span> (tablas, relaciones, claves) para facilitar ingestión y visualización posterior. 
-      Cargué datasets iniciales y optimicé la base para gráficos y dashboards. 
-      Creé <span class="text-accent">dashboards interactivos</span> en Looker Studio conectados a PostgreSQL, y desarrollé visualizaciones claras para comunicar insights y apoyar la toma de decisiones. 
+      Diseñé <span class="text-accent">schemas en PostgreSQL (PL/SQL)</span> (tablas, relaciones, claves) e implementé procesos de <span class="text-accent">ETL</span> para facilitar la ingesta, limpieza y visualización posterior. 
+      Cargué datasets iniciales y optimicé la base de datos para consultas analíticas. 
+      Creé <span class="text-accent">dashboards interactivos</span> en <span class="text-accent">Power BI y Looker Studio</span> conectados a PostgreSQL, comunicando métricas clave para apoyar la toma de decisiones. 
       Implementé <span class="text-accent">web scraping</span> con Python y Node.js para extracción automática de datos públicos, colaborando en equipo bajo metodología Scrum con reuniones diarias por Google Meet.
     `,
     "experience.lexia.date": "Diciembre 2024 – Abril 2025",
@@ -252,10 +250,12 @@ export const ui = {
     `,
     "experience.hult.date": "Simultáneo a experiencia en Lexia – 2025",
 
-    "experience.novasmart.title": "Desarrollador Full Stack — Portal Corporativo Nova Smart",
+    "experience.novasmart.title": "Programador Full Stack Jr — Portal Corporativo Nova Smart",
     "experience.novasmart.description": `
-      Creé el portal corporativo integral de gestión operativa y comercial para telecomunicaciones (ISP) utilizando <span class="text-accent">React 19</span>, <span class="text-accent">TypeScript</span>, <span class="text-accent">Tailwind CSS</span> y <span class="text-accent">Supabase</span>. 
-      Desarrollé <span class="text-accent">dashboards de KPIs en tiempo real</span> (ventas, ranking de asesores y metas por área), un <span class="text-accent">módulo de ventas multi-paso</span> con consulta DNI/RUC vía API y geolocalización, flujo de <span class="text-accent">gestión e instalaciones</span> para técnicos, módulo de clientes, <span class="text-accent">control de asistencia biométrica facial</span> y un sistema de <span class="text-accent">permisos granulares jerárquicos (RLS)</span>.
+      Lideré el diseño y desarrollo full-stack de una intranet y ERP empresarial utilizando <span class="text-accent">React 19</span>, <span class="text-accent">TypeScript</span> y <span class="text-accent">Tailwind CSS</span> en el frontend, junto a <span class="text-accent">Supabase (PostgreSQL / PL/SQL)</span> para la arquitectura de datos y backend, coordinando en paralelo el desarrollo de una <span class="text-accent">versión móvil</span> (compartiendo la misma base de datos y reglas de negocio) y una <span class="text-accent">web estática institucional</span>. 
+      Desarrollé una plataforma modular que unifica la gestión de colaboradores mediante el registro de asistencias, organigramas interactivos y un portal de autoservicio para el usuario. 
+      Asimismo, automaticé los flujos de operaciones y logística optimizando el control de inventarios en almacén, el seguimiento de la flota vehicular y la coordinación de instalaciones técnicas en campo, integrando a su vez el área comercial para el seguimiento de clientes, ventas y cumplimiento de metas. 
+      Para garantizar la seguridad y el análisis operativo, implementé control de accesos basado en roles (<span class="text-accent">RBAC</span>), trazabilidad completa por auditoría interna, <span class="text-accent">dashboards analíticos interactivos</span> y módulos de exportación automatizada de reportes corporativos en <span class="text-accent">Excel y PDF</span>.
     `,
     "experience.novasmart.date": "2026 – Presente",
 
@@ -266,21 +266,15 @@ export const ui = {
     `,
     "projects.nova_smart.title": "Nova Smart Intranet",
     "projects.nova_smart.description":
-      "Portal corporativo de gestión integral para telecomunicaciones. Incluye dashboards de KPIs en tiempo real, flujo multi-paso de ventas con búsqueda DNI/RUC y geolocalización, asignación de instalaciones para técnicos, módulo de clientes, biometría facial y permisos granulares (RLS).",
-    "projects.mika.title": "Mika - Beauty Salon",
-    "projects.mika.description":
-      "Sitio web oficial para la campaña de empoderamiento femenino organizada por Mika Beauty Salon. El proyecto busca inspirar a las mujeres mediante el Heels Dance (también conocido como Strip Dance), promoviendo la autoestima, la sensualidad y el poder personal.",
+      "Ecosistema con portal ERP/Intranet, web y app móvil; dashboards de KPIs, control de almacén, flota vehicular y seguridad RLS.",
 
     "projects.portfolio.title": "Mi Portafolio",
     "projects.portfolio.description":
-      "Un portafolio personal construido con Astro y React, con soporte i18n (inglés/español), modo oscuro/claro, diseño responsive y CI/CD con GitHub Actions a GitHub Pages.",
+      "Portafolio personal con Astro y React, soporte i18n inglés/español, modo oscuro/claro, diseño responsive y CI/CD con GitHub Actions.",
 
-    "projects.review_star.title": "ReviewStar",
-    "projects.review_star.description":
-      "Plataforma web full-stack de reseñas comunitarias sobre entretenimiento (videojuegos, cine, libros y tecnología). Cuenta con autenticación JWT y Google Auth, feed interactivo con filtros, sistema de me gusta y comentarios dinámicos, integración en tiempo real con la API de Wikipedia para efemérides del día y almacenamiento multimedia en Cloudinary.",
     "projects.sentinel.title": "Sentinel Detector — Deep Auditor",
     "projects.sentinel.description":
-      "Auditor y escáner de seguridad para Windows en terminal. Combina análisis heurístico en tiempo real con Inteligencia Artificial para detectar y limpiar malware, persistencias y archivos maliciosos sin falsos positivos, además de incluir un chatbot experto en ciberseguridad.",
+      "Auditor y escáner de ciberseguridad CLI para Windows. Integra análisis heurístico con IA para detectar y limpiar malware y amenazas.",
 
     "projects.placeholder.title": "Más proyectos próximamente",
     "projects.placeholder.description":
@@ -297,13 +291,12 @@ export const ui = {
     `,
     "about.who.title-1": "¿Quién soy?",
     "about.who.description-1": `
-      <span class="text-accent"> Analista Programador </span>  apasionado por crear software útil que resuelva problemas reales y genere valor, sin importar la rama o tecnología.
+      <span class="text-accent">Analista Programador</span> apasionado por crear soluciones tecnológicas útiles que resuelvan problemas reales y generen valor, con la versatilidad de adaptarme y construir en cualquier rama del desarrollo de software.
     `,
 
     "about.who.title-2": "Mi enfoque",
     "about.who.description-2": `
-      Me gusta construir soluciones prácticas con <span class="text-accent">código limpio</span>, <span class="text-accent">buen diseño</span> y <span class="text-accent">trabajo en equipo</span>. 
-      Me adapto rápido a diferentes retos: desde prototipos y desarrollo hasta organización de datos y liderazgo técnico.
+      Combino una sólida base analítica con ingeniería de software moderna: <span class="text-accent">código limpio</span>, <span class="text-accent">arquitectura escalable</span> y <span class="text-accent">trabajo colaborativo</span>. Me adapto rápidamente a desafíos técnicos diversos, desde el diseño y seguridad de bases de datos hasta sistemas web interactivos.
     `,
 
     "about.personal.name": "Nombre",
@@ -312,30 +305,26 @@ export const ui = {
 
     "about.timeline.foundation.title": "Base: Formación Técnica",
     "about.timeline.foundation.desc": `
-      <span class="font-medium text-accent">Analista Programador</span>. 
-      Desarrollando una base sólida en programación (Python, JavaScript, etc.), bases de datos y pensamiento analítico para abordar cualquier tipo de proyecto tecnológico.
+      <span class="font-medium text-accent">Formación como Analista Programador</span>. Bases sólidas en ingeniería de software, lógica algorítmica, bases de datos relacionales y pensamiento estructurado para abordar cualquier proyecto tecnológico.
     `,
 
     "about.timeline.transition.title": "Primeros pasos prácticos",
     "about.timeline.transition.desc": `
-      Pasé rápidamente del aprendizaje teórico a la práctica real: trabajé en preparación de datos, prototipado de productos y colaboración en equipos multidisciplinarios.
+      Transición ágil al entorno profesional: desarrollo de extracción de datos (web scraping), modelado de datos, prototipado UI/UX y creación de soluciones funcionales en equipo bajo metodologías ágiles.
     `,
 
     "about.timeline.growth.title": "Crecimiento: Experiencia simultánea y liderazgo",
     "about.timeline.growth.desc": `
-      Trabajé al mismo tiempo como <span class="text-accent">Data Engineer Jr</span> en un proyecto de asistente legal y como 
-      <span class="text-accent">CTO</span> en Hult Prize 2025 (MyPersonnel), liderando visión técnica y prototipado en equipo.
+      Trabajé simultáneamente como <span class="text-accent">Data Engineer Jr</span> diseñando esquemas y analítica en PostgreSQL para un asistente legal, y como <span class="text-accent">CTO</span> en Hult Prize 2025 liderando la arquitectura y prototipado técnico.
     `,
 
-    "about.timeline.focus.title": "Enfoque actual: Versatilidad y soluciones útiles",
+    "about.timeline.focus.title": "Enfoque actual: Sistemas Empresariales & Full Stack",
     "about.timeline.focus.desc": `
-      Hoy me centro en crear software que funcione bien y aporte valor real, con flexibilidad para trabajar en cualquier área: 
-      desarrollo web, móvil, datos, backend o lo que necesite el proyecto.
+      Desarrollo activo de plataformas empresariales e intranets con <span class="text-accent">React 19, TypeScript y Supabase</span>, integrando seguridad granular (RBAC), optimización de rendimiento y módulos de gestión operativa integral.
     `,
 
     "about.closing": `
-      Más que especializarme en una sola cosa, me motiva <span class="font-semibold text-accent">aprender continuamente</span> y 
-      <span class="font-semibold text-accent">construir soluciones prácticas</span> que se adapten a cada necesidad y contexto.
+      Más que limitarme a una sola área, me motiva <span class="font-semibold text-accent">aprender continuamente</span> y <span class="font-semibold text-accent">construir soluciones prácticas y escalables</span> que se adapten a cada necesidad, tecnología y contexto.
     `,
 
     "contact.title": "¡Contáctame!",
@@ -373,7 +362,7 @@ export const ui = {
     "contact.form.error": "Algo salió mal. Por favor, inténtalo de nuevo.",
 
     "footer.description":
-      "Analista Programador | Explorando y construyendo en cualquier rama del desarrollo",
+      "Analista Programador & Dev Full Stack Jr | Creando soluciones de software escalables y de alto impacto",
     "footer.copyright": "Jeremy Sánchez. Todos los derechos reservados.",
   },
 } as const;

@@ -33,7 +33,7 @@ export const experienceData: Experience[] = [
       { title: "React 19", Icon: ReactIcon },
       { title: "TypeScript", Icon: TypeScriptIcon },
       { title: "Tailwind CSS", Icon: TailwindCSSIcon },
-      { title: "Supabase (RLS)", Icon: SupabaseIcon },
+      { title: "Supabase (PL/SQL & RLS)", Icon: SupabaseIcon },
     ],
   },
   {
@@ -43,10 +43,10 @@ export const experienceData: Experience[] = [
     logo: companiesLogo.lexiaLogo,
     date: "experience.lexia.date",
     stack: [
-      { title: "PostgreSQL", Icon: PostgreSQLIcon },
-      { title: "Python", Icon: PythonIcon },
+      { title: "PostgreSQL (PL/SQL)", Icon: PostgreSQLIcon },
+      { title: "Python (ETL)", Icon: PythonIcon },
       { title: "Node.js", Icon: NodeIcon },
-      { title: "Looker Studio", Icon: StatisticsIcon },
+      { title: "Power BI & Looker", Icon: StatisticsIcon },
       { title: "Scrum", Icon: PersonIcon },
     ],
   },

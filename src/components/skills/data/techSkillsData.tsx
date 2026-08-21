@@ -6,6 +6,7 @@ import {
 } from "@/components/skills/icons/server-side";
 import {
   AndroidIcon,
+  AstroIcon,
   BootstrapIcon,
   NextIcon,
   ReactIcon,
@@ -42,6 +43,7 @@ import {
   GitHubIcon,
   GitIcon,
   PostmanIcon,
+  PowerBIIcon,
   TerminalIcon,
   VisualStudioIcon,
 } from "@/components/skills/icons/tools-ides";
@@ -56,6 +58,7 @@ export const techSkillsData: Partial<Record<TranslationKey, TechGridItem[]>> = {
   ],
 
   "skills.categories.client": [
+    { Icon: AstroIcon, name: "Astro", tooltip: { color: "#ff5d01" } },
     { Icon: ReactIcon, name: "React", tooltip: { color: "#61DAFB" } },
     { Icon: NextIcon, name: "Next.js", tooltip: { color: "#000000" } },
     { Icon: ViteIcon, name: "Vite", tooltip: { color: "#646CFF" } },
@@ -75,7 +78,7 @@ export const techSkillsData: Partial<Record<TranslationKey, TechGridItem[]>> = {
   ],
 
   "skills.categories.databases": [
-    { Icon: PostgreSQLIcon, name: "PostgreSQL", tooltip: { color: "#336791" } },
+    { Icon: PostgreSQLIcon, name: "PostgreSQL (PL/SQL)", tooltip: { color: "#336791" } },
     { Icon: MongoIcon, name: "MongoDB", tooltip: { color: "#499D4A" } },
     { Icon: SqlServerIcon, name: "SQL Server", tooltip: { color: "#000000" } },
     { Icon: SQLiteIcon, name: "SQLite", tooltip: { color: "#0f7fcc" } },
@@ -90,6 +93,7 @@ export const techSkillsData: Partial<Record<TranslationKey, TechGridItem[]>> = {
   ],
 
   "skills.categories.tools": [
+    { Icon: PowerBIIcon, name: "Power BI (ETL)", tooltip: { color: "#F2C811" } },
     { Icon: AntigravityIcon, name: "Antigravity IDE", tooltip: { color: "#6366F1" } },
     { Icon: GitIcon, name: "Git", tooltip: { color: "#F05032" } },
     { Icon: GitHubIcon, name: "GitHub", tooltip: { color: "#181717" } },
