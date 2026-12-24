@@ -12,18 +12,23 @@ const imagenes = Object.values(import.meta.glob<{ default: ImageMetadata }>("../
 
   <ul class="carrusel" aria-label={t.titulo}>
     {
-      t.lista.map(([nombre, emisor, fecha], i) => (
+      t.lista.map(([nombre, emisor, fecha], i) => {
+        const enlace = enlacesCertificados[i];
+        const Tarjeta = enlace ? "a" : "div";
+        const abrir = enlace ? { href: enlace, target: "_blank", rel: "noopener", "aria-label": `${t.ver}: ${nombre}, ${emisor}, ${fecha}` } : {};
+        return (
         <li>
-          <a href={enlacesCertificados[i]} target="_blank" rel="noopener" aria-label={`${t.ver}: ${nombre}, ${emisor}, ${fecha}`}>
+          <Tarjeta class="tarjeta" {...abrir}>
             <span class="papel">
               <Image src={imagenes[i]} alt="" widths={[420, 700, 1000]} sizes="(max-width: 640px) 76vw, 33rem" format="avif" quality={58} draggable="false" />
             </span>
             <b>{nombre}</b>
             <span>{emisor}</span>
             <span>{fecha}</span>
-          </a>
+          </Tarjeta>
         </li>
-      ))
+        );
+      })
     }
   </ul>
   <div class="acciones">
@@ -68,7 +73,7 @@ const imagenes = Object.values(import.meta.glob<{ default: ImageMetadata }>("../
     flex: 0 0 var(--ancho);
     scroll-snap-align: center;
   }
-  li a {
+  .tarjeta {
     display: grid;
     justify-items: center;
     text-decoration: none;
@@ -94,7 +99,7 @@ const imagenes = Object.values(import.meta.glob<{ default: ImageMetadata }>("../
   b {
     font: 700 var(--t-m) / 1.2 var(--titulo);
   }
-  li a > span:not(.papel) {
+  .tarjeta > span:not(.papel) {
     color: #f0e2e4;
     font-size: 1.05rem;
   }

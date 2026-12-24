@@ -14,12 +14,12 @@ export const enlaces = {
 
 const drive = (id: string) => `https://drive.google.com/file/d/${id}/view?usp=sharing`;
 
-/* El orden es el del CV: cada enlace abre su certificado. */
+/* El orden es el del CV: cada enlace abre su certificado. Con null la tarjeta se ve, pero no abre nada. */
 const certificados = [
   drive("1tcHOg2OLRC_VYKVFolcNG9qf-Kyi_tYi"),
   drive("1p1pTi9zo7HnNs-aG3GdM-btNiJho8fUC"),
   drive("1nLVCiIKMlyk7t2VBbcLyW5d6-uFTv6tF"),
-  drive("1Zn_0a_-KkRofEAGuXCX4Qa7ZctwveMSf"),
+  null, // UNICOC, sin enlace por ahora
   drive("1yySUH3_523I81SUpguptnuNl-5bMndbe"),
   drive("1d8XDEY0S3E-XZm61VUAwMhF-A5gLBpap"),
 ];
