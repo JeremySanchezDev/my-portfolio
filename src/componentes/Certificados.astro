@@ -4,6 +4,8 @@ import { contenido, enlaces, enlacesCertificados, type Idioma } from "../conteni
 const { idioma } = Astro.props as { idioma: Idioma };
 const t = contenido[idioma].certificados;
 const imagenes = Object.values(import.meta.glob<{ default: ImageMetadata }>("../assets/certificados/*.webp", { eager: true })).map((m) => m.default);
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const abrir = (enlace: string) => (enlace.startsWith("https") ? enlace : base + enlace);
 ---
 
 <section class="bloque" id="certificados" data-paleta="certificados">
@@ -12,23 +14,18 @@ const imagenes = Object.values(import.meta.glob<{ default: ImageMetadata }>("../
 
   <ul class="carrusel" aria-label={t.titulo}>
     {
-      t.lista.map(([nombre, emisor, fecha], i) => {
-        const enlace = enlacesCertificados[i];
-        const Tarjeta = enlace ? "a" : "div";
-        const abrir = enlace ? { href: enlace, target: "_blank", rel: "noopener", "aria-label": `${t.ver}: ${nombre}, ${emisor}, ${fecha}` } : {};
-        return (
+      t.lista.map(([nombre, emisor, fecha], i) => (
         <li>
-          <Tarjeta class="tarjeta" {...abrir}>
+          <a class="tarjeta" href={abrir(enlacesCertificados[i])} target="_blank" rel="noopener" aria-label={`${t.ver}: ${nombre}, ${emisor}, ${fecha}`}>
             <span class="papel">
               <Image src={imagenes[i]} alt="" widths={[420, 700, 1000]} sizes="(max-width: 640px) 76vw, 33rem" format="avif" quality={58} draggable="false" />
             </span>
             <b>{nombre}</b>
             <span>{emisor}</span>
             <span>{fecha}</span>
-          </Tarjeta>
+          </a>
         </li>
-        );
-      })
+      ))
     }
   </ul>
   <div class="acciones">
