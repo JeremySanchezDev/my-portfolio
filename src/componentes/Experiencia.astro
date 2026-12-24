@@ -6,99 +6,137 @@ const c = t.carrera;
 ---
 
 <section class="bloque" id="experiencia" data-paleta="experiencia">
-  <div class="centro">
-    <h2>{t.titulo}</h2>
+  <h2>{t.titulo}</h2>
 
-    <article>
+  <article class="tablero nova">
+    <header>
+      <p class="fecha">{t.nova.fecha}</p>
       <h3>{t.nova.empresa}</h3>
       <p class="cargo">{t.nova.cargo}</p>
-      <p class="tenue">{t.nova.fecha}</p>
-      <p class="entrada">{t.nova.resumen}</p>
+      <p class="resumen">{t.nova.resumen}</p>
+    </header>
 
-      <div class="carrera" data-idioma={idioma}>
+    <div class="carrera">
+      <div>
         <h4>{c.titulo}</h4>
-        <p class="tenue">{c.texto}</p>
+        <p>{c.texto}</p>
+        <button class="boton lleno" type="button" data-boton={c.boton} data-corriendo={c.corriendo} data-repetir={c.repetir}>{c.boton}</button>
+      </div>
+      <div>
         <div class="pista" aria-hidden="true">
           <span>{c.antes}</span>
-          <div class="via"><i class="lenta"></i></div>
           <output class="reloj-antes">0.0 s</output>
+          <div class="via"><i class="lenta"></i></div>
           <span>{c.despues}</span>
-          <div class="via"><i class="rapida"></i></div>
           <output class="reloj-despues">0 ms</output>
+          <div class="via"><i class="rapida"></i></div>
         </div>
-        <button class="boton lleno" type="button" data-boton={c.boton} data-corriendo={c.corriendo} data-repetir={c.repetir}>{c.boton}</button>
         <p class="final" aria-live="polite" data-final={c.final} data-nota={c.nota}>{c.nota}</p>
       </div>
-
-      <dl class="logros">
-        {t.nova.logros.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}
-      </dl>
-    </article>
-
-    <div class="otros">
-      {
-        t.otros.map((o) => (
-          <article>
-            <h3>{o.empresa}</h3>
-            <p class="cargo">{o.cargo}</p>
-            <p class="tenue">{o.fecha}</p>
-            <p class="detalle">{o.texto}</p>
-          </article>
-        ))
-      }
     </div>
+
+    <dl class="logros">
+      {t.nova.logros.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}
+    </dl>
+  </article>
+
+  <div class="tablero otros">
+    {
+      t.otros.map((o) => (
+        <article>
+          <p class="fecha">{o.fecha}</p>
+          <h3>{o.empresa}</h3>
+          <p class="cargo">{o.cargo}</p>
+          <p class="detalle">{o.texto}</p>
+        </article>
+      ))
+    }
   </div>
 </section>
 
 <style>
-  h3 {
-    font-size: var(--t-l);
+  /* Cada empleo es un tablero: las líneas de dentro son el fondo que asoma entre las celdas. */
+  .tablero {
+    --celda: #140b16;
+    display: grid;
+    gap: 1.5px;
+    max-width: 74rem;
+    margin: clamp(2.5rem, 6vw, 4rem) auto 0;
+    border: 1.5px solid var(--linea);
+    border-radius: 20px;
+    background: var(--linea);
+    overflow: hidden;
   }
-  h2 + article {
-    margin-top: clamp(2.5rem, 6vw, 4rem);
+  .tablero > *,
+  .logros > div {
+    padding: clamp(1.75rem, 3.5vw, 2.75rem) clamp(1.1rem, 3vw, 2.5rem);
+    background: var(--celda);
+  }
+  .tablero header {
+    padding-block: clamp(2.25rem, 5vw, 4rem);
+    background: linear-gradient(to top, color-mix(in srgb, #ff8a5c 22%, var(--celda)), var(--celda) 85%);
+  }
+  header h3 {
+    font: 800 clamp(1.7rem, 1rem + 3vw, 3.4rem) / 1.1 var(--nombre);
+    letter-spacing: -0.035em;
+  }
+  .fecha {
+    margin-bottom: 0.6rem;
+    color: var(--bruma);
   }
   .cargo {
-    margin-top: 0.4rem;
+    margin-top: 0.6rem;
+    color: #ffb08f;
+    font-size: var(--t-m);
     font-weight: 600;
-    font-size: 1.2rem;
+    line-height: 1.3;
+  }
+  .resumen {
+    max-width: 42rem;
+    margin: 1.1rem auto 0;
+    font-size: var(--t-m);
+    line-height: 1.45;
+    text-wrap: balance;
   }
   .carrera {
-    max-width: 58rem;
-    margin: clamp(3rem, 7vw, 5rem) auto;
-    padding: clamp(1.75rem, 5vw, 3.5rem) clamp(1.1rem, 4vw, 3.5rem);
-    border-radius: 20px;
-    border: 1.5px solid var(--linea);
-    background: var(--panel);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 2rem clamp(1.5rem, 4vw, 4rem);
   }
   .carrera h4 {
-    font-size: var(--t-l);
+    font-size: clamp(1.6rem, 1.2rem + 1.3vw, 2.3rem);
   }
-  .carrera > .tenue {
-    max-width: 36rem;
-    margin: 0.8rem auto 2rem;
+  .carrera h4 + p {
+    max-width: 30rem;
+    margin: 0.8rem auto 1.5rem;
+    color: var(--bruma);
   }
   .pista {
     display: grid;
-    grid-template-columns: auto 1fr 5.2rem;
-    align-items: center;
-    gap: 1rem clamp(0.75rem, 2vw, 1.5rem);
-    margin-bottom: 2rem;
+    grid-template-columns: auto auto;
+    justify-content: space-between;
+    gap: 0.55rem;
     font: 700 1.35rem/1 var(--titulo);
   }
   .pista span {
     color: var(--bruma);
-    text-align: right;
+    text-align: left;
   }
   output {
     font-variant-numeric: tabular-nums;
-    text-align: left;
-    white-space: nowrap;
+    text-align: right;
   }
   .via {
-    height: 2.4rem;
+    grid-column: 1 / -1;
+    height: 1.9rem;
     border-radius: 8px;
     background: rgb(255 240 230 / 0.14);
     overflow: hidden;
+  }
+  .via + span,
+  .via + span + output {
+    margin-top: 0.9rem;
   }
   .via i {
     display: block;
@@ -129,10 +167,12 @@ const c = t.carrera;
     cursor: default;
     translate: none;
   }
-  .logros {
+  .nova > .logros {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
-    gap: 2.75rem clamp(1.5rem, 4vw, 3.5rem);
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5px;
+    padding: 0;
+    background: none;
   }
   .logros dt {
     font: 700 var(--t-m) / 1.2 var(--titulo);
@@ -142,21 +182,41 @@ const c = t.carrera;
     max-width: 21rem;
     margin: 0.5rem auto 0;
     color: var(--bruma);
+    line-height: 1.5;
+    text-wrap: balance;
   }
   .otros {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
-    gap: 3.5rem clamp(2rem, 6vw, 5rem);
-    margin-top: clamp(4.5rem, 10vw, 7.5rem);
-    padding-top: clamp(3rem, 7vw, 5rem);
-    border-top: 1.5px solid var(--linea);
+    grid-template-columns: 1fr 1fr;
+    margin-top: 1.5rem;
   }
   .otros h3 {
     font-size: clamp(1.45rem, 1.25rem + 0.9vw, 1.95rem);
   }
+  .otros .cargo {
+    font-size: 1.2rem;
+  }
   .detalle {
     max-width: 28rem;
-    margin-top: 1rem;
+    margin-top: 0.9rem;
+  }
+  @media (max-width: 900px) {
+    .nova > .logros {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (max-width: 760px) {
+    .carrera,
+    .otros {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 560px) {
+    .nova > .logros {
+      grid-template-columns: 1fr;
+    }
+    .logros > div {
+      padding-block: 1.35rem;
+    }
   }
 </style>
 
