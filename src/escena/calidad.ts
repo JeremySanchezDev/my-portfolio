@@ -48,7 +48,8 @@ export function elegirCalidad(): Ajustes {
 }
 
 /* Vigila los fotogramas. Si el equipo no llega a unos 52 por segundo, baja la resolución del 3D;
- * si va sobrado un buen rato, prueba a subirla y se queda donde se mantenga fluido. */
+ * si va sobrado un buen rato, prueba a subirla y se queda donde se mantenga fluido.
+ * Si bajarla no sirve de nada (por ejemplo, con el ahorro de batería, que limita a 30), la devuelve. */
 export class Regulador {
   private static ESCALAS = [1, 0.85, 0.7, 0.55, 0.42];
   private paso = 0;
@@ -56,6 +57,8 @@ export class Regulador {
   private cuenta = 0;
   private bien = 0;
   private intentos = 0;
+  private inicial = 0; // lo que tardaba antes de empezar a bajar
+  private limitado = false; // el freno no es la resolución
 
   constructor(private alCambiar: (escala: number) => void) {}
 
@@ -69,9 +72,16 @@ export class Regulador {
     if (++this.cuenta < 40) return;
     const media = this.suma / this.cuenta;
     this.suma = this.cuenta = 0;
-    if (media > 19.2 && this.paso < Regulador.ESCALAS.length - 1) {
+    if (this.limitado) return;
+    const ultima = Regulador.ESCALAS.length - 1;
+    if (media > 19.2 && this.paso === ultima && media > this.inicial * 0.88) {
+      this.limitado = true;
+      this.paso = 0;
+      this.alCambiar(this.escala);
+    } else if (media > 19.2 && this.paso < ultima) {
+      if (this.paso === 0) this.inicial = media;
       // Muy lento: baja dos escalones de una vez.
-      this.paso = Math.min(Regulador.ESCALAS.length - 1, this.paso + (media > 30 ? 2 : 1));
+      this.paso = Math.min(ultima, this.paso + (media > 30 ? 2 : 1));
       this.bien = 0;
       this.alCambiar(this.escala);
     } else if (media < 17.5 && this.paso > 0 && this.intentos < 2 && ++this.bien > 14) {
