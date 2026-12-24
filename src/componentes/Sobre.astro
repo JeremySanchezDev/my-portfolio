@@ -1,0 +1,82 @@
+---
+import { Image } from "astro:assets";
+import retrato from "../assets/retrato.webp";
+import { contenido, enlacesCertificados, type Idioma } from "../contenido";
+const { idioma } = Astro.props as { idioma: Idioma };
+const t = contenido[idioma].sobre;
+---
+
+<section class="bloque" id="sobre" data-paleta="sobre">
+  <div class="centro">
+    <div class="retrato"><Image src={retrato} alt={t.retrato} width={240} densities={[1, 2]} format="avif" quality={65} /></div>
+    <h2>{t.titulo}</h2>
+    <p class="entrada">{t.texto}</p>
+
+    <h3>{t.certificaciones}</h3>
+    <ul>
+      {
+        t.lista.map(([nombre, emisor, fecha], i) => (
+          <li>
+            <a href={enlacesCertificados[i]} aria-label={`${t.ver}: ${nombre}, ${emisor}`}>
+              <b>{nombre}</b>
+              <span>{emisor}</span>
+              <span>{fecha}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .retrato {
+    width: 11rem;
+    aspect-ratio: 1;
+    margin: 0 auto 1.8rem;
+    overflow: hidden;
+    border-radius: 50%;
+    background: linear-gradient(#ff7a4d, #a3186f);
+  }
+  .retrato :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 0;
+    transform: translateY(6%);
+  }
+  .entrada {
+    max-width: 42rem;
+  }
+  h3 {
+    margin-top: clamp(3.5rem, 8vw, 6rem);
+    font-size: var(--t-l);
+  }
+  ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: 0.75rem;
+    margin-top: 1.8rem;
+  }
+  li a {
+    display: grid;
+    height: 100%;
+    padding: 1.3rem 1rem;
+    border: 1.5px solid var(--linea);
+    border-radius: 12px;
+    background: var(--panel);
+    text-decoration: none;
+    transition: border-color 0.2s, background-color 0.2s;
+  }
+  li a:hover {
+    border-color: var(--hielo);
+    background: rgb(10 5 12 / 0.8);
+  }
+  li b {
+    font: 700 1.25rem/1.25 var(--titulo);
+  }
+  li span {
+    color: var(--bruma);
+    font-size: 1.02rem;
+  }
+</style>

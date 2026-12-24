@@ -1,0 +1,395 @@
+---
+import { contenido, type Idioma } from "../contenido";
+const { idioma } = Astro.props as { idioma: Idioma };
+const t = contenido[idioma];
+const nombre = ["Jeremy", "Sánchez"];
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+---
+
+<canvas class="fondo" id="fondo" aria-hidden="true"></canvas>
+<canvas id="escena" role="img" aria-label={t.portada.escena} data-reserva={`${base}capas.svg`}></canvas>
+
+<section class="portada" id="inicio" data-paleta="inicio">
+  <h1>
+    <span class="oculto">Jeremy Sánchez</span>
+    <span aria-hidden="true">{nombre.map((palabra, p) => <span class="palabra">{[...palabra].map((l, i) => <i style={`--i:${p * 6 + i}`}>{l}</i>)}</span>)}</span>
+  </h1>
+  <div class="etiquetas">
+    {t.capas.map((c) => <a class="etiqueta" href={`#${c.id}`}>{c.etiqueta}</a>)}
+  </div>
+  <div class="pie">
+    <p>{t.portada.frase}</p>
+    <div class="acciones">
+      <a class="boton lleno" href={`${base}Jeremy-Sanchez-CV.pdf`} target="_blank">{t.portada.cv}</a>
+      <a class="boton" href="#contacto">{t.portada.contacto}</a>
+    </div>
+    <p class="uso">{t.portada.uso}</p>
+  </div>
+</section>
+
+{
+  t.capas.map((c) => (
+    <section class:list={["capa", c.id]} id={c.id} data-paleta={c.id}>
+      <div class="texto">
+        <p class="nombre">{c.etiqueta}</p>
+        <h2>{c.titulo}</h2>
+        <p class="cuerpo">{c.texto}</p>
+        <p class="tecnologias">{c.tecnologias}</p>
+        <p class="uso">{c.uso}</p>
+      </div>
+    </section>
+  ))
+}
+
+<style>
+  .fondo {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100lvh;
+    /* Se ve mientras llega el fondo animado, o si no hay WebGL. */
+    background:
+      linear-gradient(90deg, transparent 12%, rgb(10 4 12 / 0.72) 34% 66%, transparent 88%),
+      radial-gradient(60% 75% at 0% 75%, color-mix(in srgb, var(--f1, #ff5a3c) 62%, transparent), transparent),
+      radial-gradient(50% 65% at 100% 12%, color-mix(in srgb, var(--f3, #0f8f8a) 50%, transparent), transparent),
+      radial-gradient(60% 65% at 100% 100%, color-mix(in srgb, var(--f2, #a3186f) 75%, transparent), transparent),
+      var(--f0, #0d0610);
+  }
+  #escena,
+  :global(.reserva) {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100lvh;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+  :global(.reserva) {
+    top: 27svh;
+    bottom: auto;
+    left: 50%;
+    width: min(90vw, 82svh);
+    height: 41svh;
+    object-fit: contain;
+    translate: -50% 0;
+    transition: opacity 0.4s, transform 0.6s var(--salida);
+  }
+  :global(.reserva.capas) {
+    transform: translateY(-17svh);
+  }
+  :global([data-escena]) #escena,
+  :global(.reserva.ve) {
+    opacity: 1;
+  }
+
+  .portada {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    min-height: max(100svh, 38rem);
+    padding: clamp(5.2rem, 12svh, 8rem) var(--margen) clamp(1.6rem, 5svh, 3.5rem);
+  }
+  /* El nombre va siempre por delante del 3D para que se lea entero. */
+  h1 {
+    position: relative;
+    z-index: 2;
+    font-size: clamp(3.2rem, 8.1vw, 9rem);
+    line-height: 1;
+    letter-spacing: -0.045em;
+    perspective: 900px;
+    pointer-events: none;
+  }
+  /* Sombra detrás de todo el nombre: asegura el contraste sobre cualquier color. */
+  h1::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -45% -6%;
+    background: radial-gradient(closest-side, rgb(10 4 12 / 0.78), rgb(10 4 12 / 0.5) 62%, transparent);
+  }
+  .palabra {
+    display: inline-block;
+    white-space: nowrap;
+  }
+  .palabra + .palabra {
+    margin-left: 0.26em;
+  }
+  /* Las letras se levantan una a una al entrar. */
+  h1 i {
+    display: inline-block;
+    font-style: normal;
+    transform-origin: 50% 100%;
+    animation: letra 0.9s var(--salida) calc(var(--i) * 38ms) both;
+  }
+  @keyframes letra {
+    from {
+      transform: translateY(0.5em) rotateX(-88deg);
+    }
+  }
+  .oculto {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  @media (max-width: 700px) {
+    h1 {
+      font-size: min(16.4vw, 6rem);
+    }
+    .palabra {
+      display: block;
+    }
+    .palabra + .palabra {
+      margin-left: 0;
+    }
+  }
+  .pie {
+    position: relative;
+    z-index: 2;
+    align-self: end;
+  }
+  .portada {
+    touch-action: pan-y;
+    user-select: none;
+  }
+  .uso {
+    margin-top: 0.7rem;
+    color: var(--bruma);
+    font-size: 1rem;
+  }
+  :global([data-calidad="dibujo"]) .uso {
+    display: none;
+  }
+  .pie .uso {
+    margin: 0.9rem auto 0;
+    font-size: 1rem;
+    transition: opacity 0.5s;
+  }
+  /* Ya sabe usarlo: la pista sobra. */
+  :global([data-giro]) .pie .uso {
+    opacity: 0;
+  }
+  .pie p:not(.uso) {
+    max-width: 30rem;
+    margin: 0 auto 1.4rem;
+    font-size: var(--t-m);
+    line-height: 1.4;
+    text-wrap: balance;
+  }
+  .etiquetas {
+    position: absolute;
+    z-index: 2;
+    top: 0;
+    left: 0;
+  }
+  .etiqueta {
+    position: absolute;
+    opacity: 0;
+    visibility: hidden;
+    width: max-content;
+    font: 700 1.3rem/1 var(--titulo);
+    text-shadow: 0 0 12px rgb(12 5 14 / 0.9);
+    text-decoration: none;
+    --color: var(--cian);
+  }
+  .etiqueta:nth-child(2) {
+    --color: var(--violeta);
+    font: italic 600 1.35rem/1 var(--idioma);
+  }
+  .etiqueta:nth-child(3) {
+    --color: var(--ambar);
+    font: 800 1.6rem/1 var(--maquina);
+  }
+  /* Línea guía desde la esquina de la capa hasta su nombre. */
+  .etiqueta::before {
+    content: "";
+    position: absolute;
+    right: 100%;
+    top: 50%;
+    width: 2.4rem;
+    height: 2px;
+    margin-right: 0.6rem;
+    background: var(--color);
+    transform-origin: left;
+    transition: scale 0.3s var(--salida);
+  }
+  .etiqueta {
+    margin: -0.7rem 0 0 3.6rem;
+    transition: color 0.2s;
+  }
+  .etiqueta:hover,
+  .etiqueta[data-activa] {
+    color: var(--color);
+  }
+  @media (max-width: 900px), (max-aspect-ratio: 1/1) {
+    .etiquetas {
+      display: none;
+    }
+  }
+
+  .capa {
+    display: grid;
+    align-content: end;
+    min-height: 100svh;
+    margin-top: 45svh;
+    padding: 0 var(--margen) clamp(1.5rem, 6svh, 4rem);
+    view-timeline: --capa block;
+  }
+  .rust {
+    margin-bottom: 45svh;
+  }
+  .texto {
+    position: relative;
+    z-index: 2;
+    max-width: 44rem;
+    margin-inline: auto;
+    --color: var(--cian);
+  }
+  .texto::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -3.5rem -8rem -5rem;
+    background: radial-gradient(closest-side, rgb(12 6 14 / 0.72), rgb(12 6 14 / 0.42) 60%, transparent);
+  }
+  .agentes .texto {
+    --color: var(--violeta);
+  }
+  .rust .texto {
+    --color: var(--ambar);
+  }
+  .nombre {
+    color: var(--color);
+    font: 600 var(--t-m) / 1.2 var(--texto);
+  }
+  .capa h2 {
+    margin: 0.35rem 0 0.8rem;
+    font: 700 clamp(2.1rem, 1.5rem + 2.6vw, 3.7rem) / 1.05 var(--titulo);
+  }
+  .agentes h2 {
+    font: italic 600 clamp(2.3rem, 1.6rem + 2.9vw, 4.1rem) / 1.05 var(--idioma);
+  }
+  .rust h2 {
+    font: 800 clamp(2.7rem, 1.8rem + 3.7vw, 5rem) / 0.98 var(--maquina);
+    letter-spacing: 0;
+  }
+  .cuerpo {
+    max-width: 36rem;
+    margin-inline: auto;
+    color: #f0e6ea;
+    font-size: clamp(1.08rem, 1rem + 0.4vw, 1.25rem);
+    line-height: 1.5;
+  }
+  .tecnologias {
+    margin-top: 0.7rem;
+    color: var(--color);
+    font-weight: 600;
+  }
+  @supports (animation-timeline: view()) {
+    .texto {
+      animation: capa-texto linear both;
+      animation-timeline: --capa;
+    }
+    @keyframes capa-texto {
+      entry 55% {
+        opacity: 0;
+        transform: translateY(3rem);
+      }
+      entry 92% {
+        opacity: 1;
+        transform: none;
+      }
+      exit 6% {
+        opacity: 1;
+        transform: none;
+      }
+      exit 38% {
+        opacity: 0;
+        transform: none;
+      }
+    }
+  }
+  @media (max-height: 620px) and (min-width: 761px) {
+    .capa h2 {
+      font-size: 2.2rem;
+    }
+  }
+</style>
+
+<script>
+  import { elegirCalidad } from "../escena/calidad";
+  import { fondoQuieto, montarFondo } from "../escena/fondo";
+
+  const raiz = document.documentElement;
+  const lienzo = document.querySelector<HTMLCanvasElement>("#escena")!;
+
+  // Dibujo animado de reserva para equipos sin aceleración gráfica.
+  function reserva() {
+    if (document.querySelector(".reserva")) return;
+    raiz.dataset.calidad = "dibujo";
+    const img = new Image();
+    img.className = "reserva";
+    img.alt = lienzo.getAttribute("aria-label")!;
+    img.src = lienzo.dataset.reserva!;
+    lienzo.replaceWith(img);
+    // Acompaña a la portada y a las tres capas; en el resto de la página se retira.
+    const cerca = new Set<Element>();
+    const portada = document.querySelector(".portada")!;
+    const vigia = new IntersectionObserver(
+      (cambios) => {
+        for (const c of cambios) c.isIntersecting ? cerca.add(c.target) : cerca.delete(c.target);
+        img.classList.toggle("ve", cerca.size > 0);
+        img.classList.toggle("capas", !cerca.has(portada));
+      },
+      { rootMargin: "-55% 0px -35% 0px" },
+    );
+    document.querySelectorAll(".portada, .capa").forEach((s) => vigia.observe(s));
+  }
+
+  async function empezar() {
+    const fondo = document.querySelector<HTMLCanvasElement>("#fondo")!;
+    const ajustes = elegirCalidad();
+    raiz.dataset.calidad = ajustes.nivel;
+    if (ajustes.nivel === "dibujo") {
+      fondoQuieto(fondo);
+      return reserva();
+    }
+    montarFondo(fondo);
+    try {
+      const { montar } = await import("../escena/escena");
+      await montar({
+        lienzo,
+        portada: document.querySelector<HTMLElement>(".portada")!,
+        pasos: [...document.querySelectorAll<HTMLElement>(".capa")],
+        cierre: document.querySelector<HTMLElement>(".cierre")!,
+        salida: document.querySelector<HTMLElement>("#novix")!,
+        etiquetas: [...document.querySelectorAll<HTMLElement>(".etiqueta")],
+        ajustes,
+        alPerder: reserva,
+      });
+      raiz.dataset.escena = "";
+      dispatchEvent(new Event("escena-lista"));
+    } catch (error) {
+      console.error("No se pudo iniciar el 3D:", error);
+      reserva();
+    }
+  }
+  // Primero se pinta el texto. El 3D espera a que ese pintado esté en pantalla,
+  // porque abrir WebGL ocupa la GPU y lo retrasaría.
+  let iniciada = false;
+  const iniciar = () => {
+    if (iniciada) return;
+    iniciada = true;
+    requestAnimationFrame(() => setTimeout(empezar, 0));
+  };
+  if (performance.getEntriesByName("first-contentful-paint").length) iniciar();
+  else {
+    try {
+      new PerformanceObserver((lista) => lista.getEntriesByName("first-contentful-paint").length && iniciar()).observe({ type: "paint", buffered: true });
+    } catch {}
+    setTimeout(iniciar, 1500); // navegadores que no avisan del pintado
+  }
+</script>

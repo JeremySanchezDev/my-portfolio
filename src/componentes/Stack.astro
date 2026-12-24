@@ -1,0 +1,82 @@
+---
+import { contenido, type Idioma } from "../contenido";
+const { idioma } = Astro.props as { idioma: Idioma };
+const t = contenido[idioma].stack;
+---
+
+<section class="bloque" id="stack" data-paleta="stack">
+  <h2>{t.titulo}</h2>
+  <dl>
+    {
+      t.grupos.map(([nombre, lista]) => (
+        <div class="fila">
+          <dt>{nombre}</dt>
+          <dd>
+            <ul>
+              {lista.map((x) => (
+                <li class:list={{ rust: x === "Rust" || x === "Tauri", ia: x === "LLM" || x === "MCP" }}>{x}</li>
+              ))}
+            </ul>
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+</section>
+
+<style>
+  .bloque {
+    overflow-x: clip;
+  }
+  dl {
+    display: grid;
+    gap: clamp(2.2rem, 5vw, 3.4rem);
+    margin-top: clamp(2.5rem, 6vw, 4rem);
+  }
+  dt {
+    color: var(--bruma);
+    font-weight: 600;
+  }
+  ul {
+    max-width: 74rem;
+    text-wrap: balance;
+    margin: 0.35rem auto 0;
+    font: 700 clamp(1.6rem, 1rem + 2.6vw, 3.1rem) / 1.28 var(--titulo);
+    letter-spacing: -0.015em;
+  }
+  li {
+    display: inline-block;
+    margin-inline: clamp(0.5rem, 1.25vw, 1.15rem);
+  }
+  .rust {
+    color: var(--ambar);
+    font: 800 1.14em/1 var(--maquina);
+    letter-spacing: 0;
+  }
+  .ia {
+    color: var(--violeta);
+    font: italic 600 1em/1 var(--idioma);
+  }
+  /* Las filas se cruzan un poco al pasar, unas hacia cada lado. */
+  @supports (animation-timeline: view()) {
+    .fila ul {
+      --lado: 1;
+      animation: cruzar linear both;
+      animation-timeline: view();
+    }
+    .fila:nth-child(even) ul {
+      --lado: -1;
+    }
+    @keyframes cruzar {
+      from {
+        transform: translateX(calc(var(--lado) * 9vw));
+      }
+      50% {
+        transform: none;
+      }
+      to {
+        transform: translateX(calc(var(--lado) * -4vw));
+      }
+    }
+  }
+</style>

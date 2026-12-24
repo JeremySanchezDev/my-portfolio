@@ -1,0 +1,83 @@
+---
+import { Image } from "astro:assets";
+import jarvis from "../assets/jarvis.png";
+import xr from "../assets/xr.png";
+import { contenido, enlaces, type Idioma } from "../contenido";
+const { idioma } = Astro.props as { idioma: Idioma };
+const t = contenido[idioma].proyectos;
+const imagenes = { jarvis, xr } as Record<string, ImageMetadata>;
+const urls = { jarvis: enlaces.jarvis, xr: enlaces.xr } as Record<string, string>;
+---
+
+<section class="bloque" id="proyectos" data-paleta="proyectos">
+  <div class="centro">
+    <h2>{t.titulo}</h2>
+    <div class="lista">
+      {
+        t.lista.map((p) => (
+          <article>
+            <a class="marco" href={urls[p.id]} tabindex="-1" aria-hidden="true">
+              <Image src={imagenes[p.id]} alt="" widths={[400, 640, 768]} sizes="(max-width: 860px) 90vw, 33rem" format="avif" quality={60} />
+            </a>
+            <h3>{p.nombre}</h3>
+            <p class="texto">{p.texto}</p>
+            <p class="tecnologias">{p.tecnologias}</p>
+            <a class="boton" href={urls[p.id]} aria-label={`${t.codigo}: ${p.nombre}`}>{t.codigo}</a>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .lista {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr));
+    gap: 4rem clamp(1.5rem, 4vw, 3.5rem);
+    margin-top: clamp(2.5rem, 6vw, 4rem);
+  }
+  .marco {
+    display: block;
+    perspective: 900px;
+  }
+  .marco :global(img) {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border-radius: 14px;
+    border: 1px solid var(--linea);
+    transform: rotateX(calc(var(--ry, 0) * -9deg)) rotateY(calc(var(--rx, 0) * 11deg));
+    transition: transform 0.35s var(--salida);
+  }
+  h3 {
+    margin-top: 1.6rem;
+    font-size: var(--t-l);
+  }
+  .texto {
+    max-width: 27rem;
+    margin: 0.6rem auto 0;
+    color: var(--bruma);
+  }
+  .tecnologias {
+    margin: 0.6rem 0 1.3rem;
+    font-weight: 600;
+  }
+</style>
+
+<script>
+  // La imagen se inclina hacia el puntero.
+  for (const m of document.querySelectorAll<HTMLElement>("#proyectos .marco")) {
+    m.addEventListener("pointermove", (e) => {
+      if (e.pointerType === "touch" || document.documentElement.hasAttribute("data-pausa")) return;
+      const r = m.getBoundingClientRect();
+      m.style.setProperty("--rx", String(((e.clientX - r.left) / r.width) * 2 - 1));
+      m.style.setProperty("--ry", String(((e.clientY - r.top) / r.height) * 2 - 1));
+    });
+    m.addEventListener("pointerleave", () => {
+      m.style.removeProperty("--rx");
+      m.style.removeProperty("--ry");
+    });
+  }
+</script>

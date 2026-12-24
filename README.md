@@ -1,87 +1,47 @@
-# 🌐 Jeremy Sánchez - Sitio Web de Portafolio
+# Portafolio de Jeremy Sánchez
 
-Este es mi sitio web de portafolio personal, construido con tecnologías web modernas para mostrar mi experiencia profesional, proyectos y habilidades de una manera limpia, adaptativa y accesible.
+Mi web personal, en español e inglés: https://jeremysanchezdev.github.io/my-portfolio/
 
-🌐 Sitio en vivo: [https://jeremysanchezdev.github.io/my-portfolio/](https://jeremysanchezdev.github.io/my-portfolio/)
+![Portada del portafolio](public/vista-previa.jpg)
 
-## 🔧 Tecnologías Utilizadas
+## Qué tiene
 
-- **Astro** – Generador de sitios estáticos
-- **React** – Componentes de interfaz de usuario interactivos
-- **TypeScript** – Desarrollo con tipado seguro
-- **Tailwind CSS v4** – Estilizado moderno
-- **Vite** – Empaquetador de desarrollo ultrarrápido
-- **GitHub Actions** – CI/CD para despliegue automatizado
-- **GitHub Pages** – Plataforma de alojamiento (hosting)
+- Una escena 3D con las tres capas de mi trabajo: web, agentes de IA y escritorio en Rust. Se gira arrastrando y cada capa responde al ratón y al tacto.
+- Un fondo de color animado que cambia de paleta en cada sección.
+- El orbe real de [N.O.V.I.X](https://github.com/JeremySanchezDev/novix-web), en vivo.
+- Un botón para pausar la animación.
 
-## 🌍 Características
+## Cómo se adapta a cada equipo
 
-- 🔁 **i18n (internacionalización)**: Soporta tanto **Español** como **Inglés**
-- 🌗 **Alternador de modo Oscuro/Claro** con detección de preferencias del sistema
-- 🧭 **Navegación adaptable (responsive)** para escritorio y dispositivos móviles
-- 📁 Estructura de carpetas organizada siguiendo las mejores prácticas
-- 📦 Componentes de UI modulares y reutilizables
-- 🌐 Desplegado a través de **GitHub Actions** configurado para **GitHub Pages**
+Al cargar, elige entre cuatro niveles según la tarjeta gráfica, los núcleos y la memoria: alta, media, ligera y dibujo. Después mide los fotogramas reales y baja o sube la resolución para mantener la fluidez. Sin aceleración gráfica, muestra un dibujo SVG animado en lugar del 3D.
 
-## 📁 Estructura del Proyecto
+Para probar un nivel concreto, añade `?calidad=alta`, `media`, `ligera` o `dibujo` a la dirección.
 
-```bash
+## Tecnologías
+
+Astro, TypeScript, three.js, WebGL (GLSL) y CSS.
+
+## Estructura
+
+```text
 src/
-├── assets/ # Imágenes y archivos multimedia
-├── components/ # Componentes de UI (About, Projects, Navbar, etc.)
-├── data/ # Contenido y configuración estática
-├── i18n/ # Lógica de internacionalización
-├── layouts/ # Diseño (layout) base
-├── pages/ # Contenido basado en rutas
-├── styles/ # Estilos globales (variables CSS, fuentes)
-├── types/ # Interfaces de TypeScript
+  componentes/   Cada sección de la página
+  escena/        3D, fondo animado y ajuste de calidad
+  novix/         Orbe de N.O.V.I.X
+  estilos/       Colores, letras y piezas comunes
+  contenido.ts   Todos los textos, en español e inglés
 ```
 
-## 🚀 Cómo Empezar
+## Desarrollo
 
-1. **Clonar el repositorio**
+```bash
+npm install
+npm run dev
+npm run build
+```
 
-   ```bash
-   git clone https://github.com/JeremySanchezDev/my-portfolio.git
-   cd my-portfolio
-   ```
+Cada cambio en `main` se publica solo en GitHub Pages.
 
-2. **Instalar dependencias**
+## Licencia
 
-   ```bash
-   npm install
-   ```
-
-3. **Ejecutar el servidor de desarrollo**
-
-   ```bash
-   npm run dev
-   ```
-
-4. **Compilar para producción**
-
-   ```bash
-   npm run build
-   ```
-
-## 🚚 Despliegue
-
-Este proyecto se despliega automáticamente a través de GitHub Actions y está alojado en GitHub Pages.
-
-## ✍️ Personalización
-
-- Edita el contenido en `src/components/*/data` y en `src/i18n`
-- Añade idiomas a través de `src/i18n/ui.ts`
-- Ajusta el tema o los colores mediante variables CSS en `src/styles/global.css`
-
----
-
-## 📄 Licencia
-
-Este proyecto es de código abierto y está disponible bajo la [Licencia MIT](LICENSE).
-
----
-
-## 📬 Contacto
-
-Creado por **Jeremy Sánchez** — [LinkedIn](https://www.linkedin.com/in/jeremydevsoft/) • [GitHub](https://github.com/JeremySanchezDev)
+MIT. Consulta [LICENSE](LICENSE).

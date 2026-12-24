@@ -1,0 +1,66 @@
+---
+import { contenido, enlaces, type Idioma } from "../contenido";
+const { idioma } = Astro.props as { idioma: Idioma };
+const t = contenido[idioma];
+const c = t.contacto;
+---
+
+<section class="cierre" id="contacto" data-paleta="inicio">
+  <div class="texto">
+    <h2>{c.titulo}</h2>
+    <p class="entrada">{c.texto}</p>
+    <div class="acciones">
+      <a class="boton lleno" href={`mailto:${enlaces.correo}`}>{c.correo}</a>
+      <button class="boton" type="button" data-copiar={enlaces.correo} data-hecho={c.copiado}>{c.copiar}</button>
+      <a class="boton" href={`https://wa.me/${enlaces.whatsapp}?text=${encodeURIComponent(c.mensaje)}`}>{c.whatsapp}</a>
+      <a class="boton" href={enlaces.linkedin}>LinkedIn</a>
+      <a class="boton" href={enlaces.github}>GitHub</a>
+    </div>
+  </div>
+  <footer>{t.pie}</footer>
+</section>
+
+<style>
+  .cierre {
+    touch-action: pan-y;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    min-height: max(115svh, 44rem);
+    padding: 0 var(--margen) 1.6rem;
+  }
+  .texto {
+    position: relative;
+    z-index: 2;
+    align-self: end;
+    padding-bottom: clamp(2rem, 6svh, 4rem);
+  }
+  h2 {
+    font-size: clamp(2.4rem, 7vw, 6rem);
+    text-shadow: 0 0.05em 0.6em rgb(12 5 14 / 0.75);
+  }
+  .entrada {
+    margin: 0.7rem auto 1.7rem;
+    color: #f6ecee;
+  }
+  footer {
+    position: relative;
+    z-index: 2;
+    padding-inline: 3rem;
+    color: var(--bruma);
+    font-size: 1rem;
+  }
+</style>
+
+<script>
+  const boton = document.querySelector<HTMLButtonElement>("[data-copiar]")!;
+  const original = boton.textContent!;
+  boton.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(boton.dataset.copiar!);
+      boton.textContent = boton.dataset.hecho!;
+    } catch {
+      boton.textContent = boton.dataset.copiar!; // sin permiso: al menos se puede leer y copiar a mano
+    }
+    setTimeout(() => (boton.textContent = original), 2500);
+  });
+</script>

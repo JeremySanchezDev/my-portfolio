@@ -1,0 +1,349 @@
+---
+import { Image } from "astro:assets";
+import captura from "../assets/novix.png";
+import { contenido, enlaces, type Idioma } from "../contenido";
+const { idioma } = Astro.props as { idioma: Idioma };
+const t = contenido[idioma].novix;
+---
+
+<section class="bloque novix" id="novix" data-paleta="novix">
+  <div class="centro">
+    <h2>{t.titulo}</h2>
+    <p class="entrada">{t.texto}</p>
+
+    <div class="demo">
+      <div class="orbe"><div class="escala"><canvas id="orbe" aria-hidden="true"></canvas></div></div>
+      <p class="dicho" aria-live="polite"><span>{t.invitacion}</span></p>
+      <ol class="pasos">
+        {t.pasos.map((p, i) => <li><b>{p}</b><span>{t.motores[i]}</span></li>)}
+      </ol>
+      <div class="acciones">
+        {t.ordenes.map((o) => <button class="boton orden" type="button" data-orden={o.id} data-respuesta={o.respuesta}>{o.texto}</button>)}
+      </div>
+      <p class="nota">{t.demo}</p>
+    </div>
+
+    <dl class="datos">
+      {t.datos.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}
+    </dl>
+
+    <div class="marco">
+      <Image src={captura} alt={t.captura} widths={[480, 800, 1120, 1280]} sizes="(max-width: 1000px) 92vw, 56rem" format="avif" quality={62} />
+    </div>
+    <div class="acciones">
+      <a class="boton lleno" href={enlaces.novixDescarga}>{t.descargar}</a>
+      <a class="boton" href={enlaces.novix}>{t.web}</a>
+    </div>
+    <p class="nota">{t.privado}</p>
+  </div>
+</section>
+
+<style>
+  .novix {
+    --acento: var(--rosa);
+    padding-top: 2rem;
+  }
+  h2 {
+    font-size: clamp(2.5rem, 8vw, 6.5rem);
+    letter-spacing: 0;
+  }
+  .entrada {
+    color: #f0e2ee;
+  }
+  .demo {
+    margin-top: 2.5rem;
+  }
+  .orbe {
+    position: relative;
+    width: min(26rem, 78vw);
+    aspect-ratio: 1;
+    margin-inline: auto;
+  }
+  .orbe::before {
+    content: "";
+    position: absolute;
+    inset: -28%;
+    background: radial-gradient(closest-side, rgb(190 40 190 / 0.34), rgb(140 30 160 / 0.12) 55%, transparent);
+  }
+  .escala {
+    position: absolute;
+    inset: 0;
+    transform-origin: 0 0;
+  }
+  .orbe canvas {
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+  }
+  .dicho {
+    display: grid;
+    align-items: center;
+    min-height: 3.6rem;
+    margin-top: 0.75rem;
+    font: 700 var(--t-l) / 1.2 var(--titulo);
+  }
+  .dicho :global(span) {
+    animation: llega 0.45s var(--salida) both;
+  }
+  .dicho :global(.respuesta) {
+    color: var(--rosa);
+  }
+  @keyframes llega {
+    from {
+      opacity: 0;
+      transform: translateY(0.6rem);
+    }
+  }
+  .pasos {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    max-width: 44rem;
+    margin: 1.5rem auto 2.25rem;
+  }
+  .pasos li {
+    position: relative;
+    padding: 2rem 0.25rem 0;
+    line-height: 1.35;
+  }
+  .pasos li::before,
+  .pasos li::after {
+    content: "";
+    position: absolute;
+    transition: background-color 0.3s, scale 0.45s var(--salida), border-color 0.3s;
+  }
+  .pasos li::before {
+    top: 0.35rem;
+    left: calc(50% - 0.5rem);
+    z-index: 1;
+    width: 1rem;
+    height: 1rem;
+    border: 2px solid #c79fc6;
+    border-radius: 50%;
+    background: #1c0b1e;
+  }
+  .pasos li + li::after {
+    top: calc(0.85rem - 1px);
+    right: calc(50% + 0.5rem);
+    width: calc(100% - 1rem);
+    height: 2px;
+    background: var(--rosa);
+    scale: 0 1;
+    transform-origin: left;
+  }
+  .pasos li.hecho::before {
+    border-color: var(--rosa);
+    background: var(--rosa);
+  }
+  .pasos li.hecho::after {
+    scale: 1 1;
+  }
+  .pasos b {
+    display: block;
+    color: #eadcea;
+    font-weight: 600;
+    transition: color 0.3s;
+  }
+  .pasos li.ahora b {
+    color: #fff;
+  }
+  .pasos span {
+    color: #d6c3d6;
+    font-size: 0.98rem;
+  }
+  .nota {
+    max-width: 34rem;
+    margin: 1.25rem auto 0;
+    color: #dccbdb;
+    font-size: 1rem;
+  }
+  .datos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 2.5rem clamp(1.5rem, 4vw, 3.5rem);
+    margin-top: clamp(4rem, 9vw, 7rem);
+  }
+  .datos dt {
+    font: 700 var(--t-m) / 1.2 var(--titulo);
+    color: var(--rosa);
+  }
+  .datos dd {
+    max-width: 20rem;
+    margin: 0.5rem auto 0;
+    color: #f0e6ee;
+  }
+  .marco {
+    max-width: 56rem;
+    margin: clamp(3.5rem, 8vw, 6rem) auto 2rem;
+    perspective: 1400px;
+  }
+  .marco :global(img) {
+    width: 100%;
+    height: auto;
+    border-radius: 14px;
+    border: 1px solid var(--linea);
+    box-shadow: 0 40px 90px -30px rgb(200 40 200 / 0.35);
+  }
+  /* La captura se levanta de la mesa mientras se baja por la página. */
+  @supports (animation-timeline: view()) {
+    .marco :global(img) {
+      transform-origin: 50% 100%;
+      animation: levantar linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 48%;
+    }
+    @keyframes levantar {
+      from {
+        transform: rotateX(46deg) scale(0.86);
+        opacity: 0.35;
+      }
+    }
+  }
+  @media (max-width: 560px) {
+    .pasos span {
+      font-size: 0.86rem;
+    }
+    .pasos b {
+      font-size: 0.98rem;
+    }
+  }
+</style>
+
+<script>
+  import { Regulador } from "../escena/calidad";
+
+  const seccion = document.querySelector<HTMLElement>("#novix")!;
+  const demo = seccion.querySelector<HTMLElement>(".demo")!;
+  const escala = seccion.querySelector<HTMLElement>(".escala")!;
+  const lienzo = seccion.querySelector<HTMLCanvasElement>("#orbe")!;
+  const dicho = seccion.querySelector<HTMLElement>(".dicho")!;
+  const pasos = [...seccion.querySelectorAll<HTMLElement>(".pasos li")];
+  const invitacion = dicho.textContent!;
+  const raiz = document.documentElement;
+
+  let orbe: any = null;
+  let modulo: typeof import("../novix/orbe.js") | null = null;
+  let tareas: number[] = [];
+  let latido = 0;
+  let yaMostrado = false;
+
+  function decir(texto: string, clase = "") {
+    const s = document.createElement("span");
+    s.className = clase;
+    s.textContent = texto;
+    dicho.replaceChildren(s);
+  }
+  function paso(n: number) {
+    pasos.forEach((li, i) => {
+      li.classList.toggle("hecho", i <= n);
+      li.classList.toggle("ahora", i === n);
+    });
+  }
+  function calmar() {
+    tareas.forEach(clearTimeout);
+    tareas = [];
+    clearInterval(latido);
+    orbe?.setMusicPlaying(false);
+    orbe?.setState("idle");
+  }
+  const luego = (ms: number, f: () => void) => tareas.push(window.setTimeout(f, ms));
+
+  /* Recorre los cuatro pasos de la app; al final el orbe reacciona según la orden. */
+  function ordenar(boton: HTMLButtonElement) {
+    yaMostrado = true;
+    calmar();
+    const { orden, respuesta } = boton.dataset;
+    paso(0);
+    orbe?.react("wake");
+    orbe?.setState("listening");
+    decir(`«${boton.textContent}»`);
+    luego(1500, () => paso(1));
+    luego(2300, () => {
+      paso(2);
+      orbe?.setState("thinking");
+    });
+    luego(3900, () => {
+      paso(3);
+      decir(respuesta!, "respuesta");
+      orbe?.setState("idle");
+      if (orden === "musica") {
+        orbe?.react("music");
+        orbe?.setMusicPlaying(true);
+        const inicio = performance.now();
+        latido = window.setInterval(() => {
+          const fase = ((performance.now() - inicio) % 600) / 600;
+          orbe?.setAudioBeat({ level: 0.75 - fase * 0.5, beat: fase < 0.1 ? 1 : 0, bpm: 100 });
+        }, 50);
+      } else {
+        orbe?.setState("speaking");
+        if (orden === "saludo") orbe?.react("happy");
+      }
+    });
+    luego(orden === "musica" ? 11000 : 7200, () => {
+      calmar();
+      paso(-1);
+      decir(invitacion);
+    });
+  }
+  const botones = [...seccion.querySelectorAll<HTMLButtonElement>(".orden")];
+  botones.forEach((b) => b.addEventListener("click", () => ordenar(b)));
+
+  let preparado = false;
+  async function preparar() {
+    if (preparado) return;
+    preparado = true;
+    try {
+      modulo = await import("../novix/orbe.js");
+      orbe = (modulo.default as any).createOrb(lienzo);
+      if (!orbe) throw new Error("sin WebGL2");
+      orbe.setColors((modulo.default as any).buildPalette(276, 0.96), { hue: 276, saturation: 96 });
+    } catch {
+      seccion.querySelector(".orbe")!.remove();
+      return;
+    }
+    // Si el equipo va justo, el orbe se dibuja más pequeño y se amplía.
+    const regulador = new Regulador((k) => {
+      escala.style.width = escala.style.height = `${k * 100}%`;
+      escala.style.transform = `scale(${1 / k})`;
+      raiz.dataset.orbe = String(k);
+    });
+    let ultimo = 0;
+    modulo.medirOrbe((t: number) => {
+      if (ultimo) regulador.medir(t - ultimo);
+      ultimo = t;
+    });
+    let visible = false;
+    const alternar = () => {
+      ultimo = 0;
+      modulo!.pausarOrbe(!visible || raiz.hasAttribute("data-pausa"));
+    };
+    addEventListener("novedad-pausa", alternar);
+    addEventListener("pointermove", (e) => visible && orbe.lookAt(e.clientX, e.clientY), { passive: true });
+    lienzo.addEventListener("click", (e) => orbe.burst(e.clientX, e.clientY));
+    new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      alternar();
+    }).observe(lienzo);
+    // La primera vez que se ve, hace sola una demostración.
+    new IntersectionObserver(
+      ([e], io) => {
+        if (!e.isIntersecting) return;
+        io.disconnect();
+        window.setTimeout(() => {
+          if (!yaMostrado && !raiz.hasAttribute("data-pausa")) ordenar(botones[0]);
+        }, 900);
+      },
+      { threshold: 0.7 },
+    ).observe(demo.querySelector(".orbe")!);
+  }
+  // Se prepara en un rato libre, antes de llegar a él, para que no haya un tirón al bajar.
+  const libre = window.requestIdleCallback ?? ((f: () => void) => setTimeout(f, 1));
+  addEventListener("escena-lista", () => setTimeout(() => libre(preparar), 2600), { once: true });
+  new IntersectionObserver(
+    ([e], io) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      preparar();
+    },
+    { rootMargin: "600px" },
+  ).observe(lienzo);
+</script>

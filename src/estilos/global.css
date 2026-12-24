@@ -1,0 +1,189 @@
+@import "@fontsource/barlow/latin-400.css";
+@import "@fontsource/barlow/latin-600.css";
+@import "@fontsource/unbounded/latin-800.css";
+@import "@fontsource/bricolage-grotesque/latin-700.css";
+@import "@fontsource/fraunces/latin-600-italic.css";
+@import "@fontsource/big-shoulders-stencil/latin-800.css";
+
+:root {
+  --noche: #0c0710;
+  --panel: rgb(10 5 12 / 0.55);
+  --linea: rgb(255 240 230 / 0.2);
+  --hielo: #fff6ec;
+  --bruma: #dccfd6;
+  --cian: #4fe0e6; /* web */
+  --violeta: #b79bff; /* agentes de IA */
+  --ambar: #ffb547; /* Rust */
+  --rosa: #ff86dc; /* N.O.V.I.X */
+
+  /* Cada mundo tiene su letra. */
+  --nombre: "Unbounded", "Arial Black", system-ui, sans-serif;
+  --titulo: "Bricolage Grotesque", system-ui, sans-serif;
+  --idioma: "Fraunces", Georgia, serif;
+  --maquina: "Big Shoulders Stencil", Impact, sans-serif;
+  --texto: "Barlow", system-ui, sans-serif;
+
+  --t-xl: clamp(2rem, 1.2rem + 3.3vw, 4rem);
+  --t-l: clamp(1.75rem, 1.35rem + 1.7vw, 2.7rem);
+  --t-m: clamp(1.25rem, 1.12rem + 0.6vw, 1.55rem);
+  --margen: clamp(1.25rem, 5vw, 4rem);
+  --aire: clamp(6rem, 13vw, 11rem);
+  --salida: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+html {
+  color-scheme: dark;
+  background: var(--noche);
+  overflow-x: clip;
+  scroll-behavior: smooth;
+  scrollbar-color: #6b4a63 var(--noche);
+}
+
+body {
+  overflow-x: clip;
+  color: var(--hielo);
+  font: 400 1.125rem/1.6 var(--texto);
+  text-align: center;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--titulo);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+h1,
+h2 {
+  font-family: var(--nombre);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+h2 {
+  font-size: var(--t-xl);
+}
+p {
+  text-wrap: pretty;
+}
+ul,
+ol,
+dl,
+dd {
+  padding: 0;
+  list-style: none;
+}
+img,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+a {
+  color: inherit;
+}
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 3px solid var(--hielo);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+::selection {
+  background: var(--hielo);
+  color: var(--noche);
+}
+
+.saltar {
+  position: fixed;
+  z-index: 30;
+  top: 0.75rem;
+  left: 50%;
+  translate: -50% -200%;
+  padding: 0.6rem 1.2rem;
+  border-radius: 8px;
+  background: var(--hielo);
+  color: var(--noche);
+}
+.saltar:focus {
+  translate: -50% 0;
+}
+
+/* Contenido sobre el fondo de color. */
+.bloque {
+  position: relative;
+  z-index: 2;
+  padding: var(--aire) var(--margen);
+}
+.centro {
+  max-width: 70rem;
+  margin-inline: auto;
+}
+.entrada {
+  max-width: 38rem;
+  margin: 1.1rem auto 0;
+  color: var(--bruma);
+  font-size: var(--t-m);
+  line-height: 1.45;
+}
+.tenue {
+  color: var(--bruma);
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0.6rem 1.5rem;
+  border: 1.5px solid var(--borde, rgb(255 240 230 / 0.42));
+  border-radius: 10px;
+  background: var(--relleno, rgb(10 5 12 / 0.55));
+  color: var(--tinta, var(--hielo));
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    translate 0.25s var(--salida),
+    background-color 0.2s,
+    border-color 0.2s;
+}
+.boton:hover {
+  translate: 0 -2px;
+  border-color: var(--hielo);
+}
+.boton:active {
+  translate: 0 1px;
+}
+.boton.lleno {
+  --relleno: var(--acento, var(--hielo));
+  --borde: var(--acento, var(--hielo));
+  --tinta: #14080f;
+}
+
+/* La persona puede parar todo el movimiento con el botón de pausa. */
+[data-pausa] *,
+[data-pausa] *::before,
+[data-pausa] *::after {
+  animation-play-state: paused !important;
+}
+[data-pausa] {
+  scroll-behavior: auto;
+}

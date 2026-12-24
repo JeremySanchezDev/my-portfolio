@@ -1,0 +1,208 @@
+---
+import { contenido, type Idioma } from "../contenido";
+const { idioma } = Astro.props as { idioma: Idioma };
+const t = contenido[idioma].experiencia;
+const c = t.carrera;
+---
+
+<section class="bloque" id="experiencia" data-paleta="experiencia">
+  <div class="centro">
+    <h2>{t.titulo}</h2>
+
+    <article>
+      <h3>{t.nova.empresa}</h3>
+      <p class="cargo">{t.nova.cargo}</p>
+      <p class="tenue">{t.nova.fecha}</p>
+      <p class="entrada">{t.nova.resumen}</p>
+
+      <div class="carrera" data-idioma={idioma}>
+        <h4>{c.titulo}</h4>
+        <p class="tenue">{c.texto}</p>
+        <div class="pista" aria-hidden="true">
+          <span>{c.antes}</span>
+          <div class="via"><i class="lenta"></i></div>
+          <output class="reloj-antes">0.0 s</output>
+          <span>{c.despues}</span>
+          <div class="via"><i class="rapida"></i></div>
+          <output class="reloj-despues">0 ms</output>
+        </div>
+        <button class="boton lleno" type="button" data-boton={c.boton} data-corriendo={c.corriendo} data-repetir={c.repetir}>{c.boton}</button>
+        <p class="final" aria-live="polite" data-final={c.final} data-nota={c.nota}>{c.nota}</p>
+      </div>
+
+      <dl class="logros">
+        {t.nova.logros.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}
+      </dl>
+    </article>
+
+    <div class="otros">
+      {
+        t.otros.map((o) => (
+          <article>
+            <h3>{o.empresa}</h3>
+            <p class="cargo">{o.cargo}</p>
+            <p class="tenue">{o.fecha}</p>
+            <p class="detalle">{o.texto}</p>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  h3 {
+    font-size: var(--t-l);
+  }
+  h2 + article {
+    margin-top: clamp(2.5rem, 6vw, 4rem);
+  }
+  .cargo {
+    margin-top: 0.4rem;
+    font-weight: 600;
+    font-size: 1.2rem;
+  }
+  .carrera {
+    max-width: 58rem;
+    margin: clamp(3rem, 7vw, 5rem) auto;
+    padding: clamp(1.75rem, 5vw, 3.5rem) clamp(1.1rem, 4vw, 3.5rem);
+    border-radius: 20px;
+    border: 1.5px solid var(--linea);
+    background: var(--panel);
+  }
+  .carrera h4 {
+    font-size: var(--t-l);
+  }
+  .carrera > .tenue {
+    max-width: 36rem;
+    margin: 0.8rem auto 2rem;
+  }
+  .pista {
+    display: grid;
+    grid-template-columns: auto 1fr 5.2rem;
+    align-items: center;
+    gap: 1rem clamp(0.75rem, 2vw, 1.5rem);
+    margin-bottom: 2rem;
+    font: 700 1.35rem/1 var(--titulo);
+  }
+  .pista span {
+    color: var(--bruma);
+    text-align: right;
+  }
+  output {
+    font-variant-numeric: tabular-nums;
+    text-align: left;
+    white-space: nowrap;
+  }
+  .via {
+    height: 2.4rem;
+    border-radius: 8px;
+    background: rgb(255 240 230 / 0.14);
+    overflow: hidden;
+  }
+  .via i {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  .lenta {
+    background: #ff8a5c;
+  }
+  .rapida {
+    background: var(--cian);
+  }
+  .final {
+    margin-top: 1.1rem;
+    color: var(--bruma);
+  }
+  .final[data-lista] {
+    color: var(--cian);
+    font-weight: 600;
+  }
+  .carrera button {
+    min-width: 13.5rem;
+  }
+  .carrera button[aria-disabled="true"] {
+    opacity: 0.65;
+    cursor: default;
+    translate: none;
+  }
+  .logros {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: 2.75rem clamp(1.5rem, 4vw, 3.5rem);
+  }
+  .logros dt {
+    font: 700 var(--t-m) / 1.2 var(--titulo);
+  }
+  .logros dd,
+  .detalle {
+    max-width: 21rem;
+    margin: 0.5rem auto 0;
+    color: var(--bruma);
+  }
+  .otros {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    gap: 3.5rem clamp(2rem, 6vw, 5rem);
+    margin-top: clamp(4.5rem, 10vw, 7.5rem);
+    padding-top: clamp(3rem, 7vw, 5rem);
+    border-top: 1.5px solid var(--linea);
+  }
+  .otros h3 {
+    font-size: clamp(1.45rem, 1.25rem + 0.9vw, 1.95rem);
+  }
+  .detalle {
+    max-width: 28rem;
+    margin-top: 1rem;
+  }
+</style>
+
+<script>
+  const caja = document.querySelector<HTMLElement>(".carrera")!;
+  const lenta = caja.querySelector<HTMLElement>(".lenta")!;
+  const rapida = caja.querySelector<HTMLElement>(".rapida")!;
+  const relojA = caja.querySelector<HTMLOutputElement>(".reloj-antes")!;
+  const relojD = caja.querySelector<HTMLOutputElement>(".reloj-despues")!;
+  const boton = caja.querySelector<HTMLButtonElement>("button")!;
+  const final = caja.querySelector<HTMLElement>(".final")!;
+  const ANTES = 16700;
+  const DESPUES = 27;
+  let corriendo = false;
+
+  function correr() {
+    if (corriendo) return;
+    corriendo = true;
+    boton.textContent = boton.dataset.corriendo!;
+    boton.setAttribute("aria-disabled", "true");
+    final.removeAttribute("data-lista");
+    final.textContent = final.dataset.nota!;
+    const cuadros = [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }];
+    const a = lenta.animate(cuadros, { duration: ANTES, fill: "forwards" });
+    rapida.animate(cuadros, { duration: DESPUES, fill: "forwards" });
+    const cuadro = () => {
+      const t = Number(a.currentTime ?? 0);
+      relojD.value = `${Math.min(DESPUES, Math.round(t))} ms`;
+      relojA.value = `${(Math.min(ANTES, t) / 1000).toFixed(1)} s`;
+      if (t < ANTES) return void requestAnimationFrame(cuadro);
+      corriendo = false;
+      boton.textContent = boton.dataset.repetir!;
+      boton.removeAttribute("aria-disabled");
+      final.dataset.lista = "";
+      final.textContent = final.dataset.final!;
+    };
+    requestAnimationFrame(cuadro);
+  }
+  boton.addEventListener("click", correr);
+  // Arranca sola la primera vez que se ve entera.
+  new IntersectionObserver(
+    ([e], io) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      if (!document.documentElement.hasAttribute("data-pausa")) correr();
+    },
+    { threshold: 0.75 },
+  ).observe(caja);
+</script>
