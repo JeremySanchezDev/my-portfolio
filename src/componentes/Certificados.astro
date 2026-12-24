@@ -1,0 +1,175 @@
+---
+import { Image } from "astro:assets";
+import { contenido, enlaces, enlacesCertificados, type Idioma } from "../contenido";
+const { idioma } = Astro.props as { idioma: Idioma };
+const t = contenido[idioma].certificados;
+const imagenes = Object.values(import.meta.glob<{ default: ImageMetadata }>("../assets/certificados/*.webp", { eager: true })).map((m) => m.default);
+---
+
+<section class="bloque" id="certificados" data-paleta="certificados">
+  <h2>{t.titulo}</h2>
+  <p class="entrada">{t.texto}</p>
+
+  <ul class="carrusel" aria-label={t.titulo}>
+    {
+      t.lista.map(([nombre, emisor, fecha], i) => (
+        <li>
+          <a href={enlacesCertificados[i]} target="_blank" rel="noopener" aria-label={`${t.ver}: ${nombre}, ${emisor}, ${fecha}`}>
+            <span class="papel">
+              <Image src={imagenes[i]} alt="" widths={[420, 700, 1000]} sizes="(max-width: 640px) 76vw, 33rem" format="avif" quality={58} draggable="false" />
+            </span>
+            <b>{nombre}</b>
+            <span>{emisor}</span>
+            <span>{fecha}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+  <div class="acciones">
+    <button class="boton" type="button" data-mover="-1">{t.anterior}</button>
+    <button class="boton" type="button" data-mover="1">{t.siguiente}</button>
+    <a class="boton lleno" href={enlaces.linkedinCertificados} target="_blank" rel="noopener">{t.linkedin}</a>
+  </div>
+</section>
+
+<style>
+  .bloque {
+    padding-inline: 0;
+    overflow-x: clip;
+  }
+  .entrada {
+    padding-inline: var(--margen);
+  }
+  .carrusel {
+    --ancho: min(33rem, 76vw, max(18rem, 62svh));
+    display: flex;
+    gap: clamp(0.5rem, 2vw, 1.5rem);
+    margin: 1.5rem 0 1rem;
+    padding: 1.5rem calc(50% - var(--ancho) / 2) 2rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    cursor: grab;
+  }
+  .carrusel::-webkit-scrollbar {
+    display: none;
+  }
+  .carrusel.arrastrando {
+    cursor: grabbing;
+    scroll-snap-type: none;
+    user-select: none;
+  }
+  .carrusel.arrastrando a {
+    pointer-events: none;
+  }
+  li {
+    flex: 0 0 var(--ancho);
+    scroll-snap-align: center;
+  }
+  li a {
+    display: grid;
+    justify-items: center;
+    text-decoration: none;
+    border-radius: 16px;
+  }
+  .papel {
+    display: grid;
+    grid-template: 100% / 100%;
+    place-items: center;
+    width: 100%;
+    aspect-ratio: 1024 / 724;
+    margin-bottom: 1.1rem;
+  }
+  .papel :global(img) {
+    width: auto;
+    height: 100%;
+    transition: scale 0.35s var(--salida);
+    -webkit-user-drag: none;
+  }
+  li a:hover .papel :global(img) {
+    scale: 1.03;
+  }
+  b {
+    font: 700 var(--t-m) / 1.2 var(--titulo);
+  }
+  li a > span:not(.papel) {
+    color: #f0e2e4;
+    font-size: 1.05rem;
+  }
+  /* Los papeles pasan girando, como un fichero. Con animation-timeline lo mueve el propio desplazamiento, sin JavaScript. */
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    li {
+      /* Propiedades sueltas: juntas en «animation», el compresor crea una abreviatura que los navegadores ignoran. */
+      animation-name: pasar;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view(inline);
+    }
+    /* Un carrete curvo: cada tarjeta sigue el arco de un cilindro y mira siempre al centro. */
+    @keyframes pasar {
+      0% {
+        transform: perspective(1200px) translate3d(-46%, 0, -40px) rotateY(-68deg);
+      }
+      23% {
+        transform: perspective(1200px) translate3d(-10%, 0, -150px) rotateY(-38deg);
+      }
+      50% {
+        transform: perspective(1200px);
+      }
+      77% {
+        transform: perspective(1200px) translate3d(10%, 0, -150px) rotateY(38deg);
+      }
+      100% {
+        transform: perspective(1200px) translate3d(46%, 0, -40px) rotateY(68deg);
+      }
+    }
+  }
+</style>
+
+<script>
+  const carrusel = document.querySelector<HTMLElement>(".carrusel")!;
+  const tarjetas = [...carrusel.children] as HTMLElement[];
+  const centro = (el: HTMLElement) => el.offsetLeft + el.offsetWidth / 2 - carrusel.clientWidth / 2;
+  const actual = () => tarjetas.reduce((a, b) => (Math.abs(centro(b) - carrusel.scrollLeft) < Math.abs(centro(a) - carrusel.scrollLeft) ? b : a));
+
+  for (const b of document.querySelectorAll<HTMLButtonElement>("[data-mover]")) {
+    b.addEventListener("click", () => {
+      // Al llegar al final vuelve a empezar.
+      const n = (tarjetas.indexOf(actual()) + Number(b.dataset.mover) + tarjetas.length) % tarjetas.length;
+      carrusel.scrollTo({ left: centro(tarjetas[n]), behavior: "smooth" });
+    });
+  }
+
+  // Con ratón también se arrastra. En pantallas táctiles ya lo hace el navegador.
+  let desde: { x: number; s: number; id: number } | null = null;
+  let movido = false;
+  carrusel.addEventListener("pointerdown", (e) => {
+    movido = false;
+    if (e.pointerType === "mouse" && e.button === 0) desde = { x: e.clientX, s: carrusel.scrollLeft, id: e.pointerId };
+  });
+  carrusel.addEventListener("dragstart", (e) => e.preventDefault());
+  addEventListener("pointermove", (e) => {
+    if (!desde || e.pointerId !== desde.id) return;
+    const d = e.clientX - desde.x;
+    if (!movido && Math.abs(d) < 5) return;
+    movido = true;
+    carrusel.classList.add("arrastrando");
+    carrusel.scrollLeft = desde.s - d;
+  });
+  const soltar = (e: PointerEvent) => {
+    if (!desde || e.pointerId !== desde.id) return;
+    const d = e.clientX - desde.x;
+    desde = null;
+    if (!movido) return;
+    // Un tirón corto basta para pasar a la siguiente.
+    let n = tarjetas.indexOf(actual());
+    if (Math.abs(d) > 40 && Math.abs(d) < tarjetas[0].offsetWidth / 2) n = Math.max(0, Math.min(tarjetas.length - 1, n - Math.sign(d)));
+    carrusel.scrollTo({ left: centro(tarjetas[n]), behavior: "smooth" });
+    setTimeout(() => carrusel.classList.remove("arrastrando"), 450);
+  };
+  addEventListener("pointerup", soltar);
+  addEventListener("pointercancel", soltar);
+  carrusel.addEventListener("click", (e) => movido && e.preventDefault(), { capture: true });
+</script>

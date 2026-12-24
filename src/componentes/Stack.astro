@@ -61,7 +61,10 @@ const t = contenido[idioma].stack;
   @supports (animation-timeline: view()) {
     .fila ul {
       --lado: 1;
-      animation: cruzar linear both;
+      /* Propiedades sueltas: juntas en «animation», el compresor crea una abreviatura que los navegadores ignoran. */
+      animation-name: cruzar;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
       animation-timeline: view();
     }
     .fila:nth-child(even) ul {
@@ -69,13 +72,15 @@ const t = contenido[idioma].stack;
     }
     @keyframes cruzar {
       from {
-        transform: translateX(calc(var(--lado) * 9vw));
+        transform: translateX(calc(var(--lado) * 11vw));
       }
-      50% {
+      /* Mientras se leen, quietas y centradas. */
+      34%,
+      70% {
         transform: none;
       }
       to {
-        transform: translateX(calc(var(--lado) * -4vw));
+        transform: translateX(calc(var(--lado) * -11vw));
       }
     }
   }

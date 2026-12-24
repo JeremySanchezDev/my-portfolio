@@ -1,4 +1,4 @@
-/* Las tres capas del 3D: una ventana web, un agente con sus herramientas y un motor en Rust. */
+/* Piezas comunes del 3D, la ventana web y el chip de los agentes. Los demás objetos están en objetos.ts. */
 import {
   AdditiveBlending,
   BoxGeometry,
@@ -47,7 +47,7 @@ export interface Capa {
   tocar(p: Punto): void;
 }
 
-const limitar = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+export const limitar = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 export const suave = (x: number) => {
   const t = limitar(x);
   return t * t * (3 - 2 * t);
@@ -55,7 +55,7 @@ export const suave = (x: number) => {
 
 /* ---------- Geometría ---------- */
 
-function redondeado<T extends Path>(s: T, w: number, h: number, r: number): T {
+export function redondeado<T extends Path>(s: T, w: number, h: number, r: number): T {
   const x = -w / 2;
   const y = -h / 2;
   s.moveTo(x + r, y);
@@ -70,7 +70,7 @@ function redondeado<T extends Path>(s: T, w: number, h: number, r: number): T {
   return s;
 }
 
-function extruir(forma: Shape, alto: number, bisel: number, curvas = 5) {
+export function extruir(forma: Shape, alto: number, bisel: number, curvas = 5) {
   const g = new ExtrudeGeometry(forma, {
     depth: Math.max(0.001, alto - bisel * 2),
     bevelEnabled: bisel > 0,
@@ -86,12 +86,12 @@ function extruir(forma: Shape, alto: number, bisel: number, curvas = 5) {
 }
 
 /** Bloque con esquinas redondeadas; (x, z) es su centro y «y» su base. */
-function bloque(w: number, alto: number, d: number, x = 0, y = 0, z = 0, r = 0.07, bisel = 0.018) {
+export function bloque(w: number, alto: number, d: number, x = 0, y = 0, z = 0, r = 0.07, bisel = 0.018) {
   return extruir(redondeado(new Shape(), w, d, Math.min(r, w / 2 - 0.001, d / 2 - 0.001)), alto, Math.min(bisel, alto / 2.2)).translate(x, y, z);
 }
 
 /** Tiñe una geometría para poder unir muchas piezas en una sola malla. */
-function pintar(g: BufferGeometry, color: string) {
+export function pintar(g: BufferGeometry, color: string) {
   const base = g.index ? g.toNonIndexed() : g;
   const c = new Color(color);
   const n = base.attributes.position.count;
@@ -102,7 +102,7 @@ function pintar(g: BufferGeometry, color: string) {
   return base;
 }
 
-const unir = (piezas: BufferGeometry[], material: Material) => {
+export const unir = (piezas: BufferGeometry[], material: Material) => {
   const m = new Mesh(mergeGeometries(piezas), material);
   piezas.forEach((p) => p.dispose());
   return m;
@@ -110,9 +110,8 @@ const unir = (piezas: BufferGeometry[], material: Material) => {
 
 /* ---------- Materiales compartidos ---------- */
 
-const materia = new MeshStandardMaterial({ vertexColors: true, metalness: 0.55, roughness: 0.42 });
-const luz = new MeshBasicMaterial({ vertexColors: true, toneMapped: false });
-const metal = new MeshStandardMaterial({ color: "#D98A2B", metalness: 0.95, roughness: 0.3 });
+export const materia = new MeshStandardMaterial({ vertexColors: true, metalness: 0.55, roughness: 0.42 });
+export const luz = new MeshBasicMaterial({ vertexColors: true, toneMapped: false });
 
 /** Resplandor que rodea a cada losa: una caja difuminada, sin posprocesado. */
 function halo(color: string) {
@@ -151,7 +150,7 @@ function losa(color: string, borde: string) {
 }
 
 const aux = new Object3D();
-function poner(m: InstancedMesh, i: number, x: number, y: number, z: number, sx = 1, sy = 1, sz = 1) {
+export function poner(m: InstancedMesh, i: number, x: number, y: number, z: number, sx = 1, sy = 1, sz = 1) {
   aux.position.set(x, y, z);
   aux.scale.set(sx, sy, sz);
   aux.updateMatrix();
@@ -463,9 +462,9 @@ export function capaAgentes(): Capa {
   };
 }
 
-/* ---------- Capa 3: motor en Rust ---------- */
+/* ---------- Engranajes ---------- */
 
-function engranaje(dientes: number, modulo: number, alto: number, huecos: number) {
+export function engranaje(dientes: number, modulo: number, alto: number, huecos: number) {
   const r = (dientes * modulo) / 2;
   const paso = (Math.PI * 2) / dientes;
   const s = new Shape();
@@ -482,97 +481,4 @@ function engranaje(dientes: number, modulo: number, alto: number, huecos: number
   hueco(0, 0, r * 0.16);
   for (let k = 0; k < huecos; k++) hueco(Math.cos((k / huecos) * Math.PI * 2) * r * 0.54, Math.sin((k / huecos) * Math.PI * 2) * r * 0.54, r * 0.19);
   return extruir(s, alto, 0.025, 10);
-}
-
-export function capaRust(): Capa {
-  const grupo = new Group();
-  const base = losa("#2A1C0B", AMBAR);
-  const y = GROSOR;
-  grupo.add(base.malla, unir([base.cuerpo, pintar(bloque(2.75, 0.06, 4.1, -1.12, y, 0, 0.16), "#1A1107")], materia), unir([base.canto], luz));
-
-  // Dos engranajes que encajan de verdad: 18 y 10 dientes del mismo módulo.
-  const N1 = 18;
-  const N2 = 10;
-  const MOD = 0.118;
-  const cx = 1.42;
-  const cz = -0.72;
-  const separacion = (MOD * (N1 + N2)) / 2;
-  const angulo = -1.32; // hacia el segundo eje, en el plano (x, -z)
-  const g1 = new Mesh(engranaje(N1, MOD, 0.26, 6), metal);
-  const g2 = new Mesh(engranaje(N2, MOD, 0.26, 0), metal);
-  g1.position.set(cx, y + 0.1, cz);
-  g2.position.set(cx + Math.cos(angulo) * separacion, y + 0.1, cz - Math.sin(angulo) * separacion);
-  const ejes = unir(
-    [g1, g2].flatMap((g) => [pintar(new CylinderGeometry(0.1, 0.1, 0.5, 20).translate(g.position.x, y + 0.22, g.position.z), "#FFE2B0")]),
-    materia,
-  );
-  grupo.add(g1, g2, ejes);
-
-  // Código que se escribe solo: sangría y largo de cada palabra.
-  const lineas: [number, number[]][] = [
-    [0, [0.34, 0.72, 0.5]],
-    [0.26, [0.3, 0.52, 0.86]],
-    [0.26, [0.62, 0.4]],
-    [0.52, [0.8, 0.56]],
-    [0.52, [0.42, 0.3, 0.62]],
-    [0.26, [0.18]],
-    [0.26, [0.5, 0.94]],
-    [0.26, [0.36, 0.44, 0.4]],
-    [0, [0.18]],
-  ];
-  const tonos = ["#FFB547", "#FFDFA8", "#C98430", "#FFC979"].map((c) => new Color(c));
-  const palabras: { x: number; z: number; largo: number; inicio: number }[] = [];
-  let escrito = 0;
-  lineas.forEach(([sangria, largos], fila) => {
-    let x = -2.32 + sangria;
-    for (const largo of largos) {
-      palabras.push({ x, z: -1.74 + fila * 0.435, largo, inicio: escrito });
-      x += largo + 0.1;
-      escrito += largo + 0.08;
-    }
-    escrito += 0.25;
-  });
-  const codigo = new InstancedMesh(bloque(1, 0.1, 0.17, 0.5, 0, 0, 0.04, 0.012), new MeshBasicMaterial({ toneMapped: false }), palabras.length);
-  palabras.forEach((_, i) => codigo.setColorAt(i, tonos[(i * 5 + (i >> 1)) % 4]));
-  const cursor = new Mesh(pintar(bloque(0.07, 0.2, 0.24, 0, 0, 0, 0.02), "#FFF3DC"), luz);
-  grupo.add(codigo, cursor);
-  const CICLO = 9;
-  let giro = 0;
-  let impulso = 0;
-  let hora = 2.4;
-  let sobre = 0;
-
-  return {
-    grupo,
-    apuntar(p) {
-      sobre = p && p.x > 0.25 ? 1 : 0;
-    },
-    tocar() {
-      impulso = Math.min(14, impulso + 6);
-    },
-    animar(t, dt, foco) {
-      base.material.uniforms.uFuerza.value = 0.3 + foco * 0.6 + Math.min(0.5, impulso * 0.05);
-      // Un toque acelera el motor, y el código se escribe más rápido.
-      impulso *= Math.exp(-dt * 0.9);
-      giro += dt * (0.55 + sobre * 0.8 + impulso);
-      hora += dt * (1 + impulso * 0.45);
-      const a = giro;
-      g1.rotation.y = a;
-      g2.rotation.y = angulo + Math.PI + ((angulo - a) * N1) / N2 - Math.PI / N2;
-
-      const u = (hora % CICLO) / CICLO;
-      const avance = limitar(u / 0.72) * escrito;
-      const salida = 1 - suave((u - 0.93) / 0.06);
-      let actual = palabras[0];
-      palabras.forEach((p, i) => {
-        const v = limitar((avance - p.inicio) / p.largo);
-        if (v > 0) actual = p;
-        poner(codigo, i, p.x, y + 0.06, p.z, Math.max(0.001, p.largo * v), Math.max(0.001, v ? salida : 0), 1);
-      });
-      codigo.instanceMatrix.needsUpdate = true;
-      const v = limitar((avance - actual.inicio) / actual.largo);
-      cursor.position.set(actual.x + actual.largo * v + 0.08, y + 0.06, actual.z);
-      cursor.visible = u < 0.72 || Math.floor(t * 2.2) % 2 === 0;
-    },
-  };
 }

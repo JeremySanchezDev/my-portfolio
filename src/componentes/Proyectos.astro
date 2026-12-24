@@ -1,83 +1,63 @@
 ---
-import { Image } from "astro:assets";
-import jarvis from "../assets/jarvis.png";
-import xr from "../assets/xr.png";
-import { contenido, enlaces, type Idioma } from "../contenido";
+import { contenido, type Idioma } from "../contenido";
+import Hueco from "./Hueco.astro";
 const { idioma } = Astro.props as { idioma: Idioma };
 const t = contenido[idioma].proyectos;
-const imagenes = { jarvis, xr } as Record<string, ImageMetadata>;
-const urls = { jarvis: enlaces.jarvis, xr: enlaces.xr } as Record<string, string>;
 ---
 
 <section class="bloque" id="proyectos" data-paleta="proyectos">
+  <div class="obra"><Hueco objeto="obra" etiqueta={t.objeto} /></div>
   <div class="centro">
     <h2>{t.titulo}</h2>
-    <div class="lista">
+    <p class="entrada">{t.texto}</p>
+    <ul>
       {
         t.lista.map((p) => (
-          <article>
-            <a class="marco" href={urls[p.id]} tabindex="-1" aria-hidden="true">
-              <Image src={imagenes[p.id]} alt="" widths={[400, 640, 768]} sizes="(max-width: 860px) 90vw, 33rem" format="avif" quality={60} />
-            </a>
+          <li>
             <h3>{p.nombre}</h3>
-            <p class="texto">{p.texto}</p>
-            <p class="tecnologias">{p.tecnologias}</p>
-            <a class="boton" href={urls[p.id]} aria-label={`${t.codigo}: ${p.nombre}`}>{t.codigo}</a>
-          </article>
+            <p class="estado">{p.estado}</p>
+            <p>{p.texto}</p>
+            {p.enlace && (
+              <a class="boton" href={p.enlace} aria-label={`${t.ver}: ${p.nombre}`}>
+                {t.ver}
+              </a>
+            )}
+          </li>
         ))
       }
-    </div>
+    </ul>
   </div>
 </section>
 
 <style>
-  .lista {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr));
-    gap: 4rem clamp(1.5rem, 4vw, 3.5rem);
-    margin-top: clamp(2.5rem, 6vw, 4rem);
+  .obra {
+    height: clamp(17rem, 44svh, 27rem);
+    max-width: 30rem;
+    margin: 0 auto 1.2rem;
   }
-  .marco {
-    display: block;
-    perspective: 900px;
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 2.5rem clamp(2rem, 7vw, 6rem);
+    margin-top: 2.8rem;
   }
-  .marco :global(img) {
-    width: 100%;
-    height: auto;
-    aspect-ratio: 16 / 10;
-    object-fit: cover;
-    border-radius: 14px;
-    border: 1px solid var(--linea);
-    transform: rotateX(calc(var(--ry, 0) * -9deg)) rotateY(calc(var(--rx, 0) * 11deg));
-    transition: transform 0.35s var(--salida);
+  li {
+    flex: 0 1 21rem;
   }
   h3 {
-    margin-top: 1.6rem;
     font-size: var(--t-l);
+    white-space: nowrap;
   }
-  .texto {
-    max-width: 27rem;
-    margin: 0.6rem auto 0;
-    color: var(--bruma);
-  }
-  .tecnologias {
-    margin: 0.6rem 0 1.3rem;
+  .estado {
+    margin: 0.35rem 0 0.4rem;
+    color: #ffb3a0;
     font-weight: 600;
   }
-</style>
-
-<script>
-  // La imagen se inclina hacia el puntero.
-  for (const m of document.querySelectorAll<HTMLElement>("#proyectos .marco")) {
-    m.addEventListener("pointermove", (e) => {
-      if (e.pointerType === "touch" || document.documentElement.hasAttribute("data-pausa")) return;
-      const r = m.getBoundingClientRect();
-      m.style.setProperty("--rx", String(((e.clientX - r.left) / r.width) * 2 - 1));
-      m.style.setProperty("--ry", String(((e.clientY - r.top) / r.height) * 2 - 1));
-    });
-    m.addEventListener("pointerleave", () => {
-      m.style.removeProperty("--rx");
-      m.style.removeProperty("--ry");
-    });
+  li p:not(.estado) {
+    color: #f0e2e8;
   }
-</script>
+  .boton {
+    margin-top: 1.1rem;
+  }
+</style>

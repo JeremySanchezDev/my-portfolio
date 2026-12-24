@@ -10,11 +10,17 @@ const requestAnimationFrame = (f) => {
     pendiente = f;
     return -1;
   }
-  return real((t) => {
+  let saltos = ritmo - 1;
+  const paso = (t) => {
+    if (saltos-- > 0) return real(paso);
     f(t);
     alPintar(t);
-  });
+  };
+  return real(paso);
 };
+/** 1: todos los fotogramas. 2: uno de cada dos, para equipos que van justos. */
+let ritmo = 1;
+export const ritmoOrbe = (n) => (ritmo = n);
 const cancelAnimationFrame = (id) => {
   if (id === -1) pendiente = null;
   else globalThis.cancelAnimationFrame(id);
@@ -29,6 +35,56 @@ export function pausarOrbe(si) {
   }
 }
 export const medirOrbe = (f) => (alPintar = f);
+
+/** Compila los programas del orbe en segundo plano. Al crear el orbe, el navegador ya los tiene en su
+ * caché y no congela la página: la primera vez puede tardar varios segundos. */
+export async function calentarOrbe() {
+  // Un lienzo de mentira anota los shaders que pide el orbe y se detiene antes de dibujar.
+  const fuentes = [];
+  const listo = Symbol();
+  const falso = new Proxy(
+    {},
+    {
+      get(_, k) {
+        if (typeof k === "string" && k === k.toUpperCase()) return k;
+        return (...a) => {
+          if (k === "shaderSource") fuentes.push(a[1]);
+          if (k === "linkProgram" && fuentes.length === 4) throw listo;
+          return {};
+        };
+      },
+    },
+  );
+  try {
+    NovixOrbe.createOrb({ getContext: () => falso, parentElement: null });
+  } catch (e) {
+    if (e !== listo) return;
+  }
+  const gl = document.createElement("canvas").getContext("webgl2", { alpha: true, antialias: false, depth: false, stencil: false, premultipliedAlpha: true, powerPreference: "high-performance" });
+  const ext = gl?.getExtension("KHR_parallel_shader_compile");
+  if (!ext) return;
+  const programas = [0, 2].map((n) => {
+    const p = gl.createProgram();
+    [gl.VERTEX_SHADER, gl.FRAGMENT_SHADER].forEach((tipo, i) => {
+      const sh = gl.createShader(tipo);
+      gl.shaderSource(sh, fuentes[n + i]);
+      gl.compileShader(sh);
+      gl.attachShader(p, sh);
+    });
+    gl.linkProgram(p);
+    return p;
+  });
+  gl.flush();
+  while (!programas.every((p) => gl.getProgramParameter(p, ext.COMPLETION_STATUS_KHR))) await new Promise((r) => setTimeout(r, 60));
+  // Preguntar por el resultado es lo que hace que el navegador lo guarde. Un dibujo de un punto termina de prepararlo.
+  for (const p of programas) {
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) continue;
+    gl.useProgram(p);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    await new Promise((r) => setTimeout(r, 120));
+  }
+  gl.getExtension("WEBGL_lose_context")?.loseContext();
+}
 
 var NovixOrbe=(()=>{var $e=Object.defineProperty;var Gt=Object.getOwnPropertyDescriptor;var qt=Object.getOwnPropertyNames;var Vt=Object.prototype.hasOwnProperty;var Wt=(r,e)=>{for(var i in e)$e(r,i,{get:e[i],enumerable:!0})},Kt=(r,e,i,n)=>{if(e&&typeof e=="object"||typeof e=="function")for(let a of qt(e))!Vt.call(r,a)&&a!==i&&$e(r,a,{get:()=>e[a],enumerable:!(n=Gt(e,a))||n.enumerable});return r};var Jt=r=>Kt($e({},"__esModule",{value:!0}),r);var lo={};Wt(lo,{buildHarmony:()=>_e,buildPalette:()=>ot,createOrb:()=>Lt,toHex:()=>At});var de=Math.PI*2,Fe=.62,$t=58,Qt=168,ne=(r,e,i)=>Math.min(i,Math.max(e,r)),Qe=(r,e,i)=>r+(e-r)*i;function wt(r){let e=(r/Math.PI%1+1)%1,i=e<Fe?.5*(e/Fe):.5+.5*((e-Fe)/(1-Fe));return .5+.5*Math.cos(de*i)}var Se=class{bpm=104;targetBpm=104;phase=0;level=0;amp=0;swayMix=.65;pose={nod:0,follow:0,sway:0,roll:0};corr=0;rejects=0;locked=!1;swayTarget=.65;swayUntil=0;lastBeatAt=Number.NEGATIVE_INFINITY;random;constructor(e=Math.random){this.random=e}start(e){let i=92+this.random()*26;this.bpm=i,this.targetBpm=i,this.corr=0,this.rejects=0,this.locked=!1,this.level=0,this.lastBeatAt=Number.NEGATIVE_INFINITY,this.swayTarget=.65,this.swayUntil=e+4e3+this.random()*3e3}stop(){this.level=0,this.corr=0,this.locked=!1,this.lastBeatAt=Number.NEGATIVE_INFINITY}isLive(e){return e-this.lastBeatAt<900&&this.level>.015}beat(e,i){this.lastBeatAt=i;let n=ne(Number(e.level)||0,0,1),a=ne(Number(e.beat)||0,0,1);this.level+=(n-this.level)*.35;let f=Number(e.bpm);if(Number.isFinite(f)&&f>0&&(this.targetBpm=ne(f,$t,Qt)),a<=.22)return;let l=((this.phase+this.corr)%Math.PI+Math.PI)%Math.PI,d=l>Math.PI/2?l-Math.PI:l,c=0;this.locked?Math.abs(d)<.42*Math.PI?c=.32*(.6+.4*a):this.rejects>=3&&(c=.6):(c=.7,this.locked=!0),c>0?(this.corr-=d*c,this.rejects=0):this.rejects+=1}step(e,i,n){let a=ne(e,0,.1);i-this.lastBeatAt>2e3&&(this.locked=!1);let f=n&&this.isLive(i);this.bpm+=(this.targetBpm-this.bpm)*(1-Math.exp(-a*1.4));let l=this.corr*(1-Math.exp(-a*7));this.corr-=l,this.phase+=a*Math.PI*(this.bpm/60)+l,(this.phase>=de||this.phase<0)&&(this.phase=(this.phase%de+de)%de);let d=n?f?.6+.4*ne((this.level-.03)/.3,0,1):.82:0;this.amp+=(d-this.amp)*(1-Math.exp(-a*2.6)),!n&&this.amp<.001&&(this.amp=0),n&&i>=this.swayUntil&&(this.swayTarget=this.swayTarget>.7?.38:1,this.swayUntil=i+5e3+this.random()*4e3),this.swayMix+=(this.swayTarget-this.swayMix)*(1-Math.exp(-a*.9));let c=ne((this.bpm-75)/65,0,1),x=this.amp*Qe(.86,1,c),R=this.amp*this.swayMix;return this.pose.nod=wt(this.phase)*x,this.pose.follow=wt(this.phase-.42)*x,this.pose.sway=Math.cos(this.phase-.18)*R*Qe(.056,.034,c),this.pose.roll=-Math.cos(this.phase-.3)*R*Qe(.15,.09,c),this.pose}};var Zt=`#version 300 es
 in vec2 aPos;

@@ -4,7 +4,7 @@ const { idioma } = Astro.props as { idioma: Idioma };
 const t = contenido[idioma];
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 const otro = idioma === "es" ? "en" : "es";
-const secciones = ["novix", "experiencia", "proyectos", "stack", "contacto"] as const;
+const secciones = ["novix", "experiencia", "certificados", "stack", "contacto"] as const;
 ---
 
 <header>
@@ -33,7 +33,7 @@ const secciones = ["novix", "experiencia", "proyectos", "stack", "contacto"] as 
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
     padding: 0.9rem var(--margen) 1.6rem;
-    background: linear-gradient(rgb(12 7 16 / 0.94) 64%, transparent);
+    background: linear-gradient(rgb(12 7 16 / 0.99) 66%, transparent);
     pointer-events: none;
   }
   header > * {

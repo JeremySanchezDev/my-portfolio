@@ -1,35 +1,39 @@
 ---
 import { contenido, type Idioma } from "../contenido";
+import Hueco from "./Hueco.astro";
 const { idioma } = Astro.props as { idioma: Idioma };
 const t = contenido[idioma];
 const nombre = ["Jeremy", "Sánchez"];
+const OBJETOS = ["portatil", "datos", "chip", "motor"];
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 ---
 
 <canvas class="fondo" id="fondo" aria-hidden="true"></canvas>
-<canvas id="escena" role="img" aria-label={t.portada.escena} data-reserva={`${base}capas.svg`}></canvas>
+<canvas id="escena" aria-hidden="true"></canvas>
 
 <section class="portada" id="inicio" data-paleta="inicio">
+  <Hueco class="orbe" objeto="orbe" href="#novix" rotulo="N.O.V.I.X"><span class="nido" data-nido="inicio"></span></Hueco>
   <h1>
     <span class="oculto">Jeremy Sánchez</span>
     <span aria-hidden="true">{nombre.map((palabra, p) => <span class="palabra">{[...palabra].map((l, i) => <i style={`--i:${p * 6 + i}`}>{l}</i>)}</span>)}</span>
   </h1>
-  <div class="etiquetas">
-    {t.capas.map((c) => <a class="etiqueta" href={`#${c.id}`}>{c.etiqueta}</a>)}
-  </div>
+  <Hueco class="portatil" objeto="portatil" giro={0.5} href="#frontend" rotulo={t.capas[0].etiqueta} />
   <div class="pie">
-    <p>{t.portada.frase}</p>
+    <p class="rol">{t.portada.rol}</p>
+    <p class="frase">{t.portada.frase}</p>
     <div class="acciones">
       <a class="boton lleno" href={`${base}Jeremy-Sanchez-CV.pdf`} target="_blank">{t.portada.cv}</a>
       <a class="boton" href="#contacto">{t.portada.contacto}</a>
     </div>
     <p class="uso">{t.portada.uso}</p>
   </div>
+  <Hueco class="datos" objeto="datos" giro={-0.45} href="#backend" rotulo={t.capas[1].etiqueta} />
 </section>
 
 {
-  t.capas.map((c) => (
+  t.capas.map((c, i) => (
     <section class:list={["capa", c.id]} id={c.id} data-paleta={c.id}>
+      <Hueco class="escenario" objeto={OBJETOS[i]} giro={[-0.38, -0.3, 0.35, 0.4][i]} etiqueta={c.uso} />
       <div class="texto">
         <p class="nombre">{c.etiqueta}</p>
         <h2>{c.titulo}</h2>
@@ -56,43 +60,45 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
       radial-gradient(60% 65% at 100% 100%, color-mix(in srgb, var(--f2, #a3186f) 75%, transparent), transparent),
       var(--f0, #0d0610);
   }
-  #escena,
-  :global(.reserva) {
+  #escena {
     position: fixed;
     inset: 0;
     z-index: 1;
     width: 100%;
     height: 100lvh;
     pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.5s;
   }
-  :global(.reserva) {
-    top: 27svh;
-    bottom: auto;
-    left: 50%;
-    width: min(90vw, 82svh);
-    height: 41svh;
-    object-fit: contain;
-    translate: -50% 0;
-    transition: opacity 0.4s, transform 0.6s var(--salida);
-  }
-  :global(.reserva.capas) {
-    transform: translateY(-17svh);
-  }
-  :global([data-escena]) #escena,
-  :global(.reserva.ve) {
-    opacity: 1;
+  :global([data-calidad="dibujo"]) #escena {
+    display: none;
   }
 
   .portada {
+    position: relative;
+    z-index: 2;
     display: grid;
-    grid-template-rows: auto 1fr;
-    min-height: max(100svh, 38rem);
-    padding: clamp(5.2rem, 12svh, 8rem) var(--margen) clamp(1.6rem, 5svh, 3.5rem);
+    grid-template:
+      "orbe orbe orbe" minmax(10rem, 1fr)
+      "nombre nombre nombre" auto
+      "portatil pie datos" minmax(15rem, 1.25fr) / 1fr minmax(20rem, 30rem) 1fr;
+    gap: 0.5rem clamp(0.5rem, 2vw, 2rem);
+    min-height: max(100svh, 40rem);
+    padding: 5rem var(--margen) clamp(1rem, 3svh, 2.5rem);
+    user-select: none;
+  }
+  .portada :global(.orbe) {
+    grid-area: orbe;
+    justify-self: center;
+    max-width: 18rem;
+  }
+  .portada :global(.portatil) {
+    grid-area: portatil;
+  }
+  .portada :global(.datos) {
+    grid-area: datos;
   }
   /* El nombre va siempre por delante del 3D para que se lea entero. */
   h1 {
+    grid-area: nombre;
     position: relative;
     z-index: 2;
     font-size: clamp(3.2rem, 8.1vw, 9rem);
@@ -128,13 +134,6 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
       transform: translateY(0.5em) rotateX(-88deg);
     }
   }
-  .oculto {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
   @media (max-width: 700px) {
     h1 {
       font-size: min(16.4vw, 6rem);
@@ -147,15 +146,13 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
     }
   }
   .pie {
+    grid-area: pie;
     position: relative;
     z-index: 2;
-    align-self: end;
-  }
-  .portada {
-    touch-action: pan-y;
-    user-select: none;
+    align-self: center;
   }
   .uso {
+    text-wrap: balance;
     margin-top: 0.7rem;
     color: var(--bruma);
     font-size: 1rem;
@@ -169,77 +166,39 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
     transition: opacity 0.5s;
   }
   /* Ya sabe usarlo: la pista sobra. */
-  :global([data-giro]) .pie .uso {
+  :global([data-usado]) .pie .uso {
     opacity: 0;
   }
-  .pie p:not(.uso) {
+  .rol {
+    margin-bottom: 0.4rem;
+    font: 700 clamp(1.55rem, 1.2rem + 1.5vw, 2.6rem) / 1.15 var(--titulo);
+    white-space: nowrap;
+  }
+  .frase {
     max-width: 30rem;
     margin: 0 auto 1.4rem;
     font-size: var(--t-m);
     line-height: 1.4;
     text-wrap: balance;
   }
-  .etiquetas {
-    position: absolute;
-    z-index: 2;
-    top: 0;
-    left: 0;
-  }
-  .etiqueta {
-    position: absolute;
-    opacity: 0;
-    visibility: hidden;
-    width: max-content;
-    font: 700 1.3rem/1 var(--titulo);
-    text-shadow: 0 0 12px rgb(12 5 14 / 0.9);
-    text-decoration: none;
-    --color: var(--cian);
-  }
-  .etiqueta:nth-child(2) {
-    --color: var(--violeta);
-    font: italic 600 1.35rem/1 var(--idioma);
-  }
-  .etiqueta:nth-child(3) {
-    --color: var(--ambar);
-    font: 800 1.6rem/1 var(--maquina);
-  }
-  /* Línea guía desde la esquina de la capa hasta su nombre. */
-  .etiqueta::before {
-    content: "";
-    position: absolute;
-    right: 100%;
-    top: 50%;
-    width: 2.4rem;
-    height: 2px;
-    margin-right: 0.6rem;
-    background: var(--color);
-    transform-origin: left;
-    transition: scale 0.3s var(--salida);
-  }
-  .etiqueta {
-    margin: -0.7rem 0 0 3.6rem;
-    transition: color 0.2s;
-  }
-  .etiqueta:hover,
-  .etiqueta[data-activa] {
-    color: var(--color);
-  }
-  @media (max-width: 900px), (max-aspect-ratio: 1/1) {
-    .etiquetas {
-      display: none;
-    }
-  }
-
   .capa {
+    position: relative;
+    z-index: 2;
     display: grid;
-    align-content: end;
-    min-height: 100svh;
-    margin-top: 45svh;
-    padding: 0 var(--margen) clamp(1.5rem, 6svh, 4rem);
-    view-timeline: --capa block;
+    grid-template-rows: minmax(16rem, 1fr) auto;
+    gap: 1.2rem;
+    min-height: max(100svh, 42rem);
+    padding: 5.5rem var(--margen) clamp(1.5rem, 6svh, 4rem);
+  }
+  .capa + .capa {
+    margin-top: 12svh;
   }
   .rust {
-    margin-bottom: 45svh;
+    margin-bottom: 12svh;
+  }
+  .capa :global(.escenario) {
+    max-width: 44rem;
+    margin-inline: auto;
   }
   .texto {
     position: relative;
@@ -255,6 +214,9 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
     inset: -3.5rem -8rem -5rem;
     background: radial-gradient(closest-side, rgb(12 6 14 / 0.72), rgb(12 6 14 / 0.42) 60%, transparent);
   }
+  .backend .texto {
+    --color: var(--verde);
+  }
   .agentes .texto {
     --color: var(--violeta);
   }
@@ -268,6 +230,9 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
   .capa h2 {
     margin: 0.35rem 0 0.8rem;
     font: 700 clamp(2.1rem, 1.5rem + 2.6vw, 3.7rem) / 1.05 var(--titulo);
+  }
+  .backend h2 {
+    font: 800 clamp(1.75rem, 1.2rem + 2.3vw, 3.1rem) / 1.12 var(--nombre);
   }
   .agentes h2 {
     font: italic 600 clamp(2.3rem, 1.6rem + 2.9vw, 4.1rem) / 1.05 var(--idioma);
@@ -288,28 +253,15 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
     color: var(--color);
     font-weight: 600;
   }
-  @supports (animation-timeline: view()) {
-    .texto {
-      animation: capa-texto linear both;
-      animation-timeline: --capa;
-    }
-    @keyframes capa-texto {
-      entry 55% {
-        opacity: 0;
-        transform: translateY(3rem);
-      }
-      entry 92% {
-        opacity: 1;
-        transform: none;
-      }
-      exit 6% {
-        opacity: 1;
-        transform: none;
-      }
-      exit 38% {
-        opacity: 0;
-        transform: none;
-      }
+  @media (max-width: 700px) {
+    .portada {
+      grid-template:
+        "orbe orbe" minmax(8.5rem, 1fr)
+        "nombre nombre" auto
+        "pie pie" auto
+        "portatil datos" minmax(9rem, 1fr) / 1fr 1fr;
+      gap: 0.9rem 0;
+      padding-inline: 1rem;
     }
   }
   @media (max-height: 620px) and (min-width: 761px) {
@@ -322,35 +274,19 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 <script>
   import { elegirCalidad } from "../escena/calidad";
   import { fondoQuieto, montarFondo } from "../escena/fondo";
+  import { letrasElasticas } from "../efectos/nombre";
 
   const raiz = document.documentElement;
   const lienzo = document.querySelector<HTMLCanvasElement>("#escena")!;
+  const fondo = document.querySelector<HTMLCanvasElement>("#fondo")!;
 
-  // Dibujo animado de reserva para equipos sin aceleración gráfica.
+  // Sin aceleración gráfica se ven las fotos de los objetos, que ya están en sus huecos.
   function reserva() {
-    if (document.querySelector(".reserva")) return;
     raiz.dataset.calidad = "dibujo";
-    const img = new Image();
-    img.className = "reserva";
-    img.alt = lienzo.getAttribute("aria-label")!;
-    img.src = lienzo.dataset.reserva!;
-    lienzo.replaceWith(img);
-    // Acompaña a la portada y a las tres capas; en el resto de la página se retira.
-    const cerca = new Set<Element>();
-    const portada = document.querySelector(".portada")!;
-    const vigia = new IntersectionObserver(
-      (cambios) => {
-        for (const c of cambios) c.isIntersecting ? cerca.add(c.target) : cerca.delete(c.target);
-        img.classList.toggle("ve", cerca.size > 0);
-        img.classList.toggle("capas", !cerca.has(portada));
-      },
-      { rootMargin: "-55% 0px -35% 0px" },
-    );
-    document.querySelectorAll(".portada, .capa").forEach((s) => vigia.observe(s));
+    dispatchEvent(new Event("escena-lista"));
   }
 
   async function empezar() {
-    const fondo = document.querySelector<HTMLCanvasElement>("#fondo")!;
     const ajustes = elegirCalidad();
     raiz.dataset.calidad = ajustes.nivel;
     if (ajustes.nivel === "dibujo") {
@@ -360,16 +296,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
     montarFondo(fondo);
     try {
       const { montar } = await import("../escena/escena");
-      await montar({
-        lienzo,
-        portada: document.querySelector<HTMLElement>(".portada")!,
-        pasos: [...document.querySelectorAll<HTMLElement>(".capa")],
-        cierre: document.querySelector<HTMLElement>(".cierre")!,
-        salida: document.querySelector<HTMLElement>("#novix")!,
-        etiquetas: [...document.querySelectorAll<HTMLElement>(".etiqueta")],
-        ajustes,
-        alPerder: reserva,
-      });
+      await montar(lienzo, ajustes, reserva);
       raiz.dataset.escena = "";
       dispatchEvent(new Event("escena-lista"));
     } catch (error) {
@@ -377,6 +304,8 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
       reserva();
     }
   }
+  letrasElasticas(document.querySelector<HTMLElement>("h1")!);
+
   // Primero se pinta el texto. El 3D espera a que ese pintado esté en pantalla,
   // porque abrir WebGL ocupa la GPU y lo retrasaría.
   let iniciada = false;

@@ -11,7 +11,8 @@
   --linea: rgb(255 240 230 / 0.2);
   --hielo: #fff6ec;
   --bruma: #dccfd6;
-  --cian: #4fe0e6; /* web */
+  --cian: #4fe0e6; /* frontend */
+  --verde: #7df0a4; /* backend y bases de datos */
   --violeta: #b79bff; /* agentes de IA */
   --ambar: #ffb547; /* Rust */
   --rosa: #ff86dc; /* N.O.V.I.X */
@@ -106,6 +107,15 @@ button {
   color: var(--noche);
 }
 
+.oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .saltar {
   position: fixed;
   z-index: 30;
@@ -176,6 +186,70 @@ button {
   --relleno: var(--acento, var(--hielo));
   --borde: var(--acento, var(--hielo));
   --tinta: #14080f;
+}
+
+/* El orbe de N.O.V.I.X es uno solo: se muda al nido de la sección que se está viendo. */
+.nido {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.vuelo {
+  position: relative;
+  height: 100%;
+  max-width: 100%;
+  aspect-ratio: 1;
+  animation: aparece 0.6s var(--salida) both;
+}
+@keyframes aparece {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+/* Barrido de color por líneas (efectos/lineas.ts). */
+.linea {
+  position: relative;
+  display: block;
+  width: fit-content;
+  margin-inline: auto;
+  white-space: nowrap;
+}
+.linea > span {
+  animation: descubrir 0.01s calc(var(--n) * 120ms + 430ms) both;
+}
+.linea::after {
+  content: "";
+  position: absolute;
+  inset: 0.1em -0.2em;
+  border-radius: 3px;
+  background: var(--barrido, var(--violeta));
+  animation: barrer 0.95s cubic-bezier(0.65, 0, 0.25, 1) calc(var(--n) * 120ms) both;
+}
+@keyframes descubrir {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes barrer {
+  0% {
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+  }
+  45% {
+    transform: scaleX(1);
+    transform-origin: 0 50%;
+  }
+  46% {
+    transform: scaleX(1);
+    transform-origin: 100% 50%;
+  }
+  100% {
+    transform: scaleX(0);
+    transform-origin: 100% 50%;
+  }
 }
 
 /* La persona puede parar todo el movimiento con el botón de pausa. */

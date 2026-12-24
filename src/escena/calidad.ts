@@ -10,9 +10,9 @@ export interface Ajustes {
 }
 
 const AJUSTES: Record<Nivel, Omit<Ajustes, "nivel">> = {
-  alta: { densidad: 2, suavizado: true, polvo: 700 },
-  media: { densidad: 1.5, suavizado: true, polvo: 350 },
-  ligera: { densidad: 1, suavizado: false, polvo: 120 },
+  alta: { densidad: 2, suavizado: true, polvo: 240 },
+  media: { densidad: 1.5, suavizado: true, polvo: 130 },
+  ligera: { densidad: 1, suavizado: false, polvo: 60 },
   dibujo: { densidad: 1, suavizado: false, polvo: 0 },
 };
 
@@ -51,13 +51,15 @@ export function elegirCalidad(): Ajustes {
  * si va sobrado un buen rato, prueba a subirla y se queda donde se mantenga fluido.
  * Si bajarla no sirve de nada (por ejemplo, con el ahorro de batería, que limita a 30), la devuelve. */
 export class Regulador {
+  /** Mientras el orbe se prepara la GPU va cargada: ese rato no dice nada del equipo. */
+  static ocupado = false;
   private static ESCALAS = [1, 0.85, 0.7, 0.55, 0.42];
   private paso = 0;
   private suma = 0;
   private cuenta = 0;
   private bien = 0;
   private intentos = 0;
-  private inicial = 0; // lo que tardaba antes de empezar a bajar
+  private menor = Infinity; // el fotograma más rápido de la tanda
   private limitado = false; // el freno no es la resolución
 
   constructor(private alCambiar: (escala: number) => void) {}
@@ -67,19 +69,22 @@ export class Regulador {
   }
 
   medir(ms: number) {
-    if (ms > 250) return; // pestaña oculta o ventana arrastrada: no cuenta
+    if (Regulador.ocupado || ms > 250) return; // pestaña oculta o ventana arrastrada: no cuenta
     this.suma += ms;
+    this.menor = Math.min(this.menor, ms);
     if (++this.cuenta < 40) return;
     const media = this.suma / this.cuenta;
+    // Un ritmo lento pero clavado (todos los fotogramas a 33 ms) es un tope del sistema, no falta de fuerza.
+    const tope = media > 30 && this.menor > media * 0.85;
     this.suma = this.cuenta = 0;
+    this.menor = Infinity;
     if (this.limitado) return;
     const ultima = Regulador.ESCALAS.length - 1;
-    if (media > 19.2 && this.paso === ultima && media > this.inicial * 0.88) {
+    if (media > 19.2 && this.paso === ultima && tope) {
       this.limitado = true;
       this.paso = 0;
       this.alCambiar(this.escala);
     } else if (media > 19.2 && this.paso < ultima) {
-      if (this.paso === 0) this.inicial = media;
       // Muy lento: baja dos escalones de una vez.
       this.paso = Math.min(ultima, this.paso + (media > 30 ? 2 : 1));
       this.bien = 0;

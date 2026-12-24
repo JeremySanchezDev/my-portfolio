@@ -12,13 +12,28 @@ const t = contenido[idioma].novix;
     <p class="entrada">{t.texto}</p>
 
     <div class="demo">
-      <div class="orbe"><div class="escala"><canvas id="orbe" aria-hidden="true"></canvas></div></div>
+      <div class="orbe" data-nido="novix">
+        <canvas class="espectro" aria-hidden="true"></canvas>
+        <div class="vuelo" style={`--retrato: url(${import.meta.env.BASE_URL.replace(/\/?$/, "/")}objetos/orbe.webp)`}><div class="escala"><canvas id="orbe" aria-hidden="true"></canvas></div></div>
+      </div>
       <p class="dicho" aria-live="polite"><span>{t.invitacion}</span></p>
       <ol class="pasos">
         {t.pasos.map((p, i) => <li><b>{p}</b><span>{t.motores[i]}</span></li>)}
       </ol>
+      <form class="hablar" data-idioma={idioma} data-ordenes={JSON.stringify(t.ordenes)} data-desconocida={t.desconocida} data-motor={t.motores[2]}>
+        <label class="oculto" for="orden">{t.campo}</label>
+        <input id="orden" name="orden" type="text" placeholder={t.ejemplo} autocomplete="off" maxlength="80" enterkeyhint="send" />
+        <button class="boton lleno" type="submit">{t.enviar}</button>
+        <button class="voz" type="button" data-callar={t.callar} data-hablar={t.hablar} aria-label={t.callar} title={t.callar}>
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"></path>
+            <path class="ondas" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"></path>
+            <path class="tacha" d="M16 9.5l5 5M21 9.5l-5 5"></path>
+          </svg>
+        </button>
+      </form>
       <div class="acciones">
-        {t.ordenes.map((o) => <button class="boton orden" type="button" data-orden={o.id} data-respuesta={o.respuesta}>{o.texto}</button>)}
+        {t.visibles.map((id) => <button class="boton orden" type="button" data-orden={id}>{t.ordenes.find((o) => o.id === id)!.texto}</button>)}
       </div>
       <p class="nota">{t.demo}</p>
     </div>
@@ -41,7 +56,7 @@ const t = contenido[idioma].novix;
 <style>
   .novix {
     --acento: var(--rosa);
-    padding-top: 2rem;
+    padding-top: 6rem;
   }
   h2 {
     font-size: clamp(2.5rem, 8vw, 6.5rem);
@@ -51,11 +66,11 @@ const t = contenido[idioma].novix;
     color: #f0e2ee;
   }
   .demo {
-    margin-top: 2.5rem;
+    margin-top: 1.5rem;
   }
   .orbe {
     position: relative;
-    width: min(26rem, 78vw);
+    width: min(26rem, 78vw, max(17rem, 46svh));
     aspect-ratio: 1;
     margin-inline: auto;
   }
@@ -64,22 +79,90 @@ const t = contenido[idioma].novix;
     position: absolute;
     inset: -28%;
     background: radial-gradient(closest-side, rgb(190 40 190 / 0.34), rgb(140 30 160 / 0.12) 55%, transparent);
+    pointer-events: none;
+  }
+  .orbe.salta {
+    animation: salta 0.9s var(--salida);
+  }
+  @keyframes salta {
+    30% {
+      transform: translateY(-3.2rem) scale(1.05, 1.1) rotate(-7deg);
+    }
+    62% {
+      transform: translateY(0) scale(1.1, 0.88);
+    }
+    80% {
+      transform: translateY(-0.7rem);
+    }
+  }
+  .espectro {
+    position: absolute;
+    inset: -14%;
+    width: 128%;
+    max-width: none;
+    height: 128%;
+    pointer-events: none;
+  }
+  /* Mientras el orbe se prepara se ve su retrato. */
+  :global(html:not([data-orbe-listo])) .vuelo {
+    background: var(--retrato) center / contain no-repeat;
   }
   .escala {
     position: absolute;
     inset: 0;
     transform-origin: 0 0;
   }
-  .orbe canvas {
+  .escala canvas {
     width: 100%;
     height: 100%;
     cursor: pointer;
   }
+  .hablar {
+    display: flex;
+    justify-content: center;
+    gap: 0.6rem;
+    max-width: 34rem;
+    margin: 0 auto 1.1rem;
+  }
+  .hablar input {
+    flex: 1;
+    min-width: 0;
+    min-height: 3rem;
+    padding: 0.5rem 1.1rem;
+    border: 1.5px solid rgb(255 220 245 / 0.55);
+    border-radius: 10px;
+    background: rgb(14 5 16 / 0.78);
+    color: var(--hielo);
+    font: inherit;
+  }
+  .hablar input::placeholder {
+    color: #cdb6cb;
+    opacity: 1;
+  }
+  .voz {
+    display: grid;
+    place-items: center;
+    flex: 0 0 3rem;
+    height: 3rem;
+    border: 1.5px solid rgb(255 240 230 / 0.42);
+    border-radius: 10px;
+    background: rgb(10 5 12 / 0.55);
+  }
+  .voz:hover {
+    border-color: var(--hielo);
+  }
+  .voz .tacha,
+  .voz.muda .ondas {
+    display: none;
+  }
+  .voz.muda .tacha {
+    display: block;
+  }
   .dicho {
     display: grid;
     align-items: center;
-    min-height: 3.6rem;
-    margin-top: 0.75rem;
+    min-height: 4.4rem;
+    margin-top: 1.6rem;
     font: 700 var(--t-l) / 1.2 var(--titulo);
   }
   .dicho :global(span) {
@@ -87,6 +170,12 @@ const t = contenido[idioma].novix;
   }
   .dicho :global(.respuesta) {
     color: var(--rosa);
+  }
+  .dicho :global(.larga) {
+    max-width: 40rem;
+    margin-inline: auto;
+    font-size: clamp(1.15rem, 1rem + 0.7vw, 1.5rem);
+    line-height: 1.35;
   }
   @keyframes llega {
     from {
@@ -98,7 +187,7 @@ const t = contenido[idioma].novix;
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     max-width: 44rem;
-    margin: 1.5rem auto 2.25rem;
+    margin: 1rem auto 1.6rem;
   }
   .pasos li {
     position: relative;
@@ -174,31 +263,52 @@ const t = contenido[idioma].novix;
   .marco {
     max-width: 56rem;
     margin: clamp(3.5rem, 8vw, 6rem) auto 2rem;
+    position: relative;
     perspective: 1400px;
+  }
+  /* El brillo es un degradado y no una sombra difuminada, que congela el desplazamiento la primera vez que se pinta. */
+  .marco::before {
+    content: "";
+    position: absolute;
+    inset: 12% -9% -16%;
+    background: radial-gradient(closest-side, rgb(200 40 200 / 0.3), rgb(170 30 170 / 0.1) 62%, transparent);
   }
   .marco :global(img) {
     width: 100%;
-    height: auto;
-    border-radius: 14px;
-    border: 1px solid var(--linea);
-    box-shadow: 0 40px 90px -30px rgb(200 40 200 / 0.35);
+    height: auto; /* las esquinas ya vienen redondeadas en la imagen */
   }
   /* La captura se levanta de la mesa mientras se baja por la página. */
   @supports (animation-timeline: view()) {
     .marco :global(img) {
       transform-origin: 50% 100%;
-      animation: levantar linear both;
+      /* Propiedades sueltas: juntas en «animation», el compresor crea una abreviatura que los navegadores ignoran. */
+      animation-name: levantar;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
       animation-timeline: view();
       animation-range: entry 0% cover 48%;
     }
     @keyframes levantar {
       from {
         transform: rotateX(46deg) scale(0.86);
-        opacity: 0.35;
       }
     }
   }
   @media (max-width: 560px) {
+    .hablar {
+      flex-wrap: wrap;
+    }
+    .hablar input {
+      flex: 1 1 100%;
+    }
+    .demo .acciones {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+    }
+    .orden {
+      padding-inline: 0.4rem;
+    }
     .pasos span {
       font-size: 0.86rem;
     }
@@ -210,21 +320,43 @@ const t = contenido[idioma].novix;
 
 <script>
   import { Regulador } from "../escena/calidad";
+  import { ambiente } from "../escena/fondo";
+  import { crearMusica } from "../novix/musica";
+  import { entender, type Orden } from "../novix/ordenes";
 
-  const seccion = document.querySelector<HTMLElement>("#novix")!;
-  const demo = seccion.querySelector<HTMLElement>(".demo")!;
-  const escala = seccion.querySelector<HTMLElement>(".escala")!;
-  const lienzo = seccion.querySelector<HTMLCanvasElement>("#orbe")!;
-  const dicho = seccion.querySelector<HTMLElement>(".dicho")!;
-  const pasos = [...seccion.querySelectorAll<HTMLElement>(".pasos li")];
-  const invitacion = dicho.textContent!;
+  interface Ficha {
+    id: string;
+    texto: string;
+    herramienta: string;
+    respuesta: string;
+  }
+
   const raiz = document.documentElement;
+  const $ = <T extends Element>(q: string) => document.querySelector<T>(q)!;
+  const seccion = $<HTMLElement>("#novix");
+  const casa = $<HTMLElement>("#novix .orbe");
+  const vuelo = $<HTMLElement>("#novix .vuelo");
+  const escala = $<HTMLElement>("#novix .escala");
+  const lienzo = $<HTMLCanvasElement>("#orbe");
+  const espectro = $<HTMLCanvasElement>("#novix .espectro");
+  const dicho = $<HTMLElement>("#novix .dicho");
+  const hablar = $<HTMLFormElement>("#novix .hablar");
+  const campo = $<HTMLInputElement>("#orden");
+  const altavoz = $<HTMLButtonElement>("#novix .voz");
+  const pasos = [...seccion.querySelectorAll<HTMLElement>(".pasos li")];
+  const decide = pasos[2].querySelector("span")!;
+  const botones = [...seccion.querySelectorAll<HTMLButtonElement>(".orden")];
+  const fichas: Ficha[] = JSON.parse(hablar.dataset.ordenes!);
+  const ficha = (id: string) => fichas.find((f) => f.id === id)!;
+  const idioma = hablar.dataset.idioma!;
+  const invitacion = dicho.textContent!;
 
   let orbe: any = null;
-  let modulo: typeof import("../novix/orbe.js") | null = null;
+  let paletaDe: ((tono: number, saturacion: number) => unknown) | null = null;
   let tareas: number[] = [];
-  let latido = 0;
-  let yaMostrado = false;
+  let yaUsado = false;
+  let conVoz = true;
+  let tono = 276;
 
   function decir(texto: string, clase = "") {
     const s = document.createElement("span");
@@ -238,73 +370,215 @@ const t = contenido[idioma].novix;
       li.classList.toggle("ahora", i === n);
     });
   }
+  const luego = (ms: number, f: () => void) => tareas.push(window.setTimeout(f, ms));
   function calmar() {
     tareas.forEach(clearTimeout);
     tareas = [];
-    clearInterval(latido);
-    orbe?.setMusicPlaying(false);
+    if ("speechSynthesis" in window) speechSynthesis.cancel();
     orbe?.setState("idle");
   }
-  const luego = (ms: number, f: () => void) => tareas.push(window.setTimeout(f, ms));
 
-  /* Recorre los cuatro pasos de la app; al final el orbe reacciona según la orden. */
-  function ordenar(boton: HTMLButtonElement) {
-    yaMostrado = true;
+  /* ---------- Voz ---------- */
+  function pronunciar(texto: string) {
+    const seguir = () => orbe?.setState("idle");
+    orbe?.setState("speaking");
+    if (!conVoz || musica.sonando || !("speechSynthesis" in window)) return luego(Math.min(5200, 900 + texto.length * 55), seguir);
+    const frase = new SpeechSynthesisUtterance(texto);
+    frase.lang = idioma === "es" ? "es-PE" : "en-US";
+    const voces = speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith(idioma));
+    frase.voice = voces.find((v) => /natural|neural|google/i.test(v.name)) ?? voces.find((v) => /-(mx|pe|us|419)/i.test(v.lang)) ?? voces[0] ?? null;
+    frase.onend = frase.onerror = seguir;
+    speechSynthesis.speak(frase);
+    luego(12000, seguir);
+  }
+  altavoz.addEventListener("click", () => {
+    conVoz = !conVoz;
+    altavoz.classList.toggle("muda", !conVoz);
+    altavoz.title = (conVoz ? altavoz.dataset.callar : altavoz.dataset.hablar)!;
+    altavoz.setAttribute("aria-label", altavoz.title);
+    if (!conVoz && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+
+  /* ---------- Música y barras alrededor del orbe ---------- */
+  const musica = crearMusica();
+  const barras = new Float32Array(36);
+  const vista = new Float32Array(72);
+  const lapiz = espectro.getContext("2d")!;
+  let dibujando = 0;
+  let ultimoGolpe = 0;
+  function pintarMusica(ahora: number) {
+    const { nivel, golpe } = musica.medir(barras);
+    if (golpe) {
+      ambiente.pulso = 1;
+      ultimoGolpe = ahora;
+    }
+    orbe?.setAudioBeat({ level: Math.min(1, nivel * 1.9), beat: golpe ? 1 : 0, bpm: musica.bpm });
+    const lado = Math.round(espectro.clientWidth * Math.min(devicePixelRatio || 1, 1.5));
+    if (espectro.width !== lado) espectro.width = espectro.height = lado;
+    lapiz.clearRect(0, 0, lado, lado);
+    lapiz.lineWidth = lado * 0.0085;
+    lapiz.lineCap = "round";
+    let quieto = true;
+    const empuje = Math.max(0, 1 - (ahora - ultimoGolpe) / 260) * 0.012;
+    for (let i = 0; i < 72; i++) {
+      const meta = barras[i < 36 ? i : 71 - i];
+      vista[i] += (meta - vista[i]) * 0.3;
+      if (vista[i] > 0.01) quieto = false;
+      const a = Math.PI / 2 + ((i + 0.5) / 72) * Math.PI * 2;
+      const r0 = lado * (0.385 + empuje);
+      const r1 = r0 + lado * 0.095 * vista[i];
+      lapiz.strokeStyle = `hsl(${tono + 45 - Math.abs(i - 36) * 2.4} 95% 72% / ${Math.min(1, vista[i] * 3)})`;
+      lapiz.beginPath();
+      lapiz.moveTo(lado / 2 + Math.cos(a) * r0, lado / 2 + Math.sin(a) * r0);
+      lapiz.lineTo(lado / 2 + Math.cos(a) * r1, lado / 2 + Math.sin(a) * r1);
+      lapiz.stroke();
+    }
+    dibujando = musica.sonando || !quieto ? requestAnimationFrame(pintarMusica) : 0;
+  }
+  function sonar(si: boolean) {
+    if (si === musica.sonando) return;
+    si ? musica.sonar() : musica.parar();
+    if (si) orbe?.react("music");
+    orbe?.setMusicPlaying(si);
+    rotular("musica", si ? "parar" : "musica");
+    if (!dibujando) dibujando = requestAnimationFrame(pintarMusica);
+  }
+
+  /** Un botón de dos estados: al apagar las luces pasa a ofrecer encenderlas. */
+  function rotular(lugar: string, id: string) {
+    const b = botones.find((x) => x.dataset.orden === lugar || x.dataset.lugar === lugar);
+    if (!b) return;
+    b.dataset.lugar = lugar;
+    b.dataset.orden = id;
+    b.textContent = ficha(id).texto;
+  }
+
+  /* ---------- Lo que hace cada herramienta ---------- */
+  const irA = (id: string) => luego(1100, () => document.getElementById(id)!.scrollIntoView());
+  const luces = (si: boolean) => {
+    ambiente.luzMeta = si ? 1 : 0;
+    rotular("luces", si ? "luces" : "encender");
+    orbe?.react(si ? "wake" : "wink");
+  };
+  const HACER: Record<Orden, () => void> = {
+    musica: () => sonar(true),
+    parar: () => sonar(false),
+    colores() {
+      ambiente.tonoMeta += (Math.PI * 2) / 5;
+      tono = (tono + 72) % 360;
+      if (paletaDe) orbe?.setColors(paletaDe(tono, 0.96), { hue: tono, saturation: 96 });
+      orbe?.react("happy");
+    },
+    luces: () => luces(false),
+    encender: () => luces(true),
+    saltar() {
+      casa.classList.remove("salta");
+      void casa.offsetWidth;
+      casa.classList.add("salta");
+      orbe?.react("happy");
+    },
+    hora: () => orbe?.react("curious"),
+    jeremy: () => orbe?.react("happy"),
+    certificados: () => irA("certificados"),
+    contacto: () => irA("contacto"),
+    proyectos: () => irA("proyectos"),
+    saludo: () => orbe?.react("happy"),
+  };
+
+  /* Recorre los mismos pasos que la app: escucha, transcribe, decide qué herramienta usar y responde. */
+  function pedir(texto: string, orden: Orden | null, callado = false) {
+    yaUsado = true;
     calmar();
-    const { orden, respuesta } = boton.dataset;
+    const f = orden ? ficha(orden) : null;
+    decide.textContent = hablar.dataset.motor!;
     paso(0);
     orbe?.react("wake");
     orbe?.setState("listening");
-    decir(`«${boton.textContent}»`);
-    luego(1500, () => paso(1));
-    luego(2300, () => {
+    decir(`«${texto}»`);
+    luego(450, () => paso(1));
+    luego(850, () => {
       paso(2);
       orbe?.setState("thinking");
+      if (f?.herramienta) decide.textContent = f.herramienta;
     });
-    luego(3900, () => {
+    luego(1500, () => {
       paso(3);
-      decir(respuesta!, "respuesta");
+      const hora = new Date().toLocaleTimeString(idioma === "es" ? "es-PE" : "en-US", { hour: "numeric", minute: "2-digit" });
+      const respuesta = f ? f.respuesta.replace("{hora}", hora).replace("..", ".") : hablar.dataset.desconocida!;
+      decir(respuesta, respuesta.length > 60 ? "respuesta larga" : "respuesta");
       orbe?.setState("idle");
-      if (orden === "musica") {
-        orbe?.react("music");
-        orbe?.setMusicPlaying(true);
-        const inicio = performance.now();
-        latido = window.setInterval(() => {
-          const fase = ((performance.now() - inicio) % 600) / 600;
-          orbe?.setAudioBeat({ level: 0.75 - fase * 0.5, beat: fase < 0.1 ? 1 : 0, bpm: 100 });
-        }, 50);
-      } else {
-        orbe?.setState("speaking");
-        if (orden === "saludo") orbe?.react("happy");
-      }
+      if (orden) HACER[orden]();
+      else orbe?.react("curious");
+      dispatchEvent(new Event("ambiente"));
+      if (!callado) pronunciar(respuesta);
     });
-    luego(orden === "musica" ? 11000 : 7200, () => {
-      calmar();
+    luego(9000, () => {
       paso(-1);
+      decide.textContent = hablar.dataset.motor!;
       decir(invitacion);
     });
   }
-  const botones = [...seccion.querySelectorAll<HTMLButtonElement>(".orden")];
-  botones.forEach((b) => b.addEventListener("click", () => ordenar(b)));
+  botones.forEach((b) => b.addEventListener("click", () => pedir(b.textContent!, b.dataset.orden as Orden)));
+  hablar.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const texto = campo.value.trim() || campo.placeholder;
+    let orden = entender(texto);
+    // «Las luces» sirve para apagarlas o encenderlas, según cómo estén.
+    if (orden === "luces" && (/encien|prend|\bon\b/i.test(texto) || ambiente.luzMeta === 0)) orden = "encender";
+    pedir(texto, orden);
+    campo.value = "";
+  });
+  // La música no sigue sonando si ya se está viendo otra parte.
+  new IntersectionObserver(([e]) => !e.isIntersecting && sonar(false)).observe(casa);
 
+  /* ---------- El orbe: uno solo, que se muda a la sección que se está viendo ---------- */
+  /** Espera a que la persona deje de moverse por la página medio segundo (como mucho, diez). */
+  function quietud() {
+    return new Promise<void>((seguir) => {
+      let reloj = 0;
+      const limite = window.setTimeout(fin, 10000);
+      const otra = () => {
+        clearTimeout(reloj);
+        reloj = window.setTimeout(fin, 500);
+      };
+      function fin() {
+        clearTimeout(reloj);
+        clearTimeout(limite);
+        removeEventListener("scroll", otra);
+        seguir();
+      }
+      addEventListener("scroll", otra, { passive: true });
+      otra();
+    });
+  }
   let preparado = false;
   async function preparar() {
     if (preparado) return;
     preparado = true;
+    const modulo = await import("../novix/orbe.js");
     try {
-      modulo = await import("../novix/orbe.js");
+      Regulador.ocupado = true;
+      await modulo.calentarOrbe();
+      await quietud();
       orbe = (modulo.default as any).createOrb(lienzo);
       if (!orbe) throw new Error("sin WebGL2");
-      orbe.setColors((modulo.default as any).buildPalette(276, 0.96), { hue: 276, saturation: 96 });
+      paletaDe = (modulo.default as any).buildPalette;
+      orbe.setColors(paletaDe!(tono, 0.96), { hue: tono, saturation: 96 });
+      orbe.portrait(8); // primer dibujo ahora, no a mitad de un desplazamiento
+      if (import.meta.env.PUBLIC_FOTOS) (globalThis as any).orbe = orbe;
+      raiz.dataset.orbeListo = "";
     } catch {
-      seccion.querySelector(".orbe")!.remove();
+      lienzo.remove(); // se queda el retrato
       return;
+    } finally {
+      setTimeout(() => (Regulador.ocupado = false), 900);
     }
     // Si el equipo va justo, el orbe se dibuja más pequeño y se amplía.
     const regulador = new Regulador((k) => {
       escala.style.width = escala.style.height = `${k * 100}%`;
       escala.style.transform = `scale(${1 / k})`;
       raiz.dataset.orbe = String(k);
+      if (k <= 0.55) modulo.ritmoOrbe(2);
     });
     let ultimo = 0;
     modulo.medirOrbe((t: number) => {
@@ -314,36 +588,37 @@ const t = contenido[idioma].novix;
     let visible = false;
     const alternar = () => {
       ultimo = 0;
-      modulo!.pausarOrbe(!visible || raiz.hasAttribute("data-pausa"));
+      modulo.pausarOrbe(!visible || raiz.hasAttribute("data-pausa"));
     };
     addEventListener("novedad-pausa", alternar);
     addEventListener("pointermove", (e) => visible && orbe.lookAt(e.clientX, e.clientY), { passive: true });
     lienzo.addEventListener("click", (e) => orbe.burst(e.clientX, e.clientY));
-    new IntersectionObserver(([e]) => {
-      visible = e.isIntersecting;
+    new IntersectionObserver((es) => {
+      visible = es.at(-1)!.isIntersecting;
       alternar();
     }).observe(lienzo);
-    // La primera vez que se ve, hace sola una demostración.
+
+    // En equipos sin aceleración, en las otras secciones se ve su foto y el orbe se queda en la suya.
+    if (raiz.dataset.calidad !== "dibujo") {
+      const nidos = new IntersectionObserver(
+        (es) => {
+          for (const e of es) if (e.isIntersecting && vuelo.parentElement !== e.target) e.target.append(vuelo);
+        },
+        { rootMargin: "45% 0px" },
+      );
+      document.querySelectorAll("[data-nido]").forEach((n) => nidos.observe(n));
+    }
+    // La primera vez que se ve hace sola una demostración, sin voz.
     new IntersectionObserver(
       ([e], io) => {
         if (!e.isIntersecting) return;
         io.disconnect();
         window.setTimeout(() => {
-          if (!yaMostrado && !raiz.hasAttribute("data-pausa")) ordenar(botones[0]);
+          if (!yaUsado && !raiz.hasAttribute("data-pausa")) pedir(ficha("saludo").texto, "saludo", true);
         }, 900);
       },
       { threshold: 0.7 },
-    ).observe(demo.querySelector(".orbe")!);
+    ).observe(casa);
   }
-  // Se prepara en un rato libre, antes de llegar a él, para que no haya un tirón al bajar.
-  const libre = window.requestIdleCallback ?? ((f: () => void) => setTimeout(f, 1));
-  addEventListener("escena-lista", () => setTimeout(() => libre(preparar), 2600), { once: true });
-  new IntersectionObserver(
-    ([e], io) => {
-      if (!e.isIntersecting) return;
-      io.disconnect();
-      preparar();
-    },
-    { rootMargin: "600px" },
-  ).observe(lienzo);
+  addEventListener("escena-lista", () => preparar(), { once: true });
 </script>

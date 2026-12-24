@@ -13,11 +13,13 @@ interface Paleta {
 
 export const PALETAS: Record<string, Paleta> = {
   inicio: { base: "#0d0610", a: "#ff5a3c", b: "#a3186f", c: "#0f8f8a", brillo: 0.95 },
-  web: { base: "#04100f", a: "#00b89a", b: "#0b5a63", c: "#b9d84a", brillo: 0.8 },
+  frontend: { base: "#04100f", a: "#00b89a", b: "#0b5a63", c: "#b9d84a", brillo: 0.8 },
+  backend: { base: "#04110a", a: "#22b35e", b: "#0a5a4c", c: "#ffc23d", brillo: 0.72 },
   agentes: { base: "#0c0518", a: "#8b3dff", b: "#d42c8f", c: "#3a2bd0", brillo: 0.85 },
   rust: { base: "#140703", a: "#ff6a1a", b: "#9c1f1f", c: "#ffbe45", brillo: 0.75 },
   novix: { base: "#120713", a: "#d92c96", b: "#6a1ba6", c: "#ff5a78", brillo: 0.6 },
   experiencia: { base: "#06100f", a: "#0f9c8c", b: "#1f4d6b", c: "#e2683a", brillo: 0.42 },
+  certificados: { base: "#14060c", a: "#ff6a3c", b: "#a3186f", c: "#ffb547", brillo: 0.55 },
   proyectos: { base: "#10060f", a: "#b0246f", b: "#5a1f8a", c: "#ff7a3c", brillo: 0.45 },
   stack: { base: "#130804", a: "#e0561c", b: "#8a1c3e", c: "#ffb547", brillo: 0.45 },
   sobre: { base: "#070b10", a: "#6a3df0", b: "#0f7f86", c: "#d42c8f", brillo: 0.42 },
@@ -28,15 +30,22 @@ const rgb = (h: string): Color => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2
 /** Color principal de la sección actual; la luz del 3D lo usa para teñirse igual. */
 export const tinte: Color = rgb(PALETAS.inicio.a);
 
+/** Lo que N.O.V.I.X puede cambiar en la página: el tono de los colores, la luz y el pulso de la música. */
+export const ambiente = { tono: 0, tonoMeta: 0, luz: 1, luzMeta: 1, pulso: 0 };
+
 const VERTICE = "attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }";
 const FRAGMENTO = `
 precision highp float;
-uniform vec2 uR, uM; uniform float uT, uBrillo; uniform vec3 c0, c1, c2, c3;
+uniform vec2 uR, uM; uniform float uT, uBrillo, uTono, uLuz, uPulso; uniform vec3 c0, c1, c2, c3;
 float alto(vec2 p){
   float t = uT * 0.13;
   p += 0.60 * vec2(sin(p.y * 1.2 + t * 1.7), cos(p.x * 1.05 - t * 1.3));
   p += 0.34 * vec2(sin(p.y * 2.3 - t * 2.1 + 1.3), cos(p.x * 2.0 + t * 1.9));
   return 0.52 * sin(p.x * 1.5 + p.y * 0.8 + t * 2.0) + 0.36 * sin(p.x * 0.7 - p.y * 2.0 - t * 1.4) + 0.14 * sin((p.x + p.y) * 3.0 + t * 2.6);
+}
+vec3 girar(vec3 c, float a){
+  const vec3 k = vec3(0.57735);
+  return c * cos(a) + cross(k, c) * sin(a) + k * dot(k, c) * (1.0 - cos(a));
 }
 void main(){
   vec2 u = gl_FragCoord.xy / uR;
@@ -52,6 +61,14 @@ void main(){
   // Más oscuro en el centro, donde va el texto, y vivo hacia los lados.
   float lado = smoothstep(0.05, 0.62, abs(u.x - 0.5) + 0.22 * abs(u.y - 0.45));
   c = mix(c0, c, uBrillo * mix(0.34, 1.0, lado));
+  if (uTono != 0.0) {
+    // Otro tono, pero nunca más claro que el original: así el texto se sigue leyendo.
+    const vec3 w = vec3(0.2126, 0.7152, 0.0722);
+    float antes = dot(c, w);
+    c = max(girar(c, uTono), 0.0);
+    c *= min(1.0, antes / max(dot(c, w), 0.001));
+  }
+  c *= (0.16 + 0.84 * uLuz) * (1.0 + uPulso * 0.55 * lado);
   // Grano mínimo para que el degradado no haga escalones.
   float r = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233)) + uT) * 43758.5453);
   gl_FragColor = vec4(c + (r - 0.5) / 160.0, 1.0);
@@ -59,6 +76,10 @@ void main(){
 
 /** Sin aceleración gráfica: degradados de CSS que solo cambian al pasar de sección. */
 export function fondoQuieto(lienzo: HTMLCanvasElement) {
+  lienzo.style.transition = "filter 0.8s";
+  addEventListener("ambiente", () => {
+    lienzo.style.filter = `hue-rotate(${ambiente.tonoMeta}rad) brightness(${0.16 + 0.84 * ambiente.luzMeta})`;
+  });
   const vigia = new IntersectionObserver(
     (cambios) => {
       for (const c of cambios) {
@@ -96,7 +117,7 @@ export function montarFondo(lienzo: HTMLCanvasElement) {
   gl.enableVertexAttribArray(0);
   gl.bindAttribLocation(programa, 0, "p");
   gl.vertexAttribPointer(gl.getAttribLocation(programa, "p"), 2, gl.FLOAT, false, 0, 0);
-  const u = Object.fromEntries(["uR", "uM", "uT", "uBrillo", "c0", "c1", "c2", "c3"].map((n) => [n, gl.getUniformLocation(programa, n)]));
+  const u = Object.fromEntries(["uR", "uM", "uT", "uBrillo", "uTono", "uLuz", "uPulso", "c0", "c1", "c2", "c3"].map((n) => [n, gl.getUniformLocation(programa, n)]));
 
   const raiz = document.documentElement;
   const secciones = [...document.querySelectorAll<HTMLElement>("[data-paleta]")];
@@ -162,6 +183,13 @@ export function montarFondo(lienzo: HTMLCanvasElement) {
     gl!.uniform2f(u.uM, suave[0], suave[1]);
     gl!.uniform1f(u.uT, tiempo);
     gl!.uniform1f(u.uBrillo, brillo);
+    ambiente.tono += (ambiente.tonoMeta - ambiente.tono) * (1 - Math.exp(-dt * 2.2));
+    if (Math.abs(ambiente.tonoMeta - ambiente.tono) < 0.002) ambiente.tono = ambiente.tonoMeta;
+    ambiente.luz += (ambiente.luzMeta - ambiente.luz) * (1 - Math.exp(-dt * 3));
+    ambiente.pulso *= Math.exp(-dt * 6);
+    gl!.uniform1f(u.uTono, ambiente.tono % (Math.PI * 2));
+    gl!.uniform1f(u.uLuz, ambiente.luz);
+    gl!.uniform1f(u.uPulso, ambiente.pulso);
     color.forEach((c, i) => gl!.uniform3f(u[`c${i}`], c[0], c[1], c[2]));
     gl!.drawArrays(gl!.TRIANGLES, 0, 3);
     requestAnimationFrame(cuadro);
