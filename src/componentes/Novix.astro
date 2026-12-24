@@ -12,7 +12,7 @@ const t = contenido[idioma].novix;
     <p class="entrada">{t.texto}</p>
 
     <div class="demo">
-      <div class="orbe" data-nido="novix">
+      <div class="orbe">
         <canvas class="espectro" aria-hidden="true"></canvas>
         <div class="vuelo" style={`--retrato: url(${import.meta.env.BASE_URL.replace(/\/?$/, "/")}objetos/orbe.webp)`}><div class="escala"><canvas id="orbe" aria-hidden="true"></canvas></div></div>
       </div>
@@ -103,9 +103,19 @@ const t = contenido[idioma].novix;
     height: 128%;
     pointer-events: none;
   }
-  /* Mientras el orbe se prepara se ve su retrato. */
+  .vuelo {
+    position: relative;
+    height: 100%;
+  }
+  /* Mientras el orbe se prepara se ve su retrato, que respira para no parecer parado. */
   :global(html:not([data-orbe-listo])) .vuelo {
     background: var(--retrato) center / contain no-repeat;
+    animation: respira 3.4s ease-in-out infinite;
+  }
+  @keyframes respira {
+    50% {
+      transform: translateY(-2.5%) scale(1.025);
+    }
   }
   .escala {
     position: absolute;
@@ -335,7 +345,6 @@ const t = contenido[idioma].novix;
   const $ = <T extends Element>(q: string) => document.querySelector<T>(q)!;
   const seccion = $<HTMLElement>("#novix");
   const casa = $<HTMLElement>("#novix .orbe");
-  const vuelo = $<HTMLElement>("#novix .vuelo");
   const escala = $<HTMLElement>("#novix .escala");
   const lienzo = $<HTMLCanvasElement>("#orbe");
   const espectro = $<HTMLCanvasElement>("#novix .espectro");
@@ -531,7 +540,7 @@ const t = contenido[idioma].novix;
   // La música no sigue sonando si ya se está viendo otra parte.
   new IntersectionObserver(([e]) => !e.isIntersecting && sonar(false)).observe(casa);
 
-  /* ---------- El orbe: uno solo, que se muda a la sección que se está viendo ---------- */
+  /* ---------- El orbe ---------- */
   /** Espera a que la persona deje de moverse por la página medio segundo (como mucho, diez). */
   function quietud() {
     return new Promise<void>((seguir) => {
@@ -598,16 +607,6 @@ const t = contenido[idioma].novix;
       alternar();
     }).observe(lienzo);
 
-    // En equipos sin aceleración, en las otras secciones se ve su foto y el orbe se queda en la suya.
-    if (raiz.dataset.calidad !== "dibujo") {
-      const nidos = new IntersectionObserver(
-        (es) => {
-          for (const e of es) if (e.isIntersecting && vuelo.parentElement !== e.target) e.target.append(vuelo);
-        },
-        { rootMargin: "45% 0px" },
-      );
-      document.querySelectorAll("[data-nido]").forEach((n) => nidos.observe(n));
-    }
     // La primera vez que se ve hace sola una demostración, sin voz.
     new IntersectionObserver(
       ([e], io) => {

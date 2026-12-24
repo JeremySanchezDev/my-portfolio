@@ -2,13 +2,15 @@
 /* Sitio reservado para un objeto 3D. Con enlace lleva a una sección, con etiqueta es un botón, y sin nada es adorno. */
 interface Props {
   objeto: string;
+  /** Sin foto de reserva: el contenido ya se ve por sí mismo. */
+  sinFoto?: boolean;
   giro?: number;
   href?: string;
   etiqueta?: string;
   rotulo?: string;
   class?: string;
 }
-const { objeto, giro = 0, href, etiqueta, rotulo, class: clase } = Astro.props;
+const { objeto, sinFoto, giro = 0, href, etiqueta, rotulo, class: clase } = Astro.props;
 const Etiqueta = href ? "a" : etiqueta ? "button" : "div";
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 ---
@@ -23,7 +25,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
   aria-hidden={Etiqueta === "div" ? "true" : undefined}
   draggable={href ? "false" : undefined}
 >
-  <img class="foto" src={`${base}objetos/${objeto}.webp`} alt="" loading="lazy" draggable="false" />
+  {!sinFoto && <img class="foto" src={`${base}objetos/${objeto}.webp`} alt="" loading="lazy" draggable="false" />}
   <slot />
   {rotulo && <span class="rotulo" aria-hidden="true">{rotulo}</span>}
 </Etiqueta>
@@ -62,10 +64,6 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
   :global([data-calidad="dibujo"]) .foto {
     display: block;
     animation: flota 4.5s ease-in-out infinite;
-  }
-  /* El retrato del orbe acompaña hasta que el de verdad está listo. */
-  .orbe:has(.nido:empty) .foto {
-    display: block;
   }
   @keyframes flota {
     50% {

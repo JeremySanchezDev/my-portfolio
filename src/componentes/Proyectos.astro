@@ -10,22 +10,24 @@ const t = contenido[idioma].proyectos;
   <div class="centro">
     <h2>{t.titulo}</h2>
     <p class="entrada">{t.texto}</p>
-    <ul>
-      {
-        t.lista.map((p) => (
-          <li>
-            <h3>{p.nombre}</h3>
-            <p class="estado">{p.estado}</p>
-            <p>{p.texto}</p>
-            {p.enlace && (
-              <a class="boton" href={p.enlace} aria-label={`${t.ver}: ${p.nombre}`}>
-                {t.ver}
-              </a>
-            )}
-          </li>
-        ))
-      }
-    </ul>
+    {
+      t.lista.length > 0 && (
+        <ul>
+          {t.lista.map((p) => (
+            <li>
+              <h3>{p.nombre}</h3>
+              <p class="estado">{p.estado}</p>
+              <p>{p.texto}</p>
+              {p.enlace && (
+                <a class="boton" href={p.enlace} aria-label={`${t.ver}: ${p.nombre}`}>
+                  {t.ver}
+                </a>
+              )}
+            </li>
+          ))}
+        </ul>
+      )
+    }
   </div>
 </section>
 

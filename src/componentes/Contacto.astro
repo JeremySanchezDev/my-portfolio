@@ -1,13 +1,11 @@
 ---
 import { contenido, enlaces, type Idioma } from "../contenido";
-import Hueco from "./Hueco.astro";
 const { idioma } = Astro.props as { idioma: Idioma };
 const t = contenido[idioma];
 const c = t.contacto;
 ---
 
 <section class="cierre" id="contacto" data-paleta="inicio">
-  <Hueco class="orbe" objeto="orbe"><span class="nido" data-nido="contacto"></span></Hueco>
   <div class="texto">
     <h2>{c.titulo}</h2>
     <p class="entrada">{c.texto}</p>
@@ -25,21 +23,14 @@ const c = t.contacto;
 <style>
   .cierre {
     display: grid;
-    grid-template-rows: 1fr auto auto;
-    min-height: max(100svh, 42rem);
+    grid-template-rows: 1fr auto;
+    min-height: max(92svh, 34rem);
     padding: 5rem var(--margen) 1.6rem;
-  }
-  .cierre > :global(.orbe) {
-    min-height: 12rem;
-    max-width: 24rem;
-    max-height: 24rem;
-    margin: auto;
   }
   .texto {
     position: relative;
     z-index: 2;
-    align-self: end;
-    padding-bottom: clamp(2rem, 6svh, 4rem);
+    align-self: center;
   }
   h2 {
     font-size: clamp(2.4rem, 7vw, 6rem);

@@ -24,11 +24,18 @@ const certificados = [
   drive("1d8XDEY0S3E-XZm61VUAwMhF-A5gLBpap"),
 ];
 
+interface Proyecto {
+  nombre: string;
+  estado: string;
+  texto: string;
+  enlace: string;
+}
+
 const es = {
   meta: {
     titulo: "Jeremy Sánchez, desarrollador Full Stack: Rust, React e IA",
     descripcion:
-      "Portafolio de Jeremy Sánchez, desarrollador Full Stack: frontend con React, backend y bases de datos con Node.js y PostgreSQL, agentes de IA y software en Rust. Creador de N.O.V.I.X.",
+      "Portafolio de Jeremy Sánchez, desarrollador Full Stack: frontend con React, backend y bases de datos con Node.js y PostgreSQL, agentes de IA y software en Rust.",
   },
   saltar: "Saltar al contenido",
   menu: { abrir: "Menú", idioma: "English", idiomaCorto: "EN" },
@@ -158,13 +165,10 @@ const es = {
   /* Para añadir un proyecto: { nombre, estado, texto, enlace }. El enlace puede quedarse vacío. */
   proyectos: {
     titulo: "En desarrollo",
-    texto: "Hoy mi proyecto principal es N.O.V.I.X. Lo siguiente aparecerá aquí cuando esté listo para probarse.",
+    texto: "Tengo proyectos pendientes en camino. Aparecerán aquí cuando se puedan probar.",
     objeto: "Romper el cubo para que se arme otra vez",
     ver: "Ver el proyecto",
-    lista: [
-      { nombre: "N.O.V.I.X", estado: "En desarrollo", texto: "Asistente de voz con IA para Windows.", enlace: "#novix" },
-      { nombre: "Próximo proyecto", estado: "Pendiente", texto: "Lo anunciaré en esta sección.", enlace: "" },
-    ],
+    lista: [] as Proyecto[],
   },
   stack: {
     titulo: "Stack",
@@ -179,7 +183,6 @@ const es = {
   sobre: {
     titulo: "Sobre mí",
     texto: "Soy desarrollador Full Stack y Analista Programador certificado, y estudio Ingeniería de Software en la Universidad Autónoma del Perú. Vivo en Lima, hablo español e inglés básico, y ahora mismo mi foco está en Rust y los agentes de IA.",
-    retrato: "Retrato ilustrado de Jeremy Sánchez",
   },
   certificados: {
     titulo: "Certificados",
@@ -215,7 +218,7 @@ const en: Contenido = {
   meta: {
     titulo: "Jeremy Sánchez, Full Stack developer: Rust, React and AI",
     descripcion:
-      "Portfolio of Jeremy Sánchez, Full Stack developer: frontend with React, backend and databases with Node.js and PostgreSQL, AI agents and software in Rust. Creator of N.O.V.I.X.",
+      "Portfolio of Jeremy Sánchez, Full Stack developer: frontend with React, backend and databases with Node.js and PostgreSQL, AI agents and software in Rust.",
   },
   saltar: "Skip to content",
   menu: { abrir: "Menu", idioma: "Español", idiomaCorto: "ES" },
@@ -344,13 +347,10 @@ const en: Contenido = {
   },
   proyectos: {
     titulo: "In development",
-    texto: "My main project today is N.O.V.I.X. The next one will appear here when it's ready to try.",
+    texto: "I have more projects on the way. They will appear here once you can try them.",
     objeto: "Break the cube so it builds itself again",
     ver: "View the project",
-    lista: [
-      { nombre: "N.O.V.I.X", estado: "In development", texto: "AI voice assistant for Windows.", enlace: "#novix" },
-      { nombre: "Next project", estado: "Pending", texto: "I'll announce it in this section.", enlace: "" },
-    ],
+    lista: [],
   },
   stack: {
     titulo: "Stack",
@@ -365,7 +365,6 @@ const en: Contenido = {
   sobre: {
     titulo: "About me",
     texto: "I'm a Full Stack developer and certified Programmer Analyst, studying Software Engineering at Universidad Autónoma del Perú. I live in Lima, speak Spanish and basic English, and right now I'm focused on Rust and AI agents.",
-    retrato: "Illustrated portrait of Jeremy Sánchez",
   },
   certificados: {
     titulo: "Certificates",

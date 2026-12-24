@@ -1,4 +1,7 @@
 ---
+import { Image } from "astro:assets";
+import cara from "../assets/cara.webp";
+import caraFondo from "../assets/cara-fondo.webp";
 import { contenido, type Idioma } from "../contenido";
 import Hueco from "./Hueco.astro";
 const { idioma } = Astro.props as { idioma: Idioma };
@@ -12,7 +15,12 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 <canvas id="escena" aria-hidden="true"></canvas>
 
 <section class="portada" id="inicio" data-paleta="inicio">
-  <Hueco class="orbe" objeto="orbe" href="#novix" rotulo="N.O.V.I.X"><span class="nido" data-nido="inicio"></span></Hueco>
+  <Hueco class="retrato" objeto="retrato" sinFoto href="#sobre" rotulo={t.sobre.titulo}>
+    <span class="marco">
+      <Image src={caraFondo} alt="" width={320} densities={[1, 2]} format="avif" quality={70} loading="eager" draggable="false" />
+      <Image src={cara} alt="" width={320} densities={[1, 2]} format="avif" quality={70} loading="eager" fetchpriority="high" draggable="false" />
+    </span>
+  </Hueco>
   <h1>
     <span class="oculto">Jeremy Sánchez</span>
     <span aria-hidden="true">{nombre.map((palabra, p) => <span class="palabra">{[...palabra].map((l, i) => <i style={`--i:${p * 6 + i}`}>{l}</i>)}</span>)}</span>
@@ -34,6 +42,8 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
   t.capas.map((c, i) => (
     <section class:list={["capa", c.id]} id={c.id} data-paleta={c.id}>
       <Hueco class="escenario" objeto={OBJETOS[i]} giro={[-0.38, -0.3, 0.35, 0.4][i]} etiqueta={c.uso} />
+      {/* La base de datos acompaña de camino a su sección. */}
+      {c.id === "frontend" && <Hueco class="compania" objeto="datos" giro={-0.4} />}
       <div class="texto">
         <p class="nombre">{c.etiqueta}</p>
         <h2>{c.titulo}</h2>
@@ -77,7 +87,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
     z-index: 2;
     display: grid;
     grid-template:
-      "orbe orbe orbe" minmax(10rem, 1fr)
+      "retrato retrato retrato" minmax(10rem, 1fr)
       "nombre nombre nombre" auto
       "portatil pie datos" minmax(15rem, 1.25fr) / 1fr minmax(20rem, 30rem) 1fr;
     gap: 0.5rem clamp(0.5rem, 2vw, 2rem);
@@ -85,16 +95,34 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
     padding: 5rem var(--margen) clamp(1rem, 3svh, 2.5rem);
     user-select: none;
   }
-  .portada :global(.orbe) {
-    grid-area: orbe;
+  .portada :global(.retrato) {
+    grid-area: retrato;
     justify-self: center;
-    max-width: 18rem;
+    max-width: 20rem;
   }
+  /* El disco y la cara son dos imágenes: al mover el ratón, la cara se desplaza un poco más. */
+  .marco {
+    position: absolute;
+    inset: 0;
+  }
+  .marco :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+  }
+  /* El margen los separa del nombre, que tiene letras que bajan de la línea. */
   .portada :global(.portatil) {
     grid-area: portatil;
+    height: auto;
+    margin-top: clamp(1.5rem, 5svh, 3.2rem);
   }
   .portada :global(.datos) {
     grid-area: datos;
+    height: auto;
+    margin-top: clamp(1.5rem, 5svh, 3.2rem);
   }
   /* El nombre va siempre por delante del 3D para que se lea entero. */
   h1 {
@@ -200,6 +228,32 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
     max-width: 44rem;
     margin-inline: auto;
   }
+  .capa :global(.compania) {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: var(--margen);
+    width: min(19rem, 50vw - 23rem - var(--margen));
+    height: 19rem;
+    margin-block: auto;
+  }
+  :global([data-calidad="dibujo"]) .capa :global(.compania) {
+    display: none;
+  }
+  /* Sin sitio a los lados, va entre el portátil y el texto. */
+  @media (max-width: 1099px) {
+    .frontend {
+      grid-template-rows: minmax(16rem, 1fr) auto auto;
+    }
+    .capa :global(.compania) {
+      position: relative;
+      right: auto;
+      justify-self: end;
+      width: 42%;
+      height: clamp(6.5rem, 15svh, 12rem);
+      margin: 0;
+    }
+  }
   .texto {
     position: relative;
     z-index: 2;
@@ -256,7 +310,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
   @media (max-width: 700px) {
     .portada {
       grid-template:
-        "orbe orbe" minmax(8.5rem, 1fr)
+        "retrato retrato" minmax(8.5rem, 1fr)
         "nombre nombre" auto
         "pie pie" auto
         "portatil datos" minmax(9rem, 1fr) / 1fr 1fr;

@@ -32,9 +32,10 @@ interface Hueco {
   w: number;
   h: number;
   giro: number;
+  escolta: boolean; // parada de paso, al lado del texto
 }
 
-/** Un objeto que se puede agarrar. Si es del DOM (el orbe), se mueve su elemento en vez de una malla. */
+/** Un objeto que se puede agarrar. Si es del DOM (el retrato), se mueve su elemento en vez de una malla. */
 interface Cuerpo {
   objeto: Objeto | null;
   todos: Hueco[];
@@ -92,7 +93,7 @@ export async function montar(lienzo: HTMLCanvasElement, ajustes: Ajustes, alPerd
       cuerpos.set(nombre, c);
       await ceder();
     }
-    c.todos.push({ el, x: 0, y: 0, w: 1, h: 1, giro: Number(el.dataset.giro ?? 0) });
+    c.todos.push({ el, x: 0, y: 0, w: 1, h: 1, giro: Number(el.dataset.giro ?? 0), escolta: el.classList.contains("compania") });
   }
 
   /* ---------- Polvo ---------- */
@@ -284,7 +285,7 @@ export async function montar(lienzo: HTMLCanvasElement, ajustes: Ajustes, alPerd
   for (const c of cuerpos.values()) c.todos.forEach((h) => vistas.observe(h.el));
 
   /** Dónde debe estar un objeto ahora: en su hueco, o de camino entre dos huecos cercanos. */
-  const sitio = { x: 0, y: 0, w: 0, h: 0, giro: 0, foco: 0 };
+  const sitio = { x: 0, y: 0, z: 0, w: 0, h: 0, giro: 0 };
   function situar(hs: Hueco[]) {
     const s = scrollY;
     let i = 0;
@@ -307,7 +308,12 @@ export async function montar(lienzo: HTMLCanvasElement, ajustes: Ajustes, alPerd
     }
     const a = hs[i];
     const b = hs[Math.min(hs.length - 1, i + 1)];
-    sitio.x = mezclar(a.x, b.x, t);
+    // Al dejar una parada de paso baja primero por su lado y se centra al final, para no cruzarse con el texto.
+    sitio.x = mezclar(a.x, b.x, a.escolta ? suave((t - 0.5) / 0.5) : t);
+    // Si a los lados no hay sitio, sale por el borde derecho y vuelve a entrar debajo del texto.
+    if (a.escolta && ancho < 1100) sitio.x += Math.min(1, Math.sin(t * Math.PI) * 1.7) * (ancho - a.x + a.w * 0.75);
+    // Y al llegar a ella pasa por delante de los demás objetos.
+    sitio.z = b.escolta ? Math.sin(t * Math.PI) * mezclar(a.h, b.h, t) * 1.3 : 0;
     sitio.y = mezclar(a.y, b.y, t) - s;
     sitio.w = mezclar(a.w, b.w, t);
     sitio.h = mezclar(a.h, b.h, t);
@@ -369,8 +375,11 @@ export async function montar(lienzo: HTMLCanvasElement, ajustes: Ajustes, alPerd
       n++;
 
       if (!c.objeto) {
-        const el = hueco.el.querySelector<HTMLElement>(".nido");
-        if (el && visible) el.style.transform = `translate3d(${c.ox.toFixed(1)}px, ${(c.oy + flota).toFixed(1)}px, 0) scale(${((1 + c.crece * 0.07) * Math.max(0.001, llega)).toFixed(3)})`;
+        const el = hueco.el.firstElementChild as HTMLElement;
+        const delante = el.lastElementChild as HTMLElement;
+        if (!visible) continue;
+        el.style.transform = `translate3d(${c.ox.toFixed(1)}px, ${(c.oy + flota).toFixed(1)}px, 0) rotate(${(Math.tanh(c.giro * 0.5) * 14).toFixed(2)}deg) scale(${(1 + c.crece * 0.05).toFixed(3)})`;
+        delante.style.transform = `translate3d(${(raton.sx * sitio.h * 0.016).toFixed(1)}px, ${(raton.sy * sitio.h * 0.01).toFixed(1)}px, 0)`;
         continue;
       }
       const { grupo, medio, inclina } = c.objeto;
@@ -384,7 +393,7 @@ export async function montar(lienzo: HTMLCanvasElement, ajustes: Ajustes, alPerd
       // Entra volando desde fuera, en la dirección en la que está.
       const fx = (sitio.x - ancho / 2) * (1 - llega) * 1.6;
       const fy = (sitio.y - alto / 2) * (1 - llega) * 1.6;
-      grupo.position.set(sitio.x - ancho / 2 + c.ox + fx, alto / 2 - sitio.y - c.oy - fy + flota, enMano ? 60 : 0);
+      grupo.position.set(sitio.x - ancho / 2 + c.ox + fx, alto / 2 - sitio.y - c.oy - fy + flota, enMano ? 60 : sitio.z);
       grupo.scale.setScalar(escala);
       const paso = sitio.y / alto - 0.5; // gira un poco al cruzar la pantalla
       grupo.rotation.set(inclina + c.cabeceo + raton.sy * 0.12 - paso * 0.25, sitio.giro + c.giro + raton.sx * 0.2 + Math.sin(tiempo * 0.5 + n) * 0.13 + paso * 0.55 + (1 - llega) * 2.4, 0);

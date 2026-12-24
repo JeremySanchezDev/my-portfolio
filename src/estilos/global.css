@@ -188,27 +188,6 @@ button {
   --tinta: #14080f;
 }
 
-/* El orbe de N.O.V.I.X es uno solo: se muda al nido de la sección que se está viendo. */
-.nido {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-}
-.vuelo {
-  position: relative;
-  height: 100%;
-  max-width: 100%;
-  aspect-ratio: 1;
-  animation: aparece 0.6s var(--salida) both;
-}
-@keyframes aparece {
-  from {
-    opacity: 0;
-    transform: scale(0.6);
-  }
-}
-
 /* Barrido de color por líneas (efectos/lineas.ts). */
 .linea {
   position: relative;
