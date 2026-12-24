@@ -172,11 +172,17 @@ const es = {
   },
   stack: {
     titulo: "Stack",
+    destacados: [
+      { id: "rust", nombre: "Rust", texto: "El motor de mi app de escritorio: 39 000 líneas y más de 400 pruebas.", con: "Tauri 2, Whisper, ONNX Runtime" },
+      { id: "react", nombre: "React", texto: "La interfaz de una intranet de más de 25 módulos: ventas, almacén, flota y asistencia.", con: "TypeScript, Vite, Next.js" },
+      { id: "supabase", nombre: "Supabase", texto: "Permisos por rol en cada módulo y consultas afinadas, de 16.7 segundos a 27 milisegundos.", con: "PostgreSQL, RLS, Node.js" },
+      { id: "ia", nombre: "IA y LLM", texto: "Agentes que usan herramientas reales, con permisos según el riesgo de cada acción.", con: "OpenAI, Anthropic, Gemini, MCP" },
+    ],
     grupos: [
-      ["Lenguajes", ["Rust", "TypeScript", "JavaScript", "Python", "SQL", "Java", "Kotlin", "C#"]],
-      ["Frontend", ["React", "Next.js", "Tailwind CSS", "Vite", "Zustand", "Zod", "D3.js", "Recharts"]],
-      ["Backend", ["Node.js", "PostgreSQL", "Supabase", "SQL Server", "MongoDB", "REST APIs", "RBAC"]],
-      ["IA y datos", ["LLM", "MCP", "Whisper", "ONNX Runtime", "Power BI", "Looker Studio", "Web scraping"]],
+      ["Lenguajes", ["TypeScript", "JavaScript", "Python", "SQL", "Java", "Kotlin", "C#"]],
+      ["Frontend", ["Next.js", "Tailwind CSS", "Vite", "Zustand", "Zod", "D3.js", "Recharts"]],
+      ["Backend", ["Node.js", "PostgreSQL", "SQL Server", "MongoDB", "REST APIs", "RBAC"]],
+      ["IA y datos", ["MCP", "Whisper", "ONNX Runtime", "Power BI", "Looker Studio", "Web scraping"]],
       ["Escritorio y nube", ["Tauri", "AWS", "Vercel", "Git", "GitHub", "Postman", "Figma", "Scrum"]],
     ] as [string, string[]][],
   },
@@ -354,6 +360,12 @@ const en: Contenido = {
   },
   stack: {
     titulo: "Stack",
+    destacados: [
+      { id: "rust", nombre: "Rust", texto: "The engine of my desktop app: 39,000 lines and more than 400 tests.", con: "Tauri 2, Whisper, ONNX Runtime" },
+      { id: "react", nombre: "React", texto: "The interface of an intranet with more than 25 modules: sales, warehouse, fleet and attendance.", con: "TypeScript, Vite, Next.js" },
+      { id: "supabase", nombre: "Supabase", texto: "Role permissions in every module and tuned queries, from 16.7 seconds to 27 milliseconds.", con: "PostgreSQL, RLS, Node.js" },
+      { id: "ia", nombre: "AI and LLMs", texto: "Agents that use real tools, with permissions based on the risk of each action.", con: "OpenAI, Anthropic, Gemini, MCP" },
+    ],
     grupos: [
       ["Languages", es.stack.grupos[0][1]],
       ["Frontend", es.stack.grupos[1][1]],

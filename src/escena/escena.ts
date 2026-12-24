@@ -286,8 +286,9 @@ export async function montar(lienzo: HTMLCanvasElement, ajustes: Ajustes, alPerd
 
   /** Dónde debe estar un objeto ahora: en su hueco, o de camino entre dos huecos cercanos. */
   const sitio = { x: 0, y: 0, z: 0, w: 0, h: 0, giro: 0 };
+  let avance = scrollY; // el desplazamiento, sin los saltos de la rueda del ratón
   function situar(hs: Hueco[]) {
-    const s = scrollY;
+    const s = avance;
     let i = 0;
     let t = 0;
     for (let k = 0; k < hs.length - 1; k++) {
@@ -298,8 +299,9 @@ export async function montar(lienzo: HTMLCanvasElement, ajustes: Ajustes, alPerd
         if (s + alto / 2 > (a.y + b.y) / 2) i = k + 1;
         continue;
       }
-      const desde = a.y - alto * 0.24;
-      const hasta = Math.max(desde + alto * 0.18, b.y - alto * 0.62);
+      // El viaje dura casi toda la pantalla: así el objeto parece flotar mientras el texto pasa.
+      const desde = Math.max(0, a.y - alto * (a.escolta ? 0.42 : 0.72));
+      const hasta = Math.max(desde + alto * 0.5, b.y - alto * 0.46);
       const u = suave((s - desde) / (hasta - desde));
       if (u > 0) {
         i = u >= 1 ? k + 1 : k;
@@ -309,15 +311,15 @@ export async function montar(lienzo: HTMLCanvasElement, ajustes: Ajustes, alPerd
     const a = hs[i];
     const b = hs[Math.min(hs.length - 1, i + 1)];
     // Al dejar una parada de paso baja primero por su lado y se centra al final, para no cruzarse con el texto.
-    sitio.x = mezclar(a.x, b.x, a.escolta ? suave((t - 0.5) / 0.5) : t);
+    sitio.x = mezclar(a.x, b.x, a.escolta ? suave((t - 0.35) / 0.65) : t);
     // Si a los lados no hay sitio, sale por el borde derecho y vuelve a entrar debajo del texto.
     if (a.escolta && ancho < 1100) sitio.x += Math.min(1, Math.sin(t * Math.PI) * 1.7) * (ancho - a.x + a.w * 0.75);
     // Y al llegar a ella pasa por delante de los demás objetos.
-    sitio.z = b.escolta ? Math.sin(t * Math.PI) * mezclar(a.h, b.h, t) * 1.3 : 0;
+    sitio.z = b.escolta ? Math.sin(t * Math.PI) * mezclar(a.h, b.h, t) * 0.3 : 0;
     sitio.y = mezclar(a.y, b.y, t) - s;
     sitio.w = mezclar(a.w, b.w, t);
     sitio.h = mezclar(a.h, b.h, t);
-    sitio.giro = mezclar(a.giro, b.giro, t) + Math.sin(t * Math.PI) * 0.9;
+    sitio.giro = mezclar(a.giro, b.giro, t) + Math.sin(t * Math.PI) * 0.6;
     return t < 0.5 ? a : b;
   }
 
@@ -332,6 +334,9 @@ export async function montar(lienzo: HTMLCanvasElement, ajustes: Ajustes, alPerd
   function dibujar(dt: number, ahora: number) {
     if (!pausada) tiempo += dt;
     reloj.value = tiempo;
+    // Persigue a la página con suavidad. En un salto largo (un enlace del menú) no cruza toda la web.
+    const falta = scrollY - avance;
+    avance = Math.abs(falta) > alto * 1.5 ? scrollY : avance + falta * (1 - Math.exp(-dt * 8));
     raton.sx += (raton.x - raton.sx) * (1 - Math.exp(-dt * 4));
     raton.sy += (raton.y - raton.sy) * (1 - Math.exp(-dt * 4));
     contra.color.setRGB(tinte[0], tinte[1], tinte[2], SRGBColorSpace);
@@ -420,7 +425,9 @@ export async function montar(lienzo: HTMLCanvasElement, ajustes: Ajustes, alPerd
     else ultimo = 0; // nada a la vista: la GPU descansa
   }
   function arrancar() {
-    if (!id && listo && cerca.size) id = requestAnimationFrame(cuadro);
+    if (id || !listo || !cerca.size) return;
+    if (!ultimo) avance = scrollY;
+    id = requestAnimationFrame(cuadro);
   }
   addEventListener("novedad-pausa", () => (pausada = raiz.hasAttribute("data-pausa")));
   lienzo.addEventListener("webglcontextlost", () => {
