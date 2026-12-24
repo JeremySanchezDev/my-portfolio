@@ -182,7 +182,7 @@ const es = {
   },
   sobre: {
     titulo: "Sobre mí",
-    texto: "Soy desarrollador Full Stack y Analista Programador certificado, y estudio Ingeniería de Software en la Universidad Autónoma del Perú. Vivo en Lima, hablo español e inglés básico, y ahora mismo mi foco está en Rust y los agentes de IA.",
+    texto: "Soy desarrollador Full Stack y Analista Programador certificado, y estudio Ingeniería de Software en la Universidad Autónoma del Perú. Vivo en Lima, hablo español e inglés intermedio, y ahora mismo mi foco está en Rust y los agentes de IA.",
   },
   certificados: {
     titulo: "Certificados",
@@ -364,7 +364,7 @@ const en: Contenido = {
   },
   sobre: {
     titulo: "About me",
-    texto: "I'm a Full Stack developer and certified Programmer Analyst, studying Software Engineering at Universidad Autónoma del Perú. I live in Lima, speak Spanish and basic English, and right now I'm focused on Rust and AI agents.",
+    texto: "I'm a Full Stack developer and certified Programmer Analyst, studying Software Engineering at Universidad Autónoma del Perú. I live in Lima, speak Spanish and intermediate English, and right now I'm focused on Rust and AI agents.",
   },
   certificados: {
     titulo: "Certificates",
