@@ -861,6 +861,10 @@ const hojas = Array.from({ length: N + 1 }, (_, h) => ({ h, delante: h - 1, detr
     .album[data-abierto="0"] > * {
       translate: 0 -25%;
     }
+    /* Sitio para la esquina doblada, sin que toque la última foto. */
+    .tira {
+      margin-bottom: 1.4rem;
+    }
     /* En renglones cortos, «balance» no llega a tantas líneas. */
     :is(.panel > p, .resumen) {
       text-wrap: pretty;

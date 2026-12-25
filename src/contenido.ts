@@ -366,7 +366,7 @@ const en: Contenido = {
         ],
         grande: null,
         fotos: [
-          ["Fleet", "From 16.7 seconds to 27 milliseconds", "The vehicle expenses screen was so slow that it sometimes failed. I found that permissions were being checked row by row, fixed it and added the missing indexes. The module also warns when a document expires or a service is due.", "flota"],
+          ["Fleet", "From 16.7 seconds to 27 milliseconds", "The vehicle expenses screen was so slow that it sometimes failed. I found that permissions were being checked row by row, fixed it and added the missing indexes. It also warns about expiring documents and upcoming services.", "flota"],
           ["Warehouse", "Knowing where every device is", "Each router, set-top box or phone is tracked by serial number or IMEI from the moment it arrives until a technician receives it. Codes are read with the camera, handovers are signed on screen and every movement is saved.", "almacen"],
           ["Audits", "Stock counts that add up", "The auditor checks what each person is responsible for and explains every difference. While the audit is open, that person can't receive more material. At the end both sign and the report comes out as a PDF.", "auditoria"],
           ["Attendance", "Clock in with your face, not a photo", "Workers clock in on camera and the system asks for random gestures, such as blinking or turning the head, to confirm it is a real person. The server sets the time, so nobody can change it.", "rostro"],
