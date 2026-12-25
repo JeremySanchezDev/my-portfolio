@@ -51,7 +51,6 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
             <p class="nombre">{c.etiqueta}</p>
             <h2>{c.titulo}</h2>
             <p class="cuerpo">{c.texto}</p>
-            <p class="tecnologias">{c.tecnologias}</p>
             <p class="uso">{c.uso}</p>
           </div>
         </section>
@@ -307,11 +306,6 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
     color: #f0e6ea;
     font-size: clamp(1.08rem, 1rem + 0.3vw, 1.2rem);
     line-height: 1.45;
-  }
-  .tecnologias {
-    margin-top: 0.7rem;
-    color: var(--color);
-    font-weight: 600;
   }
   @media (max-width: 899px) {
     .portada {

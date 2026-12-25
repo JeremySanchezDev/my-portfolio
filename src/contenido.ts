@@ -24,6 +24,18 @@ const certificados = [
   drive("1d8XDEY0S3E-XZm61VUAwMhF-A5gLBpap"),
 ];
 
+interface Empleo {
+  corto: string;
+  cuando: string;
+  empresa: string;
+  cargo: string;
+  fecha: string;
+  resumen: string[];
+  cifras: [string, string][];
+  grande: [titulo: string, texto: string, escena: string] | null;
+  fotos: [corto: string, titulo: string, texto: string, escena: string][];
+}
+
 interface Proyecto {
   nombre: string;
   estado: string;
@@ -53,32 +65,28 @@ const es = {
       id: "frontend",
       etiqueta: "Frontend",
       titulo: "Interfaces para trabajar todos los días",
-      texto: "En Nova Smart construí una intranet de más de 25 módulos: ventas, almacén, flota y asistencia en un solo lugar.",
-      tecnologias: "React, TypeScript, Next.js, Tailwind CSS",
+      texto: "Pantallas claras, que se entienden a la primera y se usan igual de bien en la computadora que en el celular.",
       uso: "Pruébala: pulsa el botón o los interruptores.",
     },
     {
       id: "backend",
       etiqueta: "Backend y bases de datos",
       titulo: "Datos seguros y consultas rápidas",
-      texto: "También hago el servidor: API, permisos por rol en cada módulo y PostgreSQL afinado. Una consulta crítica pasó de 16.7 segundos a 27 milisegundos.",
-      tecnologias: "Node.js, PostgreSQL, Supabase, SQL Server, MongoDB",
+      texto: "También hago la parte que no se ve: cómo se guarda cada dato, quién puede tocarlo y que la respuesta llegue rápido.",
       uso: "Toca la base de datos para lanzar una consulta.",
     },
     {
       id: "agentes",
       etiqueta: "Agentes de IA",
       titulo: "Modelos que usan herramientas",
-      texto: "Conecto LLM de OpenAI, Anthropic y Gemini con acciones reales, con permisos según el riesgo de cada una.",
-      tecnologias: "Tool calling, MCP, Whisper, ONNX Runtime",
+      texto: "Conecto modelos de lenguaje con acciones reales, para que resuelvan la tarea en lugar de solo explicarla.",
       uso: "Toca una herramienta, o el núcleo para usarlas todas.",
     },
     {
       id: "rust",
       etiqueta: "Escritorio en Rust",
       titulo: "Un motor rápido en tu propio equipo",
-      texto: "Escribo aplicaciones nativas con voz local, sin conexión. La mía suma 39 000 líneas de Rust y más de 400 pruebas.",
-      tecnologias: "Rust, Tauri 2, TypeScript",
+      texto: "Escribo aplicaciones nativas que hacen el trabajo en tu propia computadora, sin depender siempre de internet.",
       uso: "Toca el motor para abrirlo y ver sus piezas.",
     },
   ],
@@ -107,25 +115,27 @@ const es = {
     enviar: "Enviar",
     callar: "Silenciar la voz",
     hablar: "Activar la voz",
-    pasos: ["Escucha", "Transcribe", "Decide", "Responde"],
-    motores: ["ONNX Runtime", "Whisper", "LLM y MCP", "Voz neuronal"],
+    pasos: ["Escucha", "Entiende", "Decide", "Responde"],
+    motores: ["Espera tu voz", "La pasa a texto", "Elige la acción", "Habla y actúa"],
     demo: "Es el orbe real de la app y controla esta página. Aquí entiende unas pocas órdenes; en Windows le hablas con normalidad.",
     datos: [
-      ["Escritorio", "39 000 líneas de Rust y más de 400 pruebas, con Tauri 2 y TypeScript."],
-      ["Voz sin conexión", "Whisper transcribe, ONNX Runtime detecta la voz y una voz neuronal responde."],
-      ["Agente de IA", "Tool calling, MCP y permisos por riesgo, con modelos de OpenAI, Anthropic y Gemini."],
+      ["Escritorio", "39 000 líneas de Rust y más de 400 pruebas."],
+      ["Voz sin conexión", "Reconoce tu voz y te habla desde tu propio equipo."],
+      ["Agente de IA", "Funciona con modelos de OpenAI, Anthropic y Gemini, con permisos según el riesgo de cada acción."],
     ],
     descargar: "Descargar para Windows",
     web: "Ver la web de N.O.V.I.X",
     privado: "La app es gratis. Su código fuente es privado.",
     captura: "Pantalla de inicio de N.O.V.I.X en Windows",
   },
+  /* Cada foto: nombre corto, título, qué hice y qué cambió, y su dibujo. Las tecnologías no van aquí: ya están en el Stack. */
   experiencia: {
     titulo: "Experiencia",
     elegir: "Páginas del álbum",
     pasar: "Pasar la página",
     tapa: "Mi álbum de trabajo",
     evento: "Evento",
+    fotos: "Lo que hice en",
     empleos: [
       {
         corto: "Nova Smart",
@@ -133,14 +143,24 @@ const es = {
         empresa: "Nova Smart (PC Telecom)",
         cargo: "Programador Full Stack Jr.",
         fecha: "Julio 2026 – Diciembre 2026",
-        resumen: "Desarrollé y mantuve la intranet de la empresa: 138 000 líneas de código y más de 1 500 commits propios, el 95 % del repositorio.",
-        notas: [
-          ["Permisos por rol", "Cada módulo comprueba en el servidor quién puede ver y cambiar cada dato.", "permisos"],
-          ["Asistencia facial", "Prueba de vida con MediaPipe y verificación en el servidor.", "rostro"],
-          ["Almacén y liquidación", "Trazabilidad por serie e IMEI, escaneo, firma digital y reportes en PDF y Excel.", "almacen"],
-          ["Validación de clientes", "Consulta de DNI y RUC en una API externa al registrar una venta.", "clientes"],
-          ["Entregas semanales", "Requerimientos nuevos cada semana y soporte a casi todas las áreas.", "entregas"],
-          ["Área de sistemas", "Participé en su creación dentro de la empresa.", "sistemas"],
+        resumen: [
+          "Empresa de telecomunicaciones que vende e instala internet y cable. Desarrollé y mantuve la intranet con la que trabajan sus áreas, desde la venta hasta el almacén.",
+          "Cada semana recibía pedidos de las áreas, los convertía en módulos y los publicaba. También daba soporte y participé en la creación del área de sistemas.",
+        ],
+        cifras: [
+          ["+25", "módulos"],
+          ["138 000", "líneas de código"],
+          ["95 %", "de los commits"],
+          ["150", "tablas de datos"],
+        ],
+        grande: null,
+        fotos: [
+          ["Flota", "De 16.7 segundos a 27 milisegundos", "La pantalla de gastos de los vehículos tardaba tanto que llegaba a fallar. Descubrí que los permisos se comprobaban fila por fila, lo corregí y añadí los índices que faltaban. El módulo también avisa cuando vence un documento o toca un mantenimiento.", "flota"],
+          ["Almacén", "Saber dónde está cada equipo", "Cada router, decodificador o celular se sigue por su serie o IMEI desde que entra al almacén hasta que lo recibe un técnico. Los códigos se leen con la cámara, las entregas se firman en pantalla y cada movimiento queda guardado.", "almacen"],
+          ["Auditorías", "Inventarios que cuadran", "El auditor revisa lo que cada persona tiene a su cargo y explica cada diferencia. Mientras la auditoría sigue abierta, esa persona no puede recibir más material. Al cerrar firman los dos y sale el acta en PDF.", "auditoria"],
+          ["Asistencia", "Marcar con la cara, no con una foto", "El trabajador marca frente a la cámara y el sistema le pide gestos al azar, como parpadear o girar la cabeza, para confirmar que es una persona real. La hora la pone el servidor, así que nadie puede cambiarla.", "rostro"],
+          ["Ventas", "Del cliente a la instalación", "El asesor escribe el DNI o el RUC y los datos del cliente se rellenan solos. Señala en el mapa dónde será la instalación y, en la misma intranet, se asigna el técnico que la hará.", "clientes"],
+          ["Permisos", "Cada quien ve solo lo suyo", "Los permisos se ajustan persona por persona y los aplica la propia base de datos, con más de 320 reglas. Así, ocultar un botón en la pantalla nunca es la única protección.", "permisos"],
         ],
       },
       {
@@ -148,12 +168,16 @@ const es = {
         cuando: "Dic 2024 – Abr 2025",
         empresa: "Lexia, asistente legal con IA",
         cargo: "Data Engineer Jr.",
-        fecha: "Diciembre 2024 – Abril 2025",
-        resumen: "Me encargué de los datos, desde el esquema hasta los dashboards.",
-        notas: [
-          ["Base de datos", "Diseñé el esquema en PostgreSQL.", "esquema"],
-          ["Web scraping", "Diseñé los pipelines con Python y Node.js.", "scraping"],
-          ["Dashboards", "Los hice con D3.js y Looker Studio.", "graficas"],
+        fecha: "Diciembre 2024 – Abril 2025, remoto",
+        resumen: [
+          "Me encargué de los datos del producto: recogerlos, ordenarlos y convertirlos en gráficos para el equipo. Trabajábamos por sprints, con entregas en cada uno.",
+        ],
+        cifras: [],
+        grande: ["Paneles del producto", "Conectados a la base de datos, mostraban de dónde llegaban los usuarios, el tráfico y las conversiones.", "graficas"],
+        fotos: [
+          ["Datos", "Una base de datos ordenada", "Diseñé las tablas y sus relaciones, y cargué los primeros datos. Con eso el equipo pudo preparar los gráficos sin esperar a los datos reales.", "esquema"],
+          ["Captura", "Datos que llegan solos", "Programé procesos que recogían información pública de la web de forma automática, para no tener que copiarla a mano.", "scraping"],
+          ["Gráficos", "Entender un cambio de un vistazo", "Hice gráficos interactivos, con barras animadas y líneas que se mueven con los datos, para que el equipo decidiera con información clara.", "lineas"],
         ],
       },
       {
@@ -163,21 +187,17 @@ const es = {
         empresa: "Hult Prize 2025",
         cargo: "Chief Technology Officer",
         fecha: "Enero 2025 – Abril 2025",
-        resumen: "Competencia global en la que lideré la parte técnica de MyPersonnel, el proyecto de mi equipo.",
-        notas: [
-          ["Visión tecnológica", "Lideré el rumbo técnico del proyecto.", "rumbo"],
-          ["Prototipo", "Lideré su diseño en Figma.", "prototipo"],
-          ["Documentación", "Lideré la documentación del equipo.", "documento"],
+        resumen: ["Competencia global de emprendimiento social. Fui el responsable técnico de MyPersonnel, el proyecto de mi equipo, mientras trabajaba en Lexia."],
+        cifras: [],
+        grande: null,
+        fotos: [
+          ["Rumbo", "Decidir qué construir", "Nos reuníamos entre semana para proponer ideas y compararlas. Yo definía la visión técnica: qué producto queríamos y cómo debía funcionar.", "rumbo"],
+          ["Prototipo", "Una web que ya se podía recorrer", "Diseñé el prototipo completo de la página de presentación: los bocetos, la interfaz y el recorrido de cada usuario.", "prototipo"],
+          ["Negocio", "Documentos y parte legal", "Llevé la documentación del equipo e investigué los aspectos legales básicos del modelo de negocio.", "documento"],
         ],
       },
-    ],
-    carrera: {
-      titulo: "De 16.7 segundos a 27 milisegundos",
-      texto: "Corregí los permisos (RLS) de una consulta de flota y creé los índices que faltaban.",
-      antes: "Antes",
-      despues: "Después",
-      repetir: "Repetir la carrera",
-    },
+    ] as Empleo[],
+    carrera: { antes: "Antes", despues: "Después", repetir: "Repetir la carrera" },
   },
   /* Para añadir un proyecto: { nombre, estado, texto, enlace }. El enlace puede quedarse vacío. */
   proyectos: {
@@ -192,10 +212,10 @@ const es = {
     texto: "Pulsa las teclas. Las cuatro grandes son mi foco.",
     pulsar: "Pulsar la siguiente tecla del teclado",
     destacados: [
-      { id: "rust", nombre: "Rust", texto: "El motor de mi app de escritorio: 39 000 líneas y más de 400 pruebas.", con: "Tauri 2, Whisper, ONNX Runtime" },
-      { id: "react", nombre: "React", texto: "La interfaz de una intranet de más de 25 módulos: ventas, almacén, flota y asistencia.", con: "TypeScript, Vite, Next.js" },
-      { id: "supabase", nombre: "Supabase", texto: "Permisos por rol en cada módulo y consultas afinadas, de 16.7 segundos a 27 milisegundos.", con: "PostgreSQL, RLS, Node.js" },
-      { id: "ia", nombre: "IA y LLM", texto: "Agentes con OpenAI, Anthropic y Gemini que usan herramientas reales, con permisos según el riesgo.", con: "MCP, Whisper, ONNX Runtime" },
+      { id: "rust", nombre: "Rust", texto: "Mi foco actual. Lo elijo cuando importan la velocidad y la fiabilidad." },
+      { id: "react", nombre: "React", texto: "Lo que más he usado en el trabajo: es toda la interfaz de la intranet de Nova Smart." },
+      { id: "supabase", nombre: "Supabase", texto: "El acceso, los datos en tiempo real y los permisos, sin montar un servidor aparte." },
+      { id: "ia", nombre: "IA y LLM", texto: "Agentes que eligen la herramienta adecuada y la usan." },
     ],
     grupos: [
       ["Lenguajes", ["TypeScript", "JavaScript", "Python", "SQL", "Java", "Kotlin", "C#"]],
@@ -257,32 +277,28 @@ const en: Contenido = {
       id: "frontend",
       etiqueta: "Frontend",
       titulo: "Interfaces for everyday work",
-      texto: "At Nova Smart I built an intranet with more than 25 modules: sales, warehouse, fleet and attendance in one place.",
-      tecnologias: "React, TypeScript, Next.js, Tailwind CSS",
+      texto: "Clear screens that make sense at first sight and work just as well on a computer as on a phone.",
       uso: "Try it: press the button or the switches.",
     },
     {
       id: "backend",
       etiqueta: "Backend and databases",
       titulo: "Secure data and fast queries",
-      texto: "I build the server too: APIs, role permissions in every module and tuned PostgreSQL. One critical query went from 16.7 seconds to 27 milliseconds.",
-      tecnologias: "Node.js, PostgreSQL, Supabase, SQL Server, MongoDB",
+      texto: "I also build the part nobody sees: how each piece of data is stored, who can touch it, and a fast answer every time.",
       uso: "Tap the database to run a query.",
     },
     {
       id: "agentes",
       etiqueta: "AI agents",
       titulo: "Models that use tools",
-      texto: "I connect LLMs from OpenAI, Anthropic and Gemini to real actions, with permissions based on the risk of each one.",
-      tecnologias: "Tool calling, MCP, Whisper, ONNX Runtime",
+      texto: "I connect language models to real actions, so they get the task done instead of just explaining it.",
       uso: "Tap a tool, or the core to use them all.",
     },
     {
       id: "rust",
       etiqueta: "Rust desktop",
       titulo: "A fast engine on your own machine",
-      texto: "I write native apps with local, offline voice. Mine has 39,000 lines of Rust and more than 400 tests.",
-      tecnologias: "Rust, Tauri 2, TypeScript",
+      texto: "I write native apps that do the work on your own computer, without always depending on the internet.",
       uso: "Tap the engine to open it and see its parts.",
     },
   ],
@@ -311,13 +327,13 @@ const en: Contenido = {
     enviar: "Send",
     callar: "Mute the voice",
     hablar: "Turn the voice on",
-    pasos: ["Listens", "Transcribes", "Decides", "Responds"],
-    motores: ["ONNX Runtime", "Whisper", "LLM and MCP", "Neural voice"],
+    pasos: ["Listens", "Understands", "Decides", "Responds"],
+    motores: ["Waits for your voice", "Turns it into text", "Picks the action", "Speaks and acts"],
     demo: "This is the app's real orb and it controls this page. Here it knows a few commands; on Windows you just talk to it. The app speaks Spanish.",
     datos: [
-      ["Desktop", "39,000 lines of Rust and more than 400 tests, with Tauri 2 and TypeScript."],
-      ["Offline voice", "Whisper transcribes, ONNX Runtime detects speech and a neural voice answers."],
-      ["AI agent", "Tool calling, MCP and risk-based permissions, with models from OpenAI, Anthropic and Gemini."],
+      ["Desktop", "39,000 lines of Rust and more than 400 tests."],
+      ["Offline voice", "It recognizes your voice and speaks to you from your own machine."],
+      ["AI agent", "It works with models from OpenAI, Anthropic and Gemini, with permissions based on the risk of each action."],
     ],
     descargar: "Download for Windows",
     web: "Visit the N.O.V.I.X site",
@@ -330,6 +346,7 @@ const en: Contenido = {
     pasar: "Turn the page",
     tapa: "My work album",
     evento: "Event",
+    fotos: "What I did at",
     empleos: [
       {
         corto: "Nova Smart",
@@ -337,14 +354,24 @@ const en: Contenido = {
         empresa: "Nova Smart (PC Telecom)",
         cargo: "Jr. Full Stack Developer",
         fecha: "July 2026 – December 2026",
-        resumen: "I built and maintained the company intranet: 138,000 lines of code and more than 1,500 commits of my own, 95% of the repository.",
-        notas: [
-          ["Role permissions", "Every module checks on the server who can see and change each piece of data.", "permisos"],
-          ["Face attendance", "Liveness detection with MediaPipe and server-side verification.", "rostro"],
-          ["Warehouse and settlement", "Tracking by serial and IMEI, scanning, digital signatures and PDF and Excel reports.", "almacen"],
-          ["Customer validation", "ID and tax ID lookups in an external API while registering a sale.", "clientes"],
-          ["Weekly releases", "New requirements every week and support for almost every department.", "entregas"],
-          ["IT department", "I took part in creating it inside the company.", "sistemas"],
+        resumen: [
+          "A telecom company that sells and installs internet and cable. I built and maintained the intranet its departments work with, from the sale to the warehouse.",
+          "Every week I took requests from the departments, turned them into modules and released them. I also gave support and helped create the IT department.",
+        ],
+        cifras: [
+          ["25+", "modules"],
+          ["138,000", "lines of code"],
+          ["95%", "of the commits"],
+          ["150", "data tables"],
+        ],
+        grande: null,
+        fotos: [
+          ["Fleet", "From 16.7 seconds to 27 milliseconds", "The vehicle expenses screen was so slow that it sometimes failed. I found that permissions were being checked row by row, fixed it and added the missing indexes. The module also warns when a document expires or a service is due.", "flota"],
+          ["Warehouse", "Knowing where every device is", "Each router, set-top box or phone is tracked by serial number or IMEI from the moment it arrives until a technician receives it. Codes are read with the camera, handovers are signed on screen and every movement is saved.", "almacen"],
+          ["Audits", "Stock counts that add up", "The auditor checks what each person is responsible for and explains every difference. While the audit is open, that person can't receive more material. At the end both sign and the report comes out as a PDF.", "auditoria"],
+          ["Attendance", "Clock in with your face, not a photo", "Workers clock in on camera and the system asks for random gestures, such as blinking or turning the head, to confirm it is a real person. The server sets the time, so nobody can change it.", "rostro"],
+          ["Sales", "From the customer to the installation", "The agent types an ID or tax number and the customer's details fill in by themselves. They mark the installation on the map and, in the same intranet, a technician is assigned to it.", "clientes"],
+          ["Access", "Everyone sees only their part", "Permissions are set person by person and enforced by the database itself, with more than 320 rules. Hiding a button on screen is never the only protection.", "permisos"],
         ],
       },
       {
@@ -352,12 +379,14 @@ const en: Contenido = {
         cuando: "Dec 2024 – Apr 2025",
         empresa: "Lexia, AI legal assistant",
         cargo: "Jr. Data Engineer",
-        fecha: "December 2024 – April 2025",
-        resumen: "I was in charge of the data, from the schema to the dashboards.",
-        notas: [
-          ["Database", "I designed the PostgreSQL schema.", "esquema"],
-          ["Web scraping", "I designed the pipelines in Python and Node.js.", "scraping"],
-          ["Dashboards", "I built them in D3.js and Looker Studio.", "graficas"],
+        fecha: "December 2024 – April 2025, remote",
+        resumen: ["I was in charge of the product's data: collecting it, organizing it and turning it into charts for the team. We worked in sprints, with deliveries in each one."],
+        cifras: [],
+        grande: ["Product dashboards", "Connected to the database, they showed where users came from, the traffic and the conversions.", "graficas"],
+        fotos: [
+          ["Data", "A well-organized database", "I designed the tables and their relationships, and loaded the first data. That let the team prepare the charts without waiting for the real data.", "esquema"],
+          ["Collection", "Data that arrives by itself", "I wrote processes that collected public information from the web automatically, so nobody had to copy it by hand.", "scraping"],
+          ["Charts", "Spot a change at a glance", "I made interactive charts, with animated bars and lines that move with the data, so the team could decide with clear information.", "lineas"],
         ],
       },
       {
@@ -366,21 +395,17 @@ const en: Contenido = {
         empresa: "Hult Prize 2025",
         cargo: "Chief Technology Officer",
         fecha: "January 2025 – April 2025",
-        resumen: "A global competition where I led the technical side of MyPersonnel, my team's project.",
-        notas: [
-          ["Technical vision", "I led the technical direction of the project.", "rumbo"],
-          ["Prototype", "I led its design in Figma.", "prototipo"],
-          ["Documentation", "I led the team's documentation.", "documento"],
+        resumen: ["A global social entrepreneurship competition. I was the technical lead of MyPersonnel, my team's project, while I was working at Lexia."],
+        cifras: [],
+        grande: null,
+        fotos: [
+          ["Direction", "Deciding what to build", "We met during the week to pitch ideas and compare them. I set the technical vision: which product we wanted and how it should work.", "rumbo"],
+          ["Prototype", "A site you could already walk through", "I designed the full prototype of the landing page: the sketches, the interface and the path each user follows.", "prototipo"],
+          ["Business", "Paperwork and legal basics", "I kept the team's documentation and researched the basic legal side of the business model.", "documento"],
         ],
       },
     ],
-    carrera: {
-      titulo: "From 16.7 seconds to 27 milliseconds",
-      texto: "I fixed the permissions (RLS) of a fleet query and added the missing indexes.",
-      antes: "Before",
-      despues: "After",
-      repetir: "Run the race again",
-    },
+    carrera: { antes: "Before", despues: "After", repetir: "Run the race again" },
   },
   proyectos: {
     titulo: "In development",
@@ -394,10 +419,10 @@ const en: Contenido = {
     texto: "Press the keys. The four big ones are my focus.",
     pulsar: "Press the next key on the keyboard",
     destacados: [
-      { id: "rust", nombre: "Rust", texto: "The engine of my desktop app: 39,000 lines and more than 400 tests.", con: "Tauri 2, Whisper, ONNX Runtime" },
-      { id: "react", nombre: "React", texto: "The interface of an intranet with more than 25 modules: sales, warehouse, fleet and attendance.", con: "TypeScript, Vite, Next.js" },
-      { id: "supabase", nombre: "Supabase", texto: "Role permissions in every module and tuned queries, from 16.7 seconds to 27 milliseconds.", con: "PostgreSQL, RLS, Node.js" },
-      { id: "ia", nombre: "AI and LLMs", texto: "Agents with OpenAI, Anthropic and Gemini that use real tools, with permissions based on risk.", con: "MCP, Whisper, ONNX Runtime" },
+      { id: "rust", nombre: "Rust", texto: "My current focus. I choose it when speed and reliability matter." },
+      { id: "react", nombre: "React", texto: "What I have used most at work: it is the whole interface of the Nova Smart intranet." },
+      { id: "supabase", nombre: "Supabase", texto: "Sign-in, real-time data and permissions, without running a separate server." },
+      { id: "ia", nombre: "AI and LLMs", texto: "Agents that pick the right tool and use it." },
     ],
     grupos: [
       ["Languages", es.stack.grupos[0][1]],

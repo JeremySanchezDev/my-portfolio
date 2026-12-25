@@ -28,7 +28,7 @@ const deQuien = JSON.stringify(Object.fromEntries(t.grupos.flatMap(([grupo, list
 
   {/* Lo mismo en texto: para lectores de pantalla y para equipos sin 3D. */}
   <dl class="lista">
-    {t.destacados.map((d) => <div class={d.id}><dt>{d.nombre}</dt><dd>{d.texto} {d.con}.</dd></div>)}
+    {t.destacados.map((d) => <div class={d.id}><dt>{d.nombre}</dt><dd>{d.texto}</dd></div>)}
     {t.grupos.map(([nombre, lista]) => <div><dt>{nombre}</dt><dd>{lista.join(", ")}</dd></div>)}
   </dl>
 </section>

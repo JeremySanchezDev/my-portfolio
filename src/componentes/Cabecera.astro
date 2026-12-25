@@ -4,7 +4,7 @@ const { idioma } = Astro.props as { idioma: Idioma };
 const t = contenido[idioma];
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 const otro = idioma === "es" ? "en" : "es";
-const secciones = ["novix", "experiencia", "certificados", "stack", "contacto"] as const;
+const secciones = ["experiencia", "novix", "certificados", "stack", "contacto"] as const;
 ---
 
 <header>
