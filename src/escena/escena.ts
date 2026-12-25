@@ -87,7 +87,7 @@ export async function montar(lienzo: HTMLCanvasElement, ajustes: Ajustes, alPerd
     const nombre = el.dataset.objeto!;
     let c = cuerpos.get(nombre);
     if (!c) {
-      const objeto = nombre in FABRICA ? FABRICA[nombre as NombreObjeto]() : null;
+      const objeto = nombre in FABRICA ? FABRICA[nombre as NombreObjeto](el) : null;
       if (objeto) escena.add(objeto.grupo);
       c = { objeto, todos: [], huecos: [], ox: 0, oy: 0, vx: 0, vy: 0, giro: 0, cabeceo: 0, vg: 0, vc: 0, crece: 0, entra: 0, retraso: 0.12 * cuerpos.size, toque: -Infinity };
       cuerpos.set(nombre, c);
@@ -154,6 +154,7 @@ export async function montar(lienzo: HTMLCanvasElement, ajustes: Ajustes, alPerd
       }
       // Los huecos ocultos en esta pantalla no cuentan.
       c.huecos = c.todos.filter((h) => h.w > 1).sort((a, b) => a.y - b.y);
+      if (c.huecos.length) c.objeto?.ajustar?.(c.huecos[0].w, c.huecos[0].h);
     }
     raiz.dataset.densidad = densidad.toFixed(2);
   }
@@ -267,10 +268,11 @@ export async function montar(lienzo: HTMLCanvasElement, ajustes: Ajustes, alPerd
     rayo.origin.setFromMatrixPosition(camara.matrixWorld);
     rayo.direction.set((x / ancho) * 2 - 1, 1 - (y / alto) * 2, 0.5).unproject(camara).sub(rayo.origin).normalize();
     rayo.applyMatrix4(inversa.copy(o.plano.matrixWorld).invert());
-    const t = (GROSOR + 0.1 - rayo.origin.y) / rayo.direction.y;
+    const [w, d, g] = o.limites ?? [ANCHO, FONDO, GROSOR + 0.1];
+    const t = (g - rayo.origin.y) / rayo.direction.y;
     if (!(t > 0)) return null;
     const p = { x: rayo.origin.x + rayo.direction.x * t, z: rayo.origin.z + rayo.direction.z * t };
-    return Math.abs(p.x) < ANCHO / 2 && Math.abs(p.z) < FONDO / 2 ? p : null;
+    return Math.abs(p.x) < w / 2 && Math.abs(p.z) < d / 2 ? p : null;
   }
 
   /* ---------- Qué hay cerca de la vista ---------- */
@@ -313,7 +315,7 @@ export async function montar(lienzo: HTMLCanvasElement, ajustes: Ajustes, alPerd
     // Al dejar una parada de paso baja primero por su lado y se centra al final, para no cruzarse con el texto.
     sitio.x = mezclar(a.x, b.x, a.escolta ? suave((t - 0.35) / 0.65) : t);
     // Si a los lados no hay sitio, sale por el borde derecho y vuelve a entrar debajo del texto.
-    if (a.escolta && ancho < 1100) sitio.x += Math.min(1, Math.sin(t * Math.PI) * 1.7) * (ancho - a.x + a.w * 0.75);
+    if (a.escolta && ancho < 900) sitio.x += Math.min(1, Math.sin(t * Math.PI) * 1.7) * (ancho - a.x + a.w * 0.75);
     // Y al llegar a ella pasa por delante de los demás objetos.
     sitio.z = b.escolta ? Math.sin(t * Math.PI) * mezclar(a.h, b.h, t) * 0.3 : 0;
     sitio.y = mezclar(a.y, b.y, t) - s;
@@ -387,7 +389,7 @@ export async function montar(lienzo: HTMLCanvasElement, ajustes: Ajustes, alPerd
         delante.style.transform = `translate3d(${(raton.sx * sitio.h * 0.016).toFixed(1)}px, ${(raton.sy * sitio.h * 0.01).toFixed(1)}px, 0)`;
         continue;
       }
-      const { grupo, medio, inclina } = c.objeto;
+      const { grupo, medio, inclina, gira = 1 } = c.objeto;
       grupo.visible = visible;
       if (!visible) {
         c.objeto.apuntar?.(null);
@@ -401,7 +403,7 @@ export async function montar(lienzo: HTMLCanvasElement, ajustes: Ajustes, alPerd
       grupo.position.set(sitio.x - ancho / 2 + c.ox + fx, alto / 2 - sitio.y - c.oy - fy + flota, enMano ? 60 : sitio.z);
       grupo.scale.setScalar(escala);
       const paso = sitio.y / alto - 0.5; // gira un poco al cruzar la pantalla
-      grupo.rotation.set(inclina + c.cabeceo + raton.sy * 0.12 - paso * 0.25, sitio.giro + c.giro + raton.sx * 0.2 + Math.sin(tiempo * 0.5 + n) * 0.13 + paso * 0.55 + (1 - llega) * 2.4, 0);
+      grupo.rotation.set(inclina + c.cabeceo + raton.sy * 0.12 - paso * 0.25, sitio.giro + (c.giro + raton.sx * 0.2 + Math.sin(tiempo * 0.5 + n) * 0.13 + paso * 0.55 + (1 - llega) * 2.4) * gira, 0);
 
       const encima = sobre === hueco && !enMano;
       if (encima && c.objeto.plano) grupo.updateMatrixWorld(true);
@@ -421,7 +423,8 @@ export async function montar(lienzo: HTMLCanvasElement, ajustes: Ajustes, alPerd
     ultimo = ahora;
     if (ahora - inicio > 2500) regulador.medir(ms);
     dibujar(Math.min(0.033, ms / 1000), ahora);
-    if (cerca.size || agarrado) id = requestAnimationFrame(cuadro);
+    // No para hasta haber alcanzado a la página y borrado lo último que dibujó.
+    if (cerca.size || agarrado || !limpio || Math.abs(scrollY - avance) > 1) id = requestAnimationFrame(cuadro);
     else ultimo = 0; // nada a la vista: la GPU descansa
   }
   function arrancar() {
@@ -436,6 +439,8 @@ export async function montar(lienzo: HTMLCanvasElement, ajustes: Ajustes, alPerd
     alPerder();
   });
 
+  medir();
+  await Promise.all([...cuerpos.values()].map((c) => c.objeto?.preparado));
   await render.compileAsync(escena, camara);
   // La gráfica termina de preparar cada objeto la primera vez que lo dibuja. Se hace ya, en una esquina de
   // 4 píxeles, para que no dé un tirón al llegar a su sección.
@@ -445,7 +450,9 @@ export async function montar(lienzo: HTMLCanvasElement, ajustes: Ajustes, alPerd
     for (const otro of mallas) otro.grupo.visible = otro === o;
     o.grupo.position.set(0, 0, 0);
     o.animar(3, 0.016, 0.5);
+    o.calentar?.(true);
     render.render(escena, camara);
+    o.calentar?.(false);
     await ceder();
   }
   render.clear();

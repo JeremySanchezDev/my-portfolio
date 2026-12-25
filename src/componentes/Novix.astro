@@ -16,6 +16,7 @@ const t = contenido[idioma].novix;
         <canvas class="espectro" aria-hidden="true"></canvas>
         <div class="vuelo" style={`--retrato: url(${import.meta.env.BASE_URL.replace(/\/?$/, "/")}objetos/orbe.webp)`}><div class="escala"><canvas id="orbe" aria-hidden="true"></canvas></div></div>
       </div>
+      <div>
       <p class="dicho" aria-live="polite"><span>{t.invitacion}</span></p>
       <ol class="pasos">
         {t.pasos.map((p, i) => <li><b>{p}</b><span>{t.motores[i]}</span></li>)}
@@ -36,41 +37,56 @@ const t = contenido[idioma].novix;
         {t.visibles.map((id) => <button class="boton orden" type="button" data-orden={id}>{t.ordenes.find((o) => o.id === id)!.texto}</button>)}
       </div>
       <p class="nota">{t.demo}</p>
+      </div>
     </div>
 
-    <dl class="datos">
-      {t.datos.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}
-    </dl>
-
+    <div class="app">
     <div class="marco">
-      <Image src={captura} alt={t.captura} widths={[480, 800, 1120, 1280]} sizes="(max-width: 1000px) 92vw, 56rem" format="avif" quality={62} />
+      <Image src={captura} alt={t.captura} widths={[480, 800, 1120, 1280]} sizes="(max-width: 899px) 92vw, 36rem" format="avif" quality={62} />
     </div>
-    <div class="acciones">
-      <a class="boton lleno" href={enlaces.novixDescarga}>{t.descargar}</a>
-      <a class="boton" href={enlaces.novix}>{t.web}</a>
+    <div>
+      <dl class="datos">
+        {t.datos.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}
+      </dl>
+      <div class="acciones">
+        <a class="boton lleno" href={enlaces.novixDescarga}>{t.descargar}</a>
+        <a class="boton" href={enlaces.novix}>{t.web}</a>
+      </div>
+      <p class="nota">{t.privado}</p>
     </div>
-    <p class="nota">{t.privado}</p>
+    </div>
   </div>
 </section>
 
 <style>
   .novix {
     --acento: var(--rosa);
-    padding-top: 6rem;
   }
   h2 {
-    font-size: clamp(2.5rem, 8vw, 6.5rem);
+    font-size: clamp(2.4rem, 6vw, 5rem);
     letter-spacing: 0;
   }
   .entrada {
     color: #f0e2ee;
   }
-  .demo {
-    margin-top: 1.5rem;
+  .demo,
+  .app {
+    display: grid;
+    align-items: center;
+    gap: 1.5rem clamp(1.5rem, 4vw, 4rem);
+    margin-top: 1rem;
+  }
+  @media (min-width: 900px) {
+    .demo {
+      grid-template-columns: 5fr 7fr;
+    }
+    .app {
+      grid-template-columns: 7fr 5fr;
+    }
   }
   .orbe {
     position: relative;
-    width: min(26rem, 78vw, max(17rem, 46svh));
+    width: min(23rem, 74vw, max(16rem, 44svh));
     aspect-ratio: 1;
     margin-inline: auto;
   }
@@ -172,7 +188,6 @@ const t = contenido[idioma].novix;
     display: grid;
     align-items: center;
     min-height: 4.4rem;
-    margin-top: 1.6rem;
     font: 700 var(--t-l) / 1.2 var(--titulo);
   }
   .dicho :global(span) {
@@ -197,7 +212,7 @@ const t = contenido[idioma].novix;
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     max-width: 44rem;
-    margin: 1rem auto 1.6rem;
+    margin: 0.6rem auto 1.3rem;
   }
   .pasos li {
     position: relative;
@@ -251,28 +266,29 @@ const t = contenido[idioma].novix;
   }
   .nota {
     max-width: 34rem;
-    margin: 1.25rem auto 0;
+    margin: 1rem auto 0;
     color: #dccbdb;
     font-size: 1rem;
   }
   .datos {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-    gap: 2.5rem clamp(1.5rem, 4vw, 3.5rem);
-    margin-top: clamp(4rem, 9vw, 7rem);
+    gap: 1.1rem;
+    margin-bottom: 1.5rem;
   }
   .datos dt {
     font: 700 var(--t-m) / 1.2 var(--titulo);
     color: var(--rosa);
   }
   .datos dd {
-    max-width: 20rem;
-    margin: 0.5rem auto 0;
+    max-width: 26rem;
+    margin: 0.2rem auto 0;
     color: #f0e6ee;
+    line-height: 1.45;
   }
   .marco {
-    max-width: 56rem;
-    margin: clamp(3.5rem, 8vw, 6rem) auto 2rem;
+    width: 100%;
+    max-width: 38rem;
+    margin: 1rem auto;
     position: relative;
     perspective: 1400px;
   }

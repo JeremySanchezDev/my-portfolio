@@ -15,7 +15,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 <canvas id="escena" aria-hidden="true"></canvas>
 
 <section class="portada" id="inicio" data-paleta="inicio">
-  <Hueco class="retrato" objeto="retrato" sinFoto href="#sobre" rotulo={t.sobre.titulo}>
+  <Hueco class="retrato" objeto="retrato" sinFoto>
     <span class="marco">
       <Image src={caraFondo} alt="" width={320} densities={[1, 2]} format="avif" quality={70} loading="eager" draggable="false" />
       <Image src={cara} alt="" width={320} densities={[1, 2]} format="avif" quality={70} loading="eager" fetchpriority="high" draggable="false" />
@@ -28,7 +28,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
   <Hueco class="portatil" objeto="portatil" giro={0.5} href="#frontend" rotulo={t.capas[0].etiqueta} />
   <div class="pie">
     <p class="rol">{t.portada.rol}</p>
-    <p class="frase">{t.portada.frase}</p>
+    <p class="sobre" id="sobre">{t.portada.sobre}</p>
     <div class="acciones">
       <a class="boton lleno" href={`${base}Jeremy-Sanchez-CV.pdf`} target="_blank">{t.portada.cv}</a>
       <a class="boton" href="#contacto">{t.portada.contacto}</a>
@@ -38,20 +38,25 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
   <Hueco class="datos" objeto="datos" giro={-0.45} href="#backend" rotulo={t.capas[1].etiqueta} />
 </section>
 
+{/* De dos en dos: cada objeto baja recto desde la portada hasta su columna. */}
 {
-  t.capas.map((c, i) => (
-    <section class:list={["capa", c.id]} id={c.id} data-paleta={c.id}>
-      <Hueco class="escenario" objeto={OBJETOS[i]} giro={[-0.38, -0.3, 0.35, 0.4][i]} etiqueta={c.uso} />
-      {/* La base de datos acompaña de camino a su sección. */}
-      {c.id === "frontend" && <Hueco class="compania" objeto="datos" giro={-0.4} />}
-      <div class="texto">
-        <p class="nombre">{c.etiqueta}</p>
-        <h2>{c.titulo}</h2>
-        <p class="cuerpo">{c.texto}</p>
-        <p class="tecnologias">{c.tecnologias}</p>
-        <p class="uso">{c.uso}</p>
-      </div>
-    </section>
+  [0, 2].map((k) => (
+    <div class="par" data-paleta={k ? "motores" : "frontend"}>
+      {t.capas.slice(k, k + 2).map((c, i) => (
+        <section class:list={["capa", c.id]} id={c.id}>
+          <Hueco class="escenario" objeto={OBJETOS[k + i]} giro={i ? -0.32 : 0.36} etiqueta={c.uso} />
+          {/* En pantallas estrechas la base de datos hace una parada de camino a su sección. */}
+          {c.id === "frontend" && <Hueco class="compania" objeto="datos" giro={-0.4} />}
+          <div class="texto">
+            <p class="nombre">{c.etiqueta}</p>
+            <h2>{c.titulo}</h2>
+            <p class="cuerpo">{c.texto}</p>
+            <p class="tecnologias">{c.tecnologias}</p>
+            <p class="uso">{c.uso}</p>
+          </div>
+        </section>
+      ))}
+    </div>
   ))
 }
 
@@ -89,7 +94,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
     grid-template:
       "retrato retrato retrato" minmax(10rem, 1fr)
       "nombre nombre nombre" auto
-      "portatil pie datos" minmax(15rem, 1.25fr) / 1fr minmax(20rem, 30rem) 1fr;
+      "portatil pie datos" auto / 1fr minmax(20rem, 34rem) 1fr;
     gap: 0.5rem clamp(0.5rem, 2vw, 2rem);
     min-height: max(100svh, 40rem);
     padding: 5rem var(--margen) clamp(1rem, 3svh, 2.5rem);
@@ -202,62 +207,63 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
     font: 700 clamp(1.55rem, 1.2rem + 1.5vw, 2.6rem) / 1.15 var(--titulo);
     white-space: nowrap;
   }
-  .frase {
-    max-width: 30rem;
-    margin: 0 auto 1.4rem;
-    font-size: var(--t-m);
-    line-height: 1.4;
-    text-wrap: balance;
+  .sobre {
+    max-width: 34rem;
+    margin: 0 auto 1.2rem;
+    font-size: clamp(1.08rem, 1rem + 0.35vw, 1.25rem);
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+  .par {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(1.5rem, 4vw, 4rem);
+    max-width: 88rem;
+    margin-inline: auto;
+    padding: 4.5rem var(--margen) 2rem;
   }
   .capa {
     position: relative;
     z-index: 2;
     display: grid;
-    grid-template-rows: minmax(16rem, 1fr) auto;
-    gap: 1.2rem;
-    min-height: max(100svh, 42rem);
-    padding: 5.5rem var(--margen) clamp(1.5rem, 6svh, 4rem);
-  }
-  .capa + .capa {
-    margin-top: 12svh;
-  }
-  .rust {
-    margin-bottom: 12svh;
+    grid-template-rows: clamp(15rem, 40svh, 22rem) auto;
+    gap: 1rem;
+    align-content: start;
+    min-width: 0;
   }
   .capa :global(.escenario) {
-    max-width: 44rem;
+    max-width: 34rem;
     margin-inline: auto;
   }
   .capa :global(.compania) {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    right: var(--margen);
-    width: min(19rem, 50vw - 23rem - var(--margen));
-    height: 19rem;
-    margin-block: auto;
-  }
-  :global([data-calidad="dibujo"]) .capa :global(.compania) {
     display: none;
   }
-  /* Sin sitio a los lados, va entre el portátil y el texto. */
-  @media (max-width: 1099px) {
+  @media (max-width: 899px) {
+    .par {
+      grid-template-columns: 1fr;
+      gap: 4rem;
+      padding-top: 3.5rem;
+    }
+    .capa {
+      grid-template-rows: clamp(13rem, 32svh, 20rem) auto;
+    }
     .frontend {
-      grid-template-rows: minmax(16rem, 1fr) auto auto;
+      grid-template-rows: clamp(13rem, 32svh, 20rem) auto auto;
     }
     .capa :global(.compania) {
-      position: relative;
-      right: auto;
+      display: block;
       justify-self: end;
       width: 42%;
-      height: clamp(6.5rem, 15svh, 12rem);
-      margin: 0;
+      height: clamp(6rem, 13svh, 10rem);
+    }
+    :global([data-calidad="dibujo"]) .capa :global(.compania) {
+      display: none;
     }
   }
   .texto {
     position: relative;
     z-index: 2;
-    max-width: 44rem;
+    max-width: 36rem;
     margin-inline: auto;
     --color: var(--cian);
   }
@@ -265,7 +271,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
     content: "";
     position: absolute;
     z-index: -1;
-    inset: -3.5rem -8rem -5rem;
+    inset: -2.5rem -3rem -3rem;
     background: radial-gradient(closest-side, rgb(12 6 14 / 0.72), rgb(12 6 14 / 0.42) 60%, transparent);
   }
   .backend .texto {
@@ -282,32 +288,32 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
     font: 600 var(--t-m) / 1.2 var(--texto);
   }
   .capa h2 {
-    margin: 0.35rem 0 0.8rem;
-    font: 700 clamp(2.1rem, 1.5rem + 2.6vw, 3.7rem) / 1.05 var(--titulo);
+    margin: 0.3rem 0 0.7rem;
+    font: 700 clamp(1.9rem, 1.4rem + 1.5vw, 2.8rem) / 1.08 var(--titulo);
   }
   .backend h2 {
-    font: 800 clamp(1.75rem, 1.2rem + 2.3vw, 3.1rem) / 1.12 var(--nombre);
+    font: 800 clamp(1.6rem, 1.15rem + 1.25vw, 2.3rem) / 1.14 var(--nombre);
   }
   .agentes h2 {
-    font: italic 600 clamp(2.3rem, 1.6rem + 2.9vw, 4.1rem) / 1.05 var(--idioma);
+    font: italic 600 clamp(2.1rem, 1.5rem + 1.7vw, 3.1rem) / 1.05 var(--idioma);
   }
   .rust h2 {
-    font: 800 clamp(2.7rem, 1.8rem + 3.7vw, 5rem) / 0.98 var(--maquina);
+    font: 800 clamp(2.4rem, 1.7rem + 2vw, 3.7rem) / 0.98 var(--maquina);
     letter-spacing: 0;
   }
   .cuerpo {
     max-width: 36rem;
     margin-inline: auto;
     color: #f0e6ea;
-    font-size: clamp(1.08rem, 1rem + 0.4vw, 1.25rem);
-    line-height: 1.5;
+    font-size: clamp(1.08rem, 1rem + 0.3vw, 1.2rem);
+    line-height: 1.45;
   }
   .tecnologias {
     margin-top: 0.7rem;
     color: var(--color);
     font-weight: 600;
   }
-  @media (max-width: 700px) {
+  @media (max-width: 899px) {
     .portada {
       grid-template:
         "retrato retrato" minmax(8.5rem, 1fr)
@@ -316,11 +322,6 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
         "portatil datos" minmax(9rem, 1fr) / 1fr 1fr;
       gap: 0.9rem 0;
       padding-inline: 1rem;
-    }
-  }
-  @media (max-height: 620px) and (min-width: 761px) {
-    .capa h2 {
-      font-size: 2.2rem;
     }
   }
 </style>

@@ -44,11 +44,11 @@ const abrir = (enlace: string) => (enlace.startsWith("https") ? enlace : base + 
     padding-inline: var(--margen);
   }
   .carrusel {
-    --ancho: min(33rem, 76vw, max(18rem, 62svh));
+    --ancho: min(27rem, 76vw, max(17rem, 52svh));
     display: flex;
     gap: clamp(0.5rem, 2vw, 1.5rem);
-    margin: 1.5rem 0 1rem;
-    padding: 1.5rem calc(50% - var(--ancho) / 2) 2rem;
+    margin: 0.5rem 0;
+    padding: 1rem calc(50% - var(--ancho) / 2) 1.2rem;
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;

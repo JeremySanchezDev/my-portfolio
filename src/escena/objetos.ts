@@ -21,6 +21,7 @@ import {
   Vector2,
 } from "three";
 import { AMBAR, CIAN, bloque, capaAgentes, capaWeb, engranaje, limitar, luz, materia, pintar, poner, suave, unir, type Punto } from "./piezas";
+import { teclado } from "./teclado";
 
 export interface Objeto {
   grupo: Group;
@@ -30,7 +31,17 @@ export interface Objeto {
   inclina: number;
   /** Superficie con la que se interactúa, si la tiene. */
   plano?: Object3D;
+  /** Ancho, fondo y altura de esa superficie, si no es una losa. */
+  limites?: [number, number, number];
+  /** Cuánto gira con el ratón y el desplazamiento (1 si no se dice). */
+  gira?: number;
+  /** Se adapta a la forma de su hueco, en píxeles. */
+  ajustar?(w: number, h: number): void;
+  /** Se cumple cuando ya tiene todo lo que carga aparte, como sus letras. */
+  preparado?: Promise<void>;
   animar(t: number, dt: number, foco: number): void;
+  /** Enseña también lo que suele estar escondido, para que la gráfica lo prepare. */
+  calentar?(si: boolean): void;
   apuntar?(p: Punto | null): void;
   tocar(p: Punto | null): void;
 }
@@ -384,5 +395,5 @@ export function obra(): Objeto {
   };
 }
 
-export const FABRICA = { portatil, datos, chip, motor, obra } as const;
+export const FABRICA = { portatil, datos, chip, motor, obra, teclado } as const;
 export type NombreObjeto = keyof typeof FABRICA;

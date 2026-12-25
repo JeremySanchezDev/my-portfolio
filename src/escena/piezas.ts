@@ -114,12 +114,12 @@ export const materia = new MeshStandardMaterial({ vertexColors: true, metalness:
 export const luz = new MeshBasicMaterial({ vertexColors: true, toneMapped: false });
 
 /** Resplandor que rodea a cada losa: una caja difuminada, sin posprocesado. */
-function halo(color: string) {
+export function halo(color: string, ancho = ANCHO, fondo = FONDO) {
   const material = new ShaderMaterial({
     transparent: true,
     depthWrite: false,
     blending: AdditiveBlending,
-    uniforms: { uColor: { value: new Color(color) }, uFuerza: { value: 0.5 }, uCaja: { value: new Vector2(ANCHO / 2, FONDO / 2) } },
+    uniforms: { uColor: { value: new Color(color) }, uFuerza: { value: 0.5 }, uCaja: { value: new Vector2(ancho / 2, fondo / 2) } },
     vertexShader: "varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
     fragmentShader: `
       varying vec2 vP; uniform vec3 uColor; uniform float uFuerza; uniform vec2 uCaja;
@@ -131,7 +131,7 @@ function halo(color: string) {
         #include <colorspace_fragment>
       }`,
   });
-  const m = new Mesh(new PlaneGeometry(ANCHO + 4.4, FONDO + 4.4), material);
+  const m = new Mesh(new PlaneGeometry(ancho + 4.4, fondo + 4.4), material);
   m.rotation.x = -Math.PI / 2;
   m.position.y = -0.03;
   m.renderOrder = -1;

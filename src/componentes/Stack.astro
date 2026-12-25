@@ -1,127 +1,161 @@
 ---
 import { contenido, type Idioma } from "../contenido";
+import Hueco from "./Hueco.astro";
 const { idioma } = Astro.props as { idioma: Idioma };
 const t = contenido[idioma].stack;
+const teclas = JSON.stringify({ fuertes: t.destacados.map((d) => [d.id, d.nombre]), grupos: t.grupos.map(([, lista]) => lista) });
+const deQuien = JSON.stringify(Object.fromEntries(t.grupos.flatMap(([grupo, lista]) => lista.map((x) => [x, grupo]))));
 ---
 
 <section class="bloque" id="stack" data-paleta="stack">
   <h2>{t.titulo}</h2>
-  <ul class="fuertes">
+  <p class="ayuda">{t.texto}</p>
+
+  <div class="mesa" data-teclas={teclas}><Hueco objeto="teclado" sinFoto etiqueta={t.pulsar} /></div>
+
+  {/* Lo que dice cada tecla al pulsarla. */}
+  <div class="lectura" aria-hidden="true" data-grupos={deQuien}>
     {
-      t.destacados.map((d) => (
-        <li class={d.id}>
+      t.destacados.map((d, i) => (
+        <div class={d.id} data-ahora={i === 0 ? "" : undefined}>
           <h3>{d.nombre}</h3>
           <p>{d.texto}</p>
-          <p class="con">{d.con}</p>
-        </li>
-      ))
-    }
-  </ul>
-  <dl>
-    {
-      t.grupos.map(([nombre, lista]) => (
-        <div>
-          <dt>{nombre}</dt>
-          <dd>{lista.join(", ")}</dd>
         </div>
       ))
     }
+    <div class="otra"><h3></h3><p></p></div>
+  </div>
+
+  {/* Lo mismo en texto: para lectores de pantalla y para equipos sin 3D. */}
+  <dl class="lista">
+    {t.destacados.map((d) => <div class={d.id}><dt>{d.nombre}</dt><dd>{d.texto} {d.con}.</dd></div>)}
+    {t.grupos.map(([nombre, lista]) => <div><dt>{nombre}</dt><dd>{lista.join(", ")}</dd></div>)}
   </dl>
 </section>
 
 <style>
-  /* Un solo tablero con las cuatro que más uso; lo demás va debajo, en pequeño. */
-  .fuertes {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1.5px;
-    max-width: 74rem;
-    margin: clamp(2.5rem, 6vw, 4rem) auto 0;
-    border: 1.5px solid var(--linea);
-    border-radius: 20px;
-    background: var(--linea);
-    overflow: hidden;
+  .bloque {
+    overflow-x: clip;
   }
-  .fuertes li {
-    container-type: inline-size;
-    display: grid;
-    align-content: center;
-    justify-items: center;
-    min-height: clamp(17rem, 26vw, 23rem);
-    padding: clamp(2rem, 4vw, 3.25rem) clamp(1.1rem, 3vw, 2.5rem);
-    background: linear-gradient(to top, color-mix(in srgb, var(--color) 20%, #140b16), #140b16 78%);
+  .ayuda {
+    margin-top: 0.4rem;
+    color: var(--bruma);
+    font-size: 1.15rem;
   }
-  .fuertes h3 {
-    display: grid;
-    align-items: center;
-    height: clamp(4.5rem, 9vw, 7.5rem);
-    color: var(--color);
-    line-height: 1;
-    white-space: nowrap;
+  .mesa {
+    height: min(46vw, max(59svh, 21rem), 44rem);
+    max-width: 80rem;
+    margin: 0.4rem auto 0;
   }
   .rust {
     --color: var(--ambar);
   }
-  .rust h3 {
-    font: 800 min(23cqi, 7.6rem) / 1 var(--maquina);
-    letter-spacing: 0;
-  }
   .react {
     --color: var(--cian);
-  }
-  .react h3 {
-    font-size: min(27cqi, 6.6rem);
   }
   .supabase {
     --color: var(--verde);
   }
-  .supabase h3 {
-    font: 800 min(14cqi, 4.3rem) / 1 var(--nombre);
-    letter-spacing: -0.04em;
-  }
   .ia {
     --color: var(--violeta);
   }
+  .lectura {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    max-width: 48rem;
+    margin: 1.3rem auto 0;
+  }
+  .lectura > div {
+    grid-area: 1 / 1;
+    visibility: hidden;
+    opacity: 0;
+    translate: 0 0.8rem;
+    transition: opacity 0.18s, translate 0.18s, visibility 0s 0.18s;
+  }
+  .lectura > [data-ahora] {
+    visibility: visible;
+    opacity: 1;
+    translate: 0 0;
+    transition: opacity 0.3s 0.14s, translate 0.45s var(--salida) 0.14s;
+  }
+  h3 {
+    color: var(--color, var(--hielo));
+    font-size: var(--t-l);
+  }
+  .rust h3 {
+    font: 800 1.2em/1 var(--maquina);
+    font-size: clamp(2.1rem, 1.6rem + 2vw, 3.2rem);
+    letter-spacing: 0;
+  }
+  .supabase h3 {
+    font-family: var(--nombre);
+    font-weight: 800;
+  }
   .ia h3 {
-    font: italic 600 min(21cqi, 5.8rem) / 1 var(--idioma);
-  }
-  .fuertes p {
-    max-width: 27rem;
-    margin-top: 0.9rem;
-    font-size: clamp(1.1rem, 1rem + 0.4vw, 1.3rem);
-    line-height: 1.45;
-    text-wrap: balance;
-  }
-  .fuertes .con {
-    color: var(--color);
-    font-size: 1.05rem;
+    font-family: var(--idioma);
+    font-style: italic;
     font-weight: 600;
   }
-  dl {
+  .lectura p {
+    margin-top: 0.35rem;
+    font-size: clamp(1.1rem, 1rem + 0.35vw, 1.25rem);
+    line-height: 1.4;
+    text-wrap: balance;
+  }
+  :global(html:not([data-calidad="dibujo"])) .lista {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  :global([data-calidad="dibujo"]) :is(.mesa, .lectura, .ayuda) {
+    display: none;
+  }
+  .lista {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 2.2rem clamp(1.5rem, 4vw, 3.5rem);
+    gap: 1.8rem 2.5rem;
     max-width: 74rem;
-    margin: clamp(2.5rem, 5vw, 4rem) auto 0;
+    margin: 2rem auto 0;
   }
-  dl div {
-    flex: 0 1 19rem;
+  .lista div {
+    flex: 0 1 20rem;
   }
   dt {
+    color: var(--color, var(--hielo));
     font: 700 var(--t-m) / 1.2 var(--titulo);
   }
   dd {
-    margin-top: 0.4rem;
+    margin-top: 0.3rem;
     color: var(--bruma);
-    text-wrap: balance;
   }
   @media (max-width: 760px) {
-    .fuertes {
-      grid-template-columns: 1fr;
+    .mesa {
+      height: min(158vw, 40rem);
+      margin: 0.4rem -0.6rem 0;
     }
-    .fuertes li {
-      min-height: 0;
+    .lectura {
+      margin-top: 2.8rem;
     }
   }
 </style>
+
+<script>
+  const lectura = document.querySelector<HTMLElement>("#stack .lectura")!;
+  const fichas = [...lectura.children] as HTMLElement[];
+  const otra = fichas.at(-1)!;
+  const grupos: Record<string, string> = JSON.parse(lectura.dataset.grupos!);
+  // El teclado avisa de cada tecla: un número si es de las grandes, o su nombre.
+  addEventListener("tecla", (e) => {
+    const cual = (e as CustomEvent<number | string>).detail;
+    if (typeof cual === "string") {
+      otra.children[0].textContent = cual;
+      otra.children[1].textContent = grupos[cual];
+    }
+    const ficha = typeof cual === "string" ? otra : fichas[cual];
+    fichas.forEach((f) => f.toggleAttribute("data-ahora", f === ficha));
+  });
+</script>

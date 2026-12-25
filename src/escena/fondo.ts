@@ -14,15 +14,12 @@ interface Paleta {
 export const PALETAS: Record<string, Paleta> = {
   inicio: { base: "#0d0610", a: "#ff5a3c", b: "#a3186f", c: "#0f8f8a", brillo: 0.95 },
   frontend: { base: "#04100f", a: "#00b89a", b: "#0b5a63", c: "#b9d84a", brillo: 0.8 },
-  backend: { base: "#04110a", a: "#22b35e", b: "#0a5a4c", c: "#ffc23d", brillo: 0.72 },
-  agentes: { base: "#0c0518", a: "#8b3dff", b: "#d42c8f", c: "#3a2bd0", brillo: 0.85 },
-  rust: { base: "#140703", a: "#ff6a1a", b: "#9c1f1f", c: "#ffbe45", brillo: 0.75 },
+  motores: { base: "#0f0610", a: "#8b3dff", b: "#8a1f5a", c: "#ff7a1a", brillo: 0.85 },
   novix: { base: "#120713", a: "#d92c96", b: "#6a1ba6", c: "#ff5a78", brillo: 0.6 },
   experiencia: { base: "#06100f", a: "#0f9c8c", b: "#1f4d6b", c: "#e2683a", brillo: 0.42 },
   certificados: { base: "#14060c", a: "#ff6a3c", b: "#a3186f", c: "#ffb547", brillo: 0.55 },
   proyectos: { base: "#10060f", a: "#b0246f", b: "#5a1f8a", c: "#ff7a3c", brillo: 0.45 },
   stack: { base: "#130804", a: "#e0561c", b: "#8a1c3e", c: "#ffb547", brillo: 0.45 },
-  sobre: { base: "#070b10", a: "#6a3df0", b: "#0f7f86", c: "#d42c8f", brillo: 0.42 },
 };
 
 const rgb = (h: string): Color => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255) as Color;

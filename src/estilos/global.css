@@ -28,7 +28,7 @@
   --t-l: clamp(1.75rem, 1.35rem + 1.7vw, 2.7rem);
   --t-m: clamp(1.25rem, 1.12rem + 0.6vw, 1.55rem);
   --margen: clamp(1.25rem, 5vw, 4rem);
-  --aire: clamp(6rem, 13vw, 11rem);
+  --aire: clamp(3.75rem, 7vw, 6rem);
   --salida: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
@@ -186,49 +186,6 @@ button {
   --relleno: var(--acento, var(--hielo));
   --borde: var(--acento, var(--hielo));
   --tinta: #14080f;
-}
-
-/* Barrido de color por líneas (efectos/lineas.ts). */
-.linea {
-  position: relative;
-  display: block;
-  width: fit-content;
-  margin-inline: auto;
-  white-space: nowrap;
-}
-.linea > span {
-  animation: descubrir 0.01s calc(var(--n) * 120ms + 430ms) both;
-}
-.linea::after {
-  content: "";
-  position: absolute;
-  inset: 0.1em -0.2em;
-  border-radius: 3px;
-  background: var(--barrido, var(--violeta));
-  animation: barrer 0.95s cubic-bezier(0.65, 0, 0.25, 1) calc(var(--n) * 120ms) both;
-}
-@keyframes descubrir {
-  from {
-    opacity: 0;
-  }
-}
-@keyframes barrer {
-  0% {
-    transform: scaleX(0);
-    transform-origin: 0 50%;
-  }
-  45% {
-    transform: scaleX(1);
-    transform-origin: 0 50%;
-  }
-  46% {
-    transform: scaleX(1);
-    transform-origin: 100% 50%;
-  }
-  100% {
-    transform: scaleX(0);
-    transform-origin: 100% 50%;
-  }
 }
 
 /* La persona puede parar todo el movimiento con el botón de pausa. */
