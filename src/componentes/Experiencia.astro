@@ -1,10 +1,16 @@
 ---
+/* La experiencia es un álbum de fotos en 3D: una doble página por empleo y, al final, una de evento. */
 import { contenido, type Idioma } from "../contenido";
+import Foto from "./Foto.astro";
 const { idioma } = Astro.props as { idioma: Idioma };
 const t = contenido[idioma].experiencia;
 const c = t.carrera;
 const PAPELES = ["coral", "menta", "ambar"];
 const N = t.empleos.length;
+const esEvento = (i: number) => i === N - 1;
+/* La foto de los dashboards es apaisada: va en la página de la izquierda, bajo el empleo. */
+const GRANDE = "graficas";
+const pequenas = t.empleos.map((e) => e.notas.filter((n) => n[2] !== GRANDE));
 /* Cada hoja tiene dos caras: la 0 es la tapa y, detrás, el primer empleo; al pasarla queda a la vista su doble página. */
 const hojas = Array.from({ length: N + 1 }, (_, h) => ({ h, delante: h - 1, detras: h }));
 ---
@@ -13,21 +19,22 @@ const hojas = Array.from({ length: N + 1 }, (_, h) => ({ h, delante: h - 1, detr
   <h2>{t.titulo}</h2>
 
   <div class="atril">
-    <div class="libro" data-abierto="1">
-      {/* Las pestañas del canto son la línea de tiempo. */}
+    <div class="album" data-abierto="1">
+      {/* Las pestañas son la línea de tiempo. El evento va aparte y tiene forma de entrada. */}
       <div class="fechas" role="group" aria-label={t.elegir}>
         {
           t.empleos.map((e, i) => (
-            <button type="button" class={PAPELES[i]} data-ir={i + 1} aria-current={i === 0 ? "true" : undefined}>
+            <button type="button" class:list={[PAPELES[i], { boleto: esEvento(i) }]} data-ir={i + 1} aria-current={i === 0 ? "true" : undefined}>
               <b>{e.corto}</b>
               <span>{e.cuando}</span>
-              <span class="anos" aria-hidden="true">{[...new Set(e.cuando.match(/\d{4}/g))].join(" – ")}</span>
+              <span class="anos" aria-hidden="true">{esEvento(i) ? e.cuando : [...new Set(e.cuando.match(/\d{4}/g))].join(" – ")}</span>
             </button>
           ))
         }
       </div>
 
       <div class="lomo" aria-hidden="true"></div>
+      <div class="anillas" aria-hidden="true">{Array.from({ length: 8 }, () => <i />)}</div>
       {
         hojas.map(({ h, delante, detras }) => (
           <div class:list={["hoja", { tapa: h === 0, fondo: h === N }]} data-hoja={h} data-pasada={h < 1 ? "" : undefined} style={`--h:${h}`}>
@@ -37,39 +44,69 @@ const hojas = Array.from({ length: N + 1 }, (_, h) => ({ h, delante: h - 1, detr
                 <b>Jeremy Sánchez</b>
               </div>
             ) : (
-              <div class="cara derecha" data-doble={delante + 1} inert={delante > 0}>
-                <ul class:list={{ pocas: t.empleos[delante].notas.length < 4 }}>
-                  {t.empleos[delante].notas.map(([titulo, texto], i) => (
-                    <li class={PAPELES[(i + delante) % 3]} style={`--i:${i}`}>
-                      <b>{titulo}</b>
-                      <p>{texto}</p>
+              <div class:list={["cara", "derecha", PAPELES[delante]]} data-doble={delante + 1} inert={delante > 0}>
+                <ul class={`de-${pequenas[delante].length}`}>
+                  {pequenas[delante].map(([titulo, texto, escena], i) => (
+                    <li style={`--i:${i};--g:${[-2.2, 1.6, -1.1, 1.9, -1.7, 1.3][i]}deg`}>
+                      <button type="button" class="papel" data-foto={i}>
+                        <Foto escena={escena} />
+                        <b>{titulo}</b>
+                        <span class="oculto">{texto}</span>
+                      </button>
                     </li>
                   ))}
                 </ul>
+                {/* El pie de la foto que está viva. */}
+                <div class="leyenda" aria-hidden="true">
+                  {pequenas[delante].map(([, texto], i) => <p data-pie={i} data-ahora={i === 0 ? "" : undefined}>{texto}</p>)}
+                </div>
                 {delante < N - 1 && <button type="button" class="esquina" data-pasar aria-label={t.pasar} title={t.pasar} />}
               </div>
             )}
             {detras < N && (
-              <div class="cara izquierda" data-doble={detras + 1} inert={detras > 0}>
-                <p class="fecha">{t.empleos[detras].fecha}</p>
-                <h3>{t.empleos[detras].empresa}</h3>
-                <p class="cargo">{t.empleos[detras].cargo}</p>
-                <p class="resumen">{t.empleos[detras].resumen}</p>
+              <div class:list={["cara", "izquierda", PAPELES[detras]]} data-doble={detras + 1} inert={detras > 0}>
+                {esEvento(detras) ? (
+                  <div class="credencial">
+                    <p class="tipo">{t.evento}</p>
+                    <h3>{t.empleos[detras].empresa}</h3>
+                    <p class="cargo">{t.empleos[detras].cargo}</p>
+                    <p class="resumen">{t.empleos[detras].resumen}</p>
+                    <p class="fecha">{t.empleos[detras].fecha}</p>
+                  </div>
+                ) : (
+                  <>
+                    <h3>{t.empleos[detras].empresa}</h3>
+                    <p class="cargo">{t.empleos[detras].cargo}</p>
+                    <p class="fecha">{t.empleos[detras].fecha}</p>
+                    <p class="resumen">{t.empleos[detras].resumen}</p>
+                  </>
+                )}
                 {detras === 0 && (
-                  <div class="carrera">
-                    <h4>{c.titulo}</h4>
-                    <p>{c.texto}</p>
-                    <div class="pista">
-                      <span aria-hidden="true">{c.antes}</span>
-                      <div class="via"><i class="lenta" /></div>
-                      <output class="reloj-antes" aria-hidden="true">16.7 s</output>
-                      <span aria-hidden="true">{c.despues}</span>
-                      <div class="via"><i class="rapida" /></div>
-                      <output aria-hidden="true">27 ms</output>
+                  <div class="marco">
+                    <div class="papel carrera">
+                      <h4>{c.titulo}</h4>
+                      <p>{c.texto}</p>
+                      <div class="pista">
+                        <span aria-hidden="true">{c.antes}</span>
+                        <div class="via"><i class="lenta" /></div>
+                        <output class="reloj-antes" aria-hidden="true">16.7 s</output>
+                        <span aria-hidden="true">{c.despues}</span>
+                        <div class="via"><i class="rapida" /></div>
+                        <output aria-hidden="true">27 ms</output>
+                      </div>
+                      <button type="button" class="repetir">{c.repetir}</button>
                     </div>
-                    <button type="button" class="repetir">{c.repetir}</button>
                   </div>
                 )}
+                {t.empleos[detras].notas.filter((n) => n[2] === GRANDE).map(([titulo, texto, escena]) => (
+                  <div class="marco">
+                    <div class="papel apaisada" data-sola>
+                      <Foto escena={escena} />
+                      <b>{titulo}</b>
+                      <p>{texto}</p>
+                    </div>
+                  </div>
+                ))}
               </div>
             )}
           </div>
@@ -84,14 +121,14 @@ const hojas = Array.from({ length: N + 1 }, (_, h) => ({ h, delante: h - 1, detr
     overflow-x: clip;
   }
   .atril {
-    max-width: 72rem;
-    margin: 1.2rem auto 0;
+    max-width: 77rem;
+    margin: 1rem auto 0;
     perspective: 2100px;
     perspective-origin: 50% 20%;
   }
-  .libro {
-    --papel: #fff3e0;
+  .album {
     --tinta: #1b0d12;
+    --hoja: #2d1f36;
     --pasar: 1.15s cubic-bezier(0.45, 0.05, 0.25, 1);
     position: relative;
     display: grid;
@@ -99,16 +136,24 @@ const hojas = Array.from({ length: N + 1 }, (_, h) => ({ h, delante: h - 1, detr
     grid-template-rows: auto 1fr;
     transform-style: preserve-3d;
     transform: rotateX(11deg);
-    color: var(--tinta);
     animation: mecer 7s ease-in-out infinite alternate;
   }
   @keyframes mecer {
     from {
-      rotate: 0.35 1 0 -3.2deg;
+      rotate: 0.35 1 0 -3.4deg;
     }
     to {
-      rotate: 0.35 1 0 3.2deg;
+      rotate: 0.35 1 0 3.4deg;
     }
+  }
+  .coral {
+    --nota: #ff9b78;
+  }
+  .menta {
+    --nota: #8fe6d4;
+  }
+  .ambar {
+    --nota: #ffc765;
   }
 
   /* ---------- Pestañas ---------- */
@@ -137,6 +182,13 @@ const hojas = Array.from({ length: N + 1 }, (_, h) => ({ h, delante: h - 1, detr
   .fechas button[aria-current] {
     transform: translate3d(0, 5px, 8px);
   }
+  /* Bordes picados, como una entrada. */
+  .fechas .boleto {
+    margin-left: clamp(0.6rem, 3vw, 2.6rem);
+    padding-inline: clamp(1.2rem, 2.4vw, 2.1rem);
+    border-radius: 0;
+    mask: radial-gradient(circle at 0 50%, transparent 4px, #000 4.6px) 0 0 / 51% 13px repeat-y, radial-gradient(circle at 100% 50%, transparent 4px, #000 4.6px) 100% 0 / 51% 13px repeat-y;
+  }
   .fechas b {
     font: 700 1.2rem/1.2 var(--titulo);
   }
@@ -151,18 +203,6 @@ const hojas = Array.from({ length: N + 1 }, (_, h) => ({ h, delante: h - 1, detr
   .fechas .anos {
     display: none;
   }
-  .coral {
-    --nota: #ff9b78;
-    --canto: #b5533a;
-  }
-  .menta {
-    --nota: #8fe6d4;
-    --canto: #3c8f81;
-  }
-  .ambar {
-    --nota: #ffc765;
-    --canto: #b47a1c;
-  }
 
   /* ---------- Hojas ---------- */
   .hoja {
@@ -172,10 +212,16 @@ const hojas = Array.from({ length: N + 1 }, (_, h) => ({ h, delante: h - 1, detr
     transform-style: preserve-3d;
     transform-origin: 0 50%;
     transform: translateZ(calc((3 - var(--h)) * 3px)) rotateY(0deg);
-    transition: transform var(--pasar);
   }
   .hoja[data-pasada] {
     transform: translateZ(calc(var(--h) * 3px)) rotateY(-180deg);
+  }
+  .hoja,
+  .lomo,
+  .anillas,
+  .fechas {
+    translate: 0 0;
+    transition: transform var(--pasar), translate var(--pasar);
   }
   .cara {
     grid-area: 1 / 1;
@@ -183,9 +229,8 @@ const hojas = Array.from({ length: N + 1 }, (_, h) => ({ h, delante: h - 1, detr
     display: grid;
     align-content: center;
     min-width: 0;
-    min-height: 30rem;
-    padding: 1.6rem clamp(1.2rem, 2.6vw, 2.4rem);
-    background: var(--papel);
+    min-height: 32rem;
+    padding: 1.5rem clamp(1.2rem, 2.4vw, 2.2rem);
     transform-style: preserve-3d;
     backface-visibility: hidden;
     /* La página tapada se apaga cuando la hoja ya cayó encima. */
@@ -193,28 +238,35 @@ const hojas = Array.from({ length: N + 1 }, (_, h) => ({ h, delante: h - 1, detr
     transition: visibility 0s 1.5s;
   }
   .cara[data-a-la-vista],
-  .libro[data-abierto="0"] .portadilla {
+  .album[data-abierto="0"] .portadilla {
     visibility: visible;
     transition-delay: 0s;
   }
-  /* La sombra del lomo da la curva de la página. */
+  /* Cartulina oscura; la sombra junto a las anillas da la curva de la página. */
   .derecha {
+    margin-left: -1px;
+    padding-left: clamp(2.4rem, 3.4vw, 3.2rem);
     border-radius: 0 10px 10px 0;
-    background: linear-gradient(90deg, #b99c7c, #ecd9bd 5%, var(--papel) 15%, var(--papel) 92%, #f2e2c9);
+    background: linear-gradient(90deg, #120a16, #241829 7%, #33243e 22%, var(--hoja) 80%, #3a2a46);
+    box-shadow: inset -1px 0 #54405f, inset 0 1px #4a3755, inset 0 -1px #4a3755;
   }
   .izquierda {
+    margin-left: -1px;
+    padding-left: clamp(1.2rem, 2.4vw, 2.2rem);
+    padding-right: clamp(2.4rem, 3.4vw, 3.2rem);
     border-radius: 10px 0 0 10px;
-    background: linear-gradient(270deg, #b99c7c, #ecd9bd 5%, var(--papel) 15%, var(--papel) 92%, #f2e2c9);
+    background: linear-gradient(270deg, #120a16, #241829 7%, #33243e 22%, var(--hoja) 80%, #3a2a46);
+    box-shadow: inset 1px 0 #54405f, inset 0 1px #4a3755, inset 0 -1px #4a3755;
     transform: rotateY(180deg);
   }
-  /* Tapas duras: asoman por detrás de las hojas. */
+  /* Tapas duras, forradas: asoman por detrás de las hojas. */
   .tapa::before,
   .fondo::before {
     content: "";
     grid-area: 1 / 1;
-    margin: -9px -12px -13px 0;
-    border-radius: 0 14px 14px 0;
-    background: linear-gradient(100deg, #6b1d2c, #9c2f3b 30%, #7d2333);
+    margin: -10px -13px -14px 0;
+    border-radius: 0 16px 16px 0;
+    background: linear-gradient(100deg, #b8402c, #e2643f 30%, #c04a30);
     transform: translateZ(-5px);
   }
   .tapa::before {
@@ -224,74 +276,241 @@ const hojas = Array.from({ length: N + 1 }, (_, h) => ({ h, delante: h - 1, detr
     transform: rotateY(180deg) translateZ(2px);
   }
   .portadilla {
-    align-content: center;
     gap: 0.8rem;
-    margin: -9px -12px -13px 0;
-    border-radius: 0 14px 14px 0;
-    background: linear-gradient(100deg, #6b1d2c, #a83642 30%, #7d2333);
-    color: #ffe3c2;
+    margin: -10px -13px -14px 0;
+    border-radius: 0 16px 16px 0;
+    background: linear-gradient(100deg, #b8402c, #e2643f 30%, #c04a30);
+    color: #1b0d12;
     transform: translateZ(4px);
   }
-  .portadilla::after {
+  /* Etiqueta pegada en la tapa. */
+  .portadilla::before {
     content: "";
     position: absolute;
-    inset: 1.4rem;
-    border: 2px solid #ffc765;
-    border-radius: 8px;
+    z-index: -1;
+    inset: 32% 14%;
+    border-radius: 6px;
+    background: #fff3e0;
+    outline: 2px solid #1b0d12;
+    outline-offset: -10px;
   }
   .portadilla p {
-    font: 800 clamp(1.7rem, 3.2vw, 3rem) / 1.1 var(--nombre);
+    font: 800 clamp(1.4rem, 2.3vw, 2.1rem) / 1.1 var(--nombre);
     letter-spacing: -0.03em;
-    text-wrap: balance;
   }
   .portadilla b {
-    color: #ffc765;
-    font-size: 1.3rem;
+    font-size: 1.2rem;
   }
   .lomo {
     grid-area: 2 / 1 / auto / -1;
     justify-self: center;
-    width: 46px;
-    margin-block: -9px -13px;
+    width: 50px;
+    margin-block: -10px -14px;
     border-radius: 8px;
-    background: #5a1624;
+    background: #8f2f20;
     transform: translateZ(-7px);
+  }
+  .anillas {
+    grid-area: 2 / 1 / auto / -1;
+    justify-self: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    padding-block: 1.6rem;
+    pointer-events: none;
+    transform: translateZ(22px);
+  }
+  .anillas i {
+    width: 3.1rem;
+    height: 0.72rem;
+    border-radius: 99px;
+    background: linear-gradient(#8a7f93, #fff 26%, #c9c0d2 44%, #5d5266 72%, #2a2130);
+  }
+
+  /* ---------- Fotos ---------- */
+  ul {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: center;
+    gap: 1.1rem 1rem;
+    transform-style: preserve-3d;
+  }
+  .de-2 {
+    grid-template-columns: 1fr 1fr;
+    gap: 0 1.3rem;
+  }
+  .de-2 li:first-child {
+    margin-bottom: 3.5rem;
+  }
+  .de-2 li:last-child {
+    margin-top: 3.5rem;
+  }
+  .de-3 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.9rem 1.1rem;
+    width: min(100%, 27rem);
+    margin-inline: auto;
+  }
+  .de-3 li {
+    grid-column: span 2;
+  }
+  .de-3 li:last-child {
+    grid-column: 2 / 4;
+  }
+  li,
+  .marco {
+    position: relative;
+    display: grid;
+    transform: rotate(var(--g, 0deg));
+    transform-style: preserve-3d;
+  }
+  /* El hueco que deja la foto al levantarse, con sus cuatro cantoneras. */
+  li::before,
+  .marco::before {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    background:
+      linear-gradient(135deg, var(--nota) 13px, transparent 13.6px) 0 0 / 50% 50%,
+      linear-gradient(225deg, var(--nota) 13px, transparent 13.6px) 100% 0 / 50% 50%,
+      linear-gradient(45deg, var(--nota) 13px, transparent 13.6px) 0 100% / 50% 50%,
+      linear-gradient(315deg, var(--nota) 13px, transparent 13.6px) 100% 100% / 50% 50%,
+      #150c1a;
+    background-repeat: no-repeat;
+    backface-visibility: hidden;
+  }
+  .papel {
+    position: relative;
+    display: block;
+    width: 100%;
+    min-width: 0;
+    padding: 0.42rem 0.42rem 0;
+    border: 0;
+    border-radius: 2px;
+    background: #fffaf2;
+    color: var(--tinta);
+    text-align: center;
+    transform: translateZ(1px);
+    transform-style: preserve-3d;
+    backface-visibility: hidden;
+    transition: transform 0.35s ease-in;
+  }
+  [data-a-la-vista] .papel {
+    transform: translateZ(9px);
+    transition: transform 0.6s cubic-bezier(0.25, 1.5, 0.45, 1);
+  }
+  [data-a-la-vista] :is(.papel:hover, .viva > .papel) {
+    transform: translateZ(48px) rotateX(-8deg) scale(1.05);
+  }
+  /* Al abrirse la página, las fotos caen en su sitio una detrás de otra. */
+  [data-a-la-vista] :is(li, .marco, .credencial) {
+    animation-name: pegar;
+    animation-duration: 0.75s;
+    animation-delay: calc(var(--i, 0) * 85ms + 0.55s);
+    animation-timing-function: cubic-bezier(0.3, 0.8, 0.35, 1);
+    animation-fill-mode: backwards;
+  }
+  @keyframes pegar {
+    from {
+      translate: 0 -30px 190px;
+      rotate: 14deg;
+      visibility: hidden;
+    }
+  }
+  .papel > b {
+    display: grid;
+    align-content: center;
+    min-height: 2.75rem;
+    padding: 0.2rem 0;
+    font: 700 1.06rem/1.12 var(--titulo);
+    text-wrap: balance;
+  }
+  :is(.de-2, .de-3) .papel > b {
+    min-height: 2.1rem;
+    font-size: 1.2rem;
+  }
+  .oculto {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .leyenda {
+    display: grid;
+    align-items: center;
+    min-height: 3.7rem;
+    margin-top: 1.15rem;
+    padding: 0.4rem 1rem;
+    border-radius: 3px;
+    background: var(--nota);
+    color: var(--tinta);
+    transform: translateZ(2px) rotate(-0.5deg);
+    backface-visibility: hidden;
+  }
+  .leyenda p {
+    grid-area: 1 / 1;
+    font-size: 1.12rem;
+    font-weight: 600;
+    line-height: 1.3;
+    text-wrap: balance;
+    visibility: hidden;
+    opacity: 0;
+    translate: 0 0.5rem;
+    transition: opacity 0.14s, translate 0.14s, visibility 0s 0.14s;
+  }
+  .leyenda [data-ahora] {
+    visibility: inherit;
+    opacity: 1;
+    translate: 0 0;
+    transition: opacity 0.25s 0.12s, translate 0.35s var(--salida) 0.12s;
   }
 
   /* ---------- Página izquierda ---------- */
-  .fecha {
-    font-weight: 600;
-    font-size: 1.1rem;
-    color: #8a3423;
-  }
   h3 {
-    margin-top: 0.15rem;
     font-size: clamp(1.55rem, 1rem + 1.5vw, 2.3rem);
   }
   .cargo {
     margin-top: 0.3rem;
-    font-size: 1.2rem;
+    color: var(--nota);
+    font-size: 1.25rem;
     font-weight: 600;
   }
+  .fecha {
+    margin-top: 0.1rem;
+    color: #d9c9e0;
+    font-size: 1.08rem;
+  }
   .resumen {
-    max-width: 30rem;
-    margin: 0.7rem auto 0;
+    max-width: 31rem;
+    margin: 0.6rem auto 0;
     font-size: 1.15rem;
     line-height: 1.42;
     text-wrap: balance;
   }
-  .carrera {
-    margin-top: 1.1rem;
-    padding: 1rem 1.2rem 1.1rem;
-    border-radius: 12px;
-    background: #1d1224;
-    color: var(--hielo);
-    transform: translateZ(0);
-    transition: transform 0.3s ease-in;
+  .marco {
+    --g: -0.7deg;
+    --i: 1;
+    margin-top: 1.2rem;
   }
-  [data-a-la-vista] .carrera {
-    transform: translateZ(16px);
-    transition: transform 0.7s var(--salida) 0.9s;
+  .papel.carrera {
+    padding: 0.85rem 1.2rem 0.95rem;
+    border: 0.45rem solid #fffaf2;
+    background: #150c1a;
+    color: var(--hielo);
+  }
+  [data-a-la-vista] .papel.carrera:hover {
+    transform: translateZ(20px);
+  }
+  .apaisada > p {
+    padding-bottom: 0.7rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+  .apaisada > b {
+    min-height: 0;
+    padding-top: 0.55rem;
+    font-size: 1.35rem;
   }
   h4 {
     font-size: 1.3rem;
@@ -334,7 +553,7 @@ const hojas = Array.from({ length: N + 1 }, (_, h) => ({ h, delante: h - 1, detr
     background: var(--cian);
   }
   .repetir {
-    margin-top: 0.8rem;
+    margin-top: 0.75rem;
     min-height: 2.2rem;
     padding: 0.3rem 1rem;
     border: 1.5px solid rgb(255 240 230 / 0.45);
@@ -347,75 +566,64 @@ const hojas = Array.from({ length: N + 1 }, (_, h) => ({ h, delante: h - 1, detr
     border-color: var(--hielo);
   }
 
-  /* ---------- Página derecha: notas que saltan del papel ---------- */
-  ul {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.9rem;
-    height: 100%;
-    transform-style: preserve-3d;
-  }
-  ul.pocas {
-    grid-template-columns: minmax(0, 23rem);
-    justify-content: center;
-    align-content: center;
-    gap: 1.2rem;
-  }
-  li {
+  /* ---------- Página del evento: su credencial, colgada ---------- */
+  .credencial {
     position: relative;
-    display: grid;
-    align-content: center;
-    padding: 0.7rem 0.8rem;
-    border-radius: 4px;
-    background: var(--nota);
-    transform-origin: 50% 100%;
-    transform: translateZ(1px) rotateX(0deg);
+    justify-self: center;
+    width: min(100%, 25rem);
+    margin-top: 4.2rem;
+    padding: 2.4rem 1.6rem 1.5rem;
+    border-radius: 16px;
+    background: linear-gradient(#ffc765 0 5.4rem, #fffaf2 5.4rem);
+    color: var(--tinta);
+    transform: translateZ(26px);
+    transform-origin: 50% -5rem;
     transform-style: preserve-3d;
-    transition: transform 0.35s ease-in;
+    backface-visibility: hidden;
   }
-  /* El canto de abajo, que se ve al levantarse. */
-  li::after {
+  /* Ranura y cinta. */
+  .credencial::before {
     content: "";
     position: absolute;
-    inset: 100% 0 auto;
-    height: 12px;
-    background: var(--canto);
-    transform-origin: 50% 0;
-    transform: rotateX(-90deg) scaleY(0);
-    transition: transform 0.2s;
+    top: 0.85rem;
+    left: 50%;
+    width: 4rem;
+    height: 0.6rem;
+    margin-left: -2rem;
+    border-radius: 99px;
+    background: #2d1f36;
   }
-  [data-a-la-vista] li::after {
-    transform: rotateX(-90deg);
-    transition-delay: 0.8s;
+  .credencial::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% - 1.25rem);
+    width: 2.5rem;
+    height: 6.6rem;
+    margin-left: -1.25rem;
+    border-radius: 8px 8px 6px 6px;
+    /* Chincheta, enganche y cinta. */
+    background:
+      radial-gradient(circle at 50% 0.95rem, #fff 0 2px, #8fe6d4 3px 0.5rem, #1b0d12 0.53rem 0.62rem, transparent 0.65rem),
+      linear-gradient(transparent calc(100% - 2.1rem), #d9d2e0 0 calc(100% - 1.7rem), #8a7f93 0),
+      repeating-linear-gradient(135deg, #e2643f 0 9px, #b8402c 9px 18px);
   }
-  [data-a-la-vista] li {
-    transform: translateZ(calc(20px + var(--i) * 3px)) rotateX(-7deg) rotateZ(calc((var(--i) - 2.5) * 0.5deg));
-    transition: transform 0.85s cubic-bezier(0.2, 1.7, 0.4, 1) calc(var(--i) * 85ms + 0.55s);
+  .credencial .tipo {
+    font: 800 1.5rem/1 var(--nombre);
+    letter-spacing: -0.02em;
   }
-  [data-a-la-vista] li:hover {
-    transform: translateZ(64px) rotateX(-4deg) scale(1.03);
-    transition: transform 0.3s var(--salida);
+  .credencial h3 {
+    margin-top: 2.5rem;
   }
-  li b {
-    font: 700 1.25rem/1.15 var(--titulo);
-    text-wrap: balance;
+  .credencial .cargo {
+    color: #8a2f1c;
   }
-  li p {
-    margin-top: 0.3rem;
-    font-size: 1.05rem;
+  .credencial .fecha {
+    margin-top: 0.8rem;
+    color: #5b4a52;
     font-weight: 600;
-    line-height: 1.32;
-    text-wrap: balance;
   }
-  .pocas li {
-    min-height: 7rem;
-  }
-  .pocas b {
-    font-size: 1.5rem;
-  }
-  .pocas p {
-    font-size: 1.15rem;
-  }
+
   /* Esquina doblada: invita a pasar la página. */
   .esquina {
     position: absolute;
@@ -426,9 +634,9 @@ const hojas = Array.from({ length: N + 1 }, (_, h) => ({ h, delante: h - 1, detr
     padding: 0;
     border: 0;
     border-radius: 0 0 10px;
-    background: linear-gradient(135deg, #d9bf9b 48%, #fff 50%, #e9d5b6 60%, #14080f 61%);
+    background: linear-gradient(135deg, #6b5279 46%, #fff 49%, #b59dc4 58%, #e2643f 59%);
     transform-origin: 100% 100%;
-    transform: translateZ(2px);
+    transform: translateZ(3px);
     transition: scale 0.3s var(--salida);
   }
   .derecha:hover .esquina,
@@ -437,23 +645,21 @@ const hojas = Array.from({ length: N + 1 }, (_, h) => ({ h, delante: h - 1, detr
   }
 
   /* ---------- Cerrado, antes de llegar a la sección ---------- */
-  .libro[data-abierto="0"] > * {
+  .album[data-abierto="0"] > * {
     translate: -25% 0;
   }
-  .hoja,
-  .lomo,
-  .fechas {
-    translate: 0 0;
-    transition: transform var(--pasar), translate var(--pasar);
+  /* En pausa no hay caída: las fotos están ya en su sitio. */
+  :global([data-pausa]) .album :is(li, .marco, .credencial) {
+    animation-name: none;
   }
 
-  /* ---------- Pantallas estrechas: el libro se abre hacia arriba, como un calendario ---------- */
-  @media (max-width: 819px) {
+  /* ---------- Pantallas estrechas: el álbum se abre hacia arriba, como un calendario ---------- */
+  @media (max-width: 959px) {
     .atril {
-      max-width: 34rem;
+      max-width: 38rem;
       perspective: 1500px;
     }
-    .libro {
+    .album {
       grid-template: auto 1fr 1fr / minmax(0, 1fr);
       transform: rotateX(4deg);
     }
@@ -464,8 +670,12 @@ const hojas = Array.from({ length: N + 1 }, (_, h) => ({ h, delante: h - 1, detr
       flex: 1 1 0;
       padding-inline: 0.2rem;
     }
+    .fechas .boleto {
+      margin-left: 0.3rem;
+      padding-inline: 0.5rem;
+    }
     .fechas b {
-      font-size: 1.02rem;
+      font-size: 1.05rem;
     }
     .fechas span:not(.anos) {
       display: none;
@@ -483,16 +693,24 @@ const hojas = Array.from({ length: N + 1 }, (_, h) => ({ h, delante: h - 1, detr
     }
     .cara {
       min-height: 25rem;
-      padding: 1.3rem 0.9rem;
+      padding: 1.3rem 1rem;
+    }
+    .derecha,
+    .izquierda {
+      margin: -1px 0 0;
+    }
+    :is(.de-2, .de-3) .papel > b {
+      font-size: 1.06rem;
     }
     .derecha {
-      padding-bottom: 2.8rem;
+      padding: 2.2rem 1rem 1.6rem;
       border-radius: 0 0 10px 10px;
-      background: linear-gradient(#b99c7c, #ecd9bd 4%, var(--papel) 12%);
+      background: linear-gradient(#120a16, #241829 6%, #33243e 18%, var(--hoja));
     }
     .izquierda {
+      padding: 1.3rem 1rem 2.2rem;
       border-radius: 10px 10px 0 0;
-      background: linear-gradient(0deg, #b99c7c, #ecd9bd 4%, var(--papel) 12%);
+      background: linear-gradient(0deg, #120a16, #241829 6%, #33243e 18%, var(--hoja));
       transform: rotateX(180deg);
     }
     .tapa .izquierda {
@@ -511,24 +729,38 @@ const hojas = Array.from({ length: N + 1 }, (_, h) => ({ h, delante: h - 1, detr
       height: 34px;
       margin: 0 -7px;
     }
-    .libro[data-abierto="0"] > * {
+    .anillas {
+      grid-area: 2 / 1 / 4 / auto;
+      align-self: center;
+      justify-self: stretch;
+      flex-direction: row;
+      padding: 0 1rem;
+      transform: translateZ(14px);
+    }
+    .anillas i {
+      width: 0.55rem;
+      height: 2.3rem;
+      background: linear-gradient(90deg, #8a7f93, #fff 26%, #c9c0d2 44%, #5d5266 72%, #2a2130);
+    }
+    .album[data-abierto="0"] > * {
       translate: 0 -25%;
     }
+    ul.de-6 {
+      grid-template-columns: 1fr 1fr;
+    }
     ul {
-      gap: 0.65rem;
+      gap: 1rem 0.9rem;
     }
-    li {
-      padding: 0.55rem 0.45rem;
+    .papel.carrera {
+      padding-inline: 0.6rem;
     }
-    li b {
-      font-size: 1.1rem;
+    .credencial {
+      margin-top: 4rem;
+      padding-inline: 1rem;
     }
-    li p {
-      font-size: 1rem;
-      line-height: 1.26;
-    }
-    .carrera {
-      padding-inline: 0.8rem;
+    .leyenda {
+      min-height: 4.9rem;
+      margin-right: 1.6rem;
     }
   }
 </style>
@@ -536,13 +768,51 @@ const hojas = Array.from({ length: N + 1 }, (_, h) => ({ h, delante: h - 1, detr
 <script>
   const raiz = document.documentElement;
   const seccion = document.querySelector<HTMLElement>("#experiencia")!;
-  const libro = seccion.querySelector<HTMLElement>(".libro")!;
+  const album = seccion.querySelector<HTMLElement>(".album")!;
+  const atril = seccion.querySelector<HTMLElement>(".atril")!;
   const hojas = [...seccion.querySelectorAll<HTMLElement>(".hoja")];
   const caras = [...seccion.querySelectorAll<HTMLElement>("[data-doble]")];
   const pestanas = [...seccion.querySelectorAll<HTMLButtonElement>("[data-ir]")];
+  const solas = [...seccion.querySelectorAll<HTMLElement>("[data-sola]")];
   let abierto = 1;
 
-  /** Abre el libro por una doble página: 0 es cerrado. */
+  /* ---------- Fotos vivas: de una en una, y la que toque la persona ---------- */
+  let fotos: HTMLElement[] = [];
+  let pies: HTMLElement[] = [];
+  let actual = 0;
+  let descansa = 0; // hasta cuándo manda la persona
+  let cerca = false;
+  function avivar(i: number) {
+    actual = i;
+    fotos.forEach((f, k) => f.classList.toggle("viva", k === i));
+    pies.forEach((p, k) => p.toggleAttribute("data-ahora", k === i));
+  }
+  function pagina(n: number) {
+    fotos.forEach((f) => f.classList.remove("viva"));
+    const cara = caras.find((c) => Number(c.dataset.doble) === n && c.classList.contains("derecha"));
+    fotos = [...(cara?.querySelectorAll<HTMLElement>("li") ?? [])];
+    pies = [...(cara?.querySelectorAll<HTMLElement>("[data-pie]") ?? [])];
+    pies.forEach((p, k) => p.toggleAttribute("data-ahora", k === 0));
+    solas.forEach((s) => s.classList.remove("viva"));
+    actual = -1;
+    descansa = performance.now() + 1500; // primero caen las fotos
+  }
+  setInterval(() => {
+    if (!cerca || !fotos.length || document.hidden || raiz.hasAttribute("data-pausa") || performance.now() < descansa) return;
+    avivar((actual + 1) % fotos.length);
+    descansa = performance.now() + 3000;
+    for (const s of solas) if (Number(s.closest<HTMLElement>("[data-doble]")!.dataset.doble) === abierto) s.classList.add("viva");
+  }, 250);
+  for (const suceso of ["pointerover", "focusin", "click"] as const)
+    seccion.addEventListener(suceso, (e) => {
+      const i = fotos.indexOf((e.target as HTMLElement).closest("li")!);
+      if (i < 0) return;
+      descansa = performance.now() + 8000;
+      if (i !== actual) avivar(i);
+    });
+  new IntersectionObserver(([e]) => (cerca = e.isIntersecting), { rootMargin: "-25% 0px" }).observe(album);
+
+  /** Abre el álbum por una doble página: 0 es cerrado. */
   function abrir(n: number) {
     // Las hojas del medio pasan una detrás de otra.
     const sube = n > abierto;
@@ -552,7 +822,7 @@ const hojas = Array.from({ length: N + 1 }, (_, h) => ({ h, delante: h - 1, detr
       h.toggleAttribute("data-pasada", i < n);
     });
     abierto = n;
-    libro.dataset.abierto = String(n);
+    album.dataset.abierto = String(n);
     for (const c of caras) {
       const si = Number(c.dataset.doble) === n;
       c.inert = !si;
@@ -562,8 +832,9 @@ const hojas = Array.from({ length: N + 1 }, (_, h) => ({ h, delante: h - 1, detr
       if (Number(p.dataset.ir) === Math.max(1, n)) p.setAttribute("aria-current", "true");
       else p.removeAttribute("aria-current");
     }
+    pagina(n);
   }
-  for (const p of pestanas) p.addEventListener("click", () => abrir(Number(p.dataset.ir)));
+  for (const p of pestanas) p.addEventListener("click", () => Number(p.dataset.ir) !== abierto && abrir(Number(p.dataset.ir)));
   for (const b of seccion.querySelectorAll("[data-pasar]")) b.addEventListener("click", () => abrir(abierto + 1));
 
   /* ---------- La carrera de la consulta, en tiempo real ---------- */
@@ -587,8 +858,28 @@ const hojas = Array.from({ length: N + 1 }, (_, h) => ({ h, delante: h - 1, detr
   }
   seccion.querySelector(".repetir")!.addEventListener("click", correr);
 
+  /* La gráfica tarda en dibujar algo así la primera vez. Se le enseña una copia diminuta, tapada por la cabecera,
+   * mientras se lee la portada: así el álbum no da un tirón al llegar a él. */
+  addEventListener(
+    "escena-lista",
+    () => {
+      if (raiz.dataset.calidad === "dibujo" || scrollY > innerHeight / 2) return;
+      const copia = atril.cloneNode(true) as HTMLElement;
+      copia.inert = true;
+      copia.setAttribute("aria-hidden", "true");
+      copia.style.cssText = "position:fixed;top:6px;left:50%;width:72rem;margin:0;scale:0.045;transform-origin:0 0;z-index:1;pointer-events:none";
+      copia.querySelector<HTMLElement>(".album")!.dataset.abierto = "1";
+      copia.querySelector(".tapa")!.setAttribute("data-pasada", "");
+      copia.querySelectorAll('[data-doble="1"]').forEach((c) => c.setAttribute("data-a-la-vista", ""));
+      copia.querySelectorAll("li").forEach((f, i) => f.classList.toggle("viva", i < 3));
+      seccion.append(copia);
+      setTimeout(() => copia.remove(), 2200);
+    },
+    { once: true },
+  );
+
   /* ---------- Espera cerrado y se abre al llegar ---------- */
-  if (raiz.hasAttribute("data-pausa") || libro.getBoundingClientRect().top < innerHeight) abrir(1);
+  if (raiz.hasAttribute("data-pausa") || album.getBoundingClientRect().top < innerHeight) abrir(1);
   else {
     abrir(0);
     new IntersectionObserver(
@@ -599,32 +890,10 @@ const hojas = Array.from({ length: N + 1 }, (_, h) => ({ h, delante: h - 1, detr
         setTimeout(correr, 1300);
       },
       { rootMargin: "0px 0px -38% 0px" },
-    ).observe(libro);
+    ).observe(album);
   }
 
-  const atril = seccion.querySelector<HTMLElement>(".atril")!;
-
-  /* La gráfica tarda en dibujar algo así la primera vez. Se le enseña una copia diminuta, tapada por la cabecera,
-   * mientras se lee la portada: así el libro no da un tirón al llegar a él. */
-  addEventListener(
-    "escena-lista",
-    () => {
-      if (raiz.dataset.calidad === "dibujo" || scrollY > innerHeight / 2) return;
-      const copia = atril.cloneNode(true) as HTMLElement;
-      copia.inert = true;
-      copia.setAttribute("aria-hidden", "true");
-      copia.style.cssText = "position:fixed;top:6px;left:50%;width:72rem;margin:0;scale:0.045;transform-origin:0 0;z-index:1;pointer-events:none";
-      const abierto = copia.querySelector<HTMLElement>(".libro")!;
-      abierto.dataset.abierto = "1";
-      copia.querySelector(".tapa")!.setAttribute("data-pasada", "");
-      copia.querySelectorAll('[data-doble="1"]').forEach((c) => c.setAttribute("data-a-la-vista", ""));
-      seccion.append(copia);
-      setTimeout(() => copia.remove(), 900);
-    },
-    { once: true },
-  );
-
-  /* ---------- El libro se inclina hacia el puntero ---------- */
+  /* ---------- El álbum se inclina hacia el puntero ---------- */
   const meta = [0, 0];
   const giro = [0, 0];
   let id = 0;
@@ -633,7 +902,7 @@ const hojas = Array.from({ length: N + 1 }, (_, h) => ({ h, delante: h - 1, detr
     const k = 1 - Math.exp(-Math.min(0.05, (ahora - ultimo) / 1000) * 5);
     ultimo = ahora;
     for (const i of [0, 1]) giro[i] += (meta[i] - giro[i]) * k;
-    libro.style.transform = `rotateX(${(11 - giro[1] * 7).toFixed(2)}deg) rotateY(${(giro[0] * 9).toFixed(2)}deg)`;
+    album.style.transform = `rotateX(${(11 - giro[1] * 7).toFixed(2)}deg) rotateY(${(giro[0] * 9).toFixed(2)}deg)`;
     id = Math.hypot(meta[0] - giro[0], meta[1] - giro[1]) > 0.004 ? requestAnimationFrame(cuadro) : 0;
   }
   atril.addEventListener(
