@@ -5,7 +5,7 @@ interface Props {
   escena: string;
 }
 const { escena } = Astro.props;
-const CAJA = escena === "graficas" ? "0 0 320 116" : "0 0 160 108";
+const CAJA = ["graficas", "organigrama", "web"].includes(escena) ? "0 0 320 116" : "0 0 160 108";
 const FONDOS: Record<string, string> = {
   permisos: "#3D2560",
   rostro: "#0F4240",
@@ -20,6 +20,19 @@ const FONDOS: Record<string, string> = {
   rumbo: "#5E3A12",
   prototipo: "#4A2356",
   documento: "#17494A",
+  servicios: "#164A52",
+  caja: "#24502F",
+  organigrama: "#123F45",
+  personal: "#5C3A14",
+  evaluacion: "#43265E",
+  tiendas: "#6A2A3C",
+  campo: "#1F4D3A",
+  tickets: "#57301A",
+  web: "#4A2140",
+  movil: "#2C2A66",
+  avisos: "#64301C",
+  informes: "#144A40",
+  asistente: "#502A5E",
 };
 const COLORES = ["#ff9b78", "#8fe6d4", "#ffc765"];
 ---
@@ -124,6 +137,68 @@ const COLORES = ["#ff9b78", "#8fe6d4", "#ffc765"];
     {escena === "documento" && (
       <g transform="rotate(-7 60 60)"><rect x="34" y="14" width="66" height="84" rx="5" fill="#2f7274" /><rect x="42" y="24" width="38" height="6" rx="3" fill="#8fe6d4" /></g>
     )}
+    {escena === "servicios" && (
+      <>
+        <rect y="92" width="160" height="16" fill="#0c2f35" />
+        <path d="M8 92V48L36 26L64 48V92z" fill="#2b7480" /><path d="M2 50L36 22L70 50" fill="none" stroke="#ffc765" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+        <rect x="16" y="54" width="15" height="15" rx="2" fill="#ffe3a8" /><rect x="40" y="64" width="16" height="28" rx="2" fill="#0c2f35" />
+        <path d="M144 92V14M132 24H156" stroke="#0c2f35" stroke-width="5" stroke-linecap="round" />
+        <path class="trazo" pathLength="1" d="M144 24C122 44 92 46 66 38" fill="none" stroke="#ff9b78" stroke-width="3" />
+      </>
+    )}
+    {escena === "caja" && [[22, 20], [128, 18], [138, 58], [16, 66]].map(([x, y]) => <circle cx={x} cy={y} r="9" fill="#34703f" />)}
+    {escena === "organigrama" && <path class="trazo" pathLength="1" d="M160 30V52M58 74V52H262V74M160 52V74" fill="none" stroke="#5fd6b8" stroke-width="3" stroke-linejoin="round" />}
+    {escena === "personal" && [[8, 12, "#7d5220"], [16, 20, "#96662a"]].map(([x, y, c]) => <rect x={x} y={y} width="118" height="76" rx="7" fill={c} />)}
+    {escena === "evaluacion" && (
+      <g transform="rotate(-4 66 58)">
+        <rect x="16" y="12" width="96" height="88" rx="6" fill="#fff3e0" /><rect x="25" y="21" width="54" height="7" rx="3.5" fill="#b79bff" />
+        {[40, 58, 76].map((y, i) => <><circle cx="31" cy={y + 3} r="5" fill="none" stroke="#c9a98c" stroke-width="2" /><rect x="42" y={y} width={[52, 40, 58][i]} height="6" rx="3" fill="#d9c2a5" /></>)}
+      </g>
+    )}
+    {escena === "tiendas" && (
+      <>
+        <rect x="8" y="34" width="70" height="60" fill="#8f3b52" />
+        {[0, 1, 2, 3, 4].map((i) => <path d={`M${4 + i * 15.6} 20h15.6v15a7.8 7.8 0 0 1-15.6 0z`} fill={i % 2 ? "#fff3e0" : "#ff8a66"} />)}
+        <rect x="18" y="54" width="24" height="26" rx="2" fill="#ffe3a8" /><rect x="50" y="54" width="20" height="40" rx="2" fill="#451725" />
+        <rect y="94" width="160" height="14" fill="#451725" />
+      </>
+    )}
+    {escena === "campo" && (
+      <>
+        <path d="M-4 30L48 18L104 34L164 20V112H-4z" fill="#2c6b50" /><path d="M48 18V112M104 34V112" stroke="#1f4d3a" stroke-width="2" />
+        <path d="M-4 84C30 70 60 96 96 78S140 66 164 72" fill="none" stroke="#5aa07f" stroke-width="7" />
+        <path class="corriente" d="M34 72C52 50 68 84 84 62S112 53 124 57" fill="none" stroke="#ffc765" stroke-width="3" stroke-dasharray="5 5" />
+      </>
+    )}
+    {escena === "tickets" && [8, 58, 108].map((x, i) => (
+      <g><rect x={x} y="12" width="44" height="86" rx="6" fill="#7a4726" /><rect x={x + 7} y="19" width="24" height="5" rx="2.5" fill={COLORES[i]} />{[31, 53].slice(0, i === 1 ? 1 : 2).map((y) => <rect x={x + 5} y={y} width="34" height="17" rx="3" fill="#a5683d" />)}</g>
+    ))}
+    {escena === "web" && (
+      <>
+        <rect x="40" y="10" width="240" height="120" rx="8" fill="#fff3e0" /><path d="M40 28V18a8 8 0 0 1 8-8h224a8 8 0 0 1 8 8v10z" fill="#ff8a66" />
+        {[52, 62, 72].map((x) => <circle cx={x} cy="19" r="3" fill="#fff" />)}<rect x="88" y="14.5" width="120" height="9" rx="4.5" fill="#ffd3c0" />
+      </>
+    )}
+    {escena === "movil" && (
+      <>
+        {[44, 32, 20].map((r2, i) => <circle cx="80" cy="54" r={r2 * 1.7} fill={["#35337a", "#403e90", "#4d4aa8"][i]} />)}
+        {[[18, 24], [142, 30], [14, 82], [146, 86]].map(([x, y], i) => <rect x={x - 8} y={y - 8} width="16" height="16" rx="4.5" fill={["#ff9b78", "#8fe6d4", "#ffc765", "#b79bff"][i]} />)}
+      </>
+    )}
+    {escena === "avisos" && [16, 46, 76].map((y, i) => <><rect x="8" y={y} width="78" height="22" rx="6" fill="#8a4a30" /><circle cx="20" cy={y + 11} r="6" fill={COLORES[i]} /><rect x="32" y={y + 5} width={[42, 34, 46][i]} height="4.5" rx="2" fill="#d99a7c" /><rect x="32" y={y + 13} width={[28, 40, 24][i]} height="4.5" rx="2" fill="#b0694a" /></>)}
+    {escena === "informes" && (
+      <>
+        <rect x="10" y="14" width="96" height="80" rx="6" fill="#fff3e0" /><path d="M10 28V20a6 6 0 0 1 6-6h84a6 6 0 0 1 6 6v8z" fill="#2fae7b" />
+        <path d="M10 42H106M10 56H106M10 70H106M42 28V94M74 28V94" stroke="#dcc9b2" stroke-width="1.6" />
+        <rect x="42" y="42" width="32" height="14" fill="#bff0dc" /><rect x="74" y="56" width="32" height="14" fill="#ffd9a0" /><rect x="10" y="70" width="32" height="14" fill="#ffc7b2" />
+      </>
+    )}
+    {escena === "asistente" && (
+      <>
+        <path d="M74 14h72a8 8 0 0 1 8 8v26a8 8 0 0 1-8 8H94l-14 12V56h-6a8 8 0 0 1-8-8V22a8 8 0 0 1 8-8z" fill="#7a478c" />
+        <rect x="90" y="74" width="62" height="22" rx="7" fill="#6a3a7c" /><path d="M101 80l9 5-9 5z" fill="#ffc765" /><rect x="116" y="82.5" width="28" height="5" rx="2.5" fill="#b98ac9" />
+      </>
+    )}
   </svg>
 
   <svg class="figura" viewBox={CAJA}>
@@ -214,6 +289,88 @@ const COLORES = ["#ff9b78", "#8fe6d4", "#ffc765"];
         <g class="lapiz"><path d="M96 82l22-24 8 7-22 24-10 3z" fill="#ffc765" /><path d="M96 82l-2 10 10-3z" fill="#1b0d12" /></g>
       </g>
     )}
+    {escena === "servicios" && (
+      <>
+        <rect x="70" y="42" width="6" height="52" rx="2" fill="#d99b54" /><rect x="92" y="42" width="6" height="52" rx="2" fill="#d99b54" />{[52, 64, 76].map((y) => <rect x="72" y={y} width="24" height="4" fill="#f0bd7c" />)}
+        <path d="M100 98c0-24 6-32 20-32s20 8 20 32z" fill="#e2643f" /><path d="M112 66v32M128 66v32" stroke="#ffc765" stroke-width="4" /><circle cx="120" cy="50" r="13" fill="#f2b68c" /><path d="M104 47a16 16 0 0 1 32 0z" fill="#ffc765" /><rect x="101" y="45" width="38" height="4.5" rx="2" fill="#e0a43c" />
+        <g class="salta" style="transform-origin:74px 26px"><circle cx="74" cy="26" r="13" fill="#5fd6b8" /><path d="M67 26l5 5 9-10" fill="none" stroke="#06302b" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" /></g>
+      </>
+    )}
+    {escena === "caja" && (
+      <>
+        {[0, 1].map((i) => <g class="vuela" style={`--d:${0.2 + i * 0.4}s`}><rect x={42 + i * 10} y={22 - i * 9} width="66" height="34" rx="4" fill={["#7fd694", "#a8ecb6"][i]} /><circle cx={75 + i * 10} cy={39 - i * 9} r="9" fill="#3f8f55" /></g>)}
+        <path d="M22 48h100a8 8 0 0 1 8 8v36a8 8 0 0 1-8 8H30a8 8 0 0 1-8-8z" fill="#c4743c" /><path d="M22 48h100a8 8 0 0 1 8 8v6H22z" fill="#a85c2b" /><rect x="100" y="66" width="38" height="18" rx="6" fill="#f0bd7c" /><circle cx="112" cy="75" r="4" fill="#7a3c18" />
+        <path class="trazo" pathLength="1" d="M34 86c5-14 9-14 8-4s6-10 9-6-1 9 4 5 6-6 9-3 5 2 11-1" fill="none" stroke="#fff3e0" stroke-width="3" stroke-linecap="round" style="--d:1s" />
+      </>
+    )}
+    {escena === "organigrama" && [[160, 18, 0], [58, 86, 1], [160, 86, 2], [262, 86, 0]].map(([x, y, i], k) => (
+      <g class="salta" style={`transform-origin:${x}px ${y}px;--d:${k ? 0.6 + k * 0.18 : 0}s`}><rect x={x - 40} y={y - 14} width="80" height="28" rx="6" fill="#fff3e0" /><circle cx={x - 25} cy={y} r="9" fill={COLORES[i]} /><circle cx={x - 25} cy={y - 2.5} r="3.2" fill="#123f45" /><path d={`M${x - 31} ${y + 6}c1-7 11-7 12 0z`} fill="#123f45" /><rect x={x - 10} y={y - 6} width={k ? 36 : 42} height="5" rx="2.5" fill="#8f7a66" /><rect x={x - 10} y={y + 3} width="24" height="4" rx="2" fill="#d9c2a5" /></g>
+    ))}
+    {escena === "personal" && (
+      <>
+        <rect x="26" y="28" width="122" height="74" rx="7" fill="#fff3e0" /><rect x="34" y="37" width="36" height="42" rx="4" fill="#ff9b78" /><circle cx="52" cy="52" r="9" fill="#5c3a14" /><path d="M37 79c1-13 7-17 15-17s14 4 15 17z" fill="#5c3a14" />
+        {[40, 52, 64].map((y, i) => <rect class="linea" style={`--d:${i * 0.25}s;transform-origin:80px 0`} x="80" y={y} width={[56, 40, 50][i]} height="6" rx="3" fill="#c9a98c" />)}
+        <path class="trazo" pathLength="1" d="M82 90c5-14 9-14 8-4s6-10 9-6-1 9 4 5 6-6 9-3 5 2 11-1" fill="none" stroke="#a32f1f" stroke-width="2.6" stroke-linecap="round" style="--d:.9s" />
+      </>
+    )}
+    {escena === "evaluacion" && (
+      <>
+        <g transform="rotate(-4 66 58)">{[40, 76].map((y, i) => <circle class="salta" style={`transform-origin:31px ${y + 3}px;--d:${i * 0.5}s`} cx="31" cy={y + 3} r="3.4" fill="#e2643f" />)}</g>
+        <rect x="123" y="22" width="10" height="9" rx="2" fill="#d9d2e0" /><circle cx="128" cy="54" r="24" fill="#ffc765" /><circle cx="128" cy="54" r="18" fill="#fff" /><path d="M128 54V42" stroke="#1b0d12" stroke-width="3" stroke-linecap="round" /><path class="aguja" d="M128 54L139 60" stroke="#e2643f" stroke-width="3" stroke-linecap="round" /><circle cx="128" cy="54" r="2.6" fill="#1b0d12" />
+        <g class="salta" style="transform-origin:112px 90px;--d:1s"><rect x="103" y="86" width="20" height="15" rx="3" fill="#5fd6b8" /><path d="M107 86v-4a6 6 0 0 1 12 0v4" fill="none" stroke="#5fd6b8" stroke-width="3" /></g>
+      </>
+    )}
+    {escena === "tiendas" && (
+      <>
+        <path d="M116 60V94M104 94H128" stroke="#d9d2e0" stroke-width="4" stroke-linecap="round" /><rect x="84" y="14" width="66" height="46" rx="5" fill="#1b0d12" /><rect x="89" y="19" width="56" height="36" rx="2" fill="#12858b" />
+        <path class="pantalla" d="M97 28v18M95 30l4-3M108 28h8v9h-8v9h9M128 27h9l-5 7c7 0 6 12-4 11" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" />
+        <g class="salta" style="transform-origin:62px 82px;--d:.5s"><path d="M44 70h40v8a5 5 0 0 0 0 10v8H44v-8a5 5 0 0 0 0-10z" fill="#ffc765" /><rect x="54" y="77" width="20" height="4.5" rx="2" fill="#8a5a12" /><rect x="54" y="86" width="13" height="4.5" rx="2" fill="#c98f35" /></g>
+      </>
+    )}
+    {escena === "campo" && [[34, 72, 0], [84, 62, 2], [124, 57, 1]].map(([x, y, i], k) => (
+      <g class="salta" style={`transform-origin:${x}px ${y}px;--d:${k * 0.4}s`}><path d={`M${x} ${y}c-14-16-18-22-18-30a18 18 0 0 1 36 0c0 8-4 14-18 30z`} fill={COLORES[i]} /><circle cx={x} cy={y - 30} r="9" fill="#fff" />{k < 2 ? <path d={`M${x - 4.5} ${y - 30}l3.5 3.5 6-7`} fill="none" stroke="#1f4d3a" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" /> : <circle cx={x} cy={y - 30} r="3.5" fill="#e2643f" />}</g>
+    ))}
+    {escena === "tickets" && (
+      <g class="arrastra">
+        <g transform="rotate(6 82 72)"><rect x="59" y="54" width="46" height="32" rx="4" fill="#fff3e0" /><rect x="64" y="60" width="18" height="5" rx="2.5" fill="#e2643f" /><rect x="64" y="69" width="34" height="4" rx="2" fill="#c9a98c" /><rect x="64" y="77" width="24" height="4" rx="2" fill="#c9a98c" /></g>
+        <path d="M94 78l4 21 6-7 9-1z" fill="#1b0d12" stroke="#fff" stroke-width="2" stroke-linejoin="round" />
+      </g>
+    )}
+    {escena === "web" && (
+      <>
+        <rect class="linea" style="transform-origin:56px 0" x="56" y="40" width="78" height="10" rx="5" fill="#4a2140" /><rect class="linea" style="transform-origin:56px 0;--d:.2s" x="56" y="56" width="62" height="6" rx="3" fill="#c9a98c" /><rect class="pantalla" x="56" y="72" width="44" height="16" rx="8" fill="#e2643f" />
+        {[0, 1, 2].map((i) => <g class="salta" style={`transform-origin:${166 + i * 42}px 72px;--d:${0.3 + i * 0.2}s`}><rect x={148 + i * 42} y="40" width="36" height="64" rx="5" fill={COLORES[i]} /><path d={`M${157 + i * 42} 62a13 13 0 0 1 18 0M${161 + i * 42} 67a7 7 0 0 1 10 0`} fill="none" stroke="#4a2140" stroke-width="3" stroke-linecap="round" /><circle cx={166 + i * 42} cy="73" r="2.4" fill="#4a2140" /><rect x={155 + i * 42} y="84" width="22" height="5" rx="2.5" fill="#4a2140" /></g>)}
+      </>
+    )}
+    {escena === "movil" && (
+      <g transform="translate(9.6 4.2) scale(0.88)">
+        <rect x="53" y="4" width="54" height="100" rx="10" fill="#1b0d12" /><rect x="57" y="9" width="46" height="90" rx="6" fill="#fff3e0" /><rect x="57" y="9" width="46" height="20" rx="6" fill="#e2643f" /><rect x="63" y="16" width="24" height="5" rx="2.5" fill="#fff" />
+        {[35, 55, 75].map((y, i) => <g class="linea" style={`--d:${i * 0.25}s;transform-origin:57px 0`}><rect x="61" y={y} width="38" height="16" rx="4" fill="#ffe0c2" /><circle cx="69" cy={y + 8} r="4.5" fill={["#12858b", "#e2643f", "#6b4bb0"][i]} /><rect x="77" y={y + 6} width={[18, 14, 17][i]} height="4" rx="2" fill="#a98a70" /></g>)}
+        <g class="salta" style="transform-origin:106px 88px;--d:1s"><circle cx="106" cy="88" r="13" fill="#5fd6b8" /><path d="M99.5 88l5 5 8.5-9.5" fill="none" stroke="#06302b" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" /></g>
+      </g>
+    )}
+    {escena === "avisos" && (
+      <>
+        <g class="campana"><path d="M114 20a6 6 0 0 1 12 0c14 4 18 14 18 28 0 14 4 20 9 26H87c5-6 9-12 9-26 0-14 4-24 18-28z" fill="#ffc765" /><path d="M110 78h20a10 10 0 0 1-20 0z" fill="#e0a43c" /></g>
+        <g class="salta" style="transform-origin:140px 28px;--d:.4s"><circle cx="140" cy="28" r="13" fill="#e8344f" /><path d="M135.5 23c3-4 9-1.5 7 3-1 2-7 6-7 8h9" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" /></g>
+      </>
+    )}
+    {escena === "informes" && (
+      <>
+        <rect x="78" y="34" width="72" height="66" rx="6" fill="#0c332c" />
+        {[24, 38, 30, 46].map((h, i) => <rect class="barra pie" style={`--d:${i * 0.12}s`} x={86 + i * 15} y={92 - h} width="10" height={h} rx="2" fill={[...COLORES, "#b79bff"][i]} />)}
+        <g class="salta" style="transform-origin:34px 80px;--d:1s"><path d="M18 62h24l10 10v30H18z" fill="#e8344f" /><path d="M42 62l10 10H42z" fill="#ffb0ba" /><path d="M35 74v13M29 82l6 6 6-6M27 94h16" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></g>
+      </>
+    )}
+    {escena === "asistente" && (
+      <>
+        <path d="M42 26V14" stroke="#d9d2e0" stroke-width="3" /><circle class="pantalla" cx="42" cy="12" r="5" fill="#ffc765" />
+        <rect x="14" y="26" width="56" height="44" rx="14" fill="#fff3e0" /><rect x="21" y="34" width="42" height="26" rx="9" fill="#2a1518" />
+        {[[33, 47], [51, 47]].map(([x, y]) => <circle class="ojo" style={`transform-origin:${x}px ${y}px`} cx={x} cy={y} r="4" fill="#5ffbe0" />)}
+        <path d="M22 104c0-20 6-30 20-30s20 10 20 30z" fill="#ff9b78" /><circle cx="42" cy="90" r="5" fill="#fff3e0" />
+        {[88, 104, 120].map((x, i) => <circle class="salta" style={`transform-origin:${x + 6}px 35px;--d:${i * 0.25}s`} cx={x + 6} cy="35" r="5" fill="#fff" />)}
+      </>
+    )}
   </svg>
 </div>
 
@@ -223,7 +380,7 @@ const COLORES = ["#ff9b78", "#8fe6d4", "#ffc765"];
     aspect-ratio: 160 / 108;
     transform-style: preserve-3d;
   }
-  .foto[data-escena="graficas"] {
+  .foto:is([data-escena="graficas"], [data-escena="organigrama"], [data-escena="web"]) {
     aspect-ratio: 320 / 116;
   }
   svg {
@@ -248,7 +405,7 @@ const COLORES = ["#ff9b78", "#8fe6d4", "#ffc765"];
   }
 
   /* Cada animación acaba en el dibujo quieto. */
-  :global(.viva) :is(.perilla, .salta, .barrido, .laser, .linea, .trazo, .barra, .rosca, .vuela, .led, .pantalla, .corriente, .bandera, .camina, .cursor, .lapiz, .ojo) {
+  :global(.viva) :is(.perilla, .salta, .barrido, .laser, .linea, .trazo, .barra, .rosca, .vuela, .led, .pantalla, .corriente, .bandera, .camina, .cursor, .lapiz, .ojo, .aguja, .campana, .arrastra) {
     animation-duration: 1.1s;
     animation-delay: var(--d, 0s);
     animation-fill-mode: backwards;
@@ -271,12 +428,12 @@ const COLORES = ["#ff9b78", "#8fe6d4", "#ffc765"];
     }
   }
   :global(.viva) .salta {
-    animation-name: salta;
+    animation-name: brota;
     animation-duration: 0.7s;
     animation-delay: calc(var(--d, 0.8s) + 0.25s);
     animation-timing-function: cubic-bezier(0.3, 1.8, 0.5, 1);
   }
-  @keyframes salta {
+  @keyframes brota {
     from {
       transform: scale(0);
     }
@@ -340,6 +497,56 @@ const COLORES = ["#ff9b78", "#8fe6d4", "#ffc765"];
   @keyframes sube {
     from {
       transform: scaleY(0);
+    }
+  }
+  .barra.pie {
+    transform-origin: 0 92px;
+  }
+  .aguja {
+    transform-origin: 128px 54px;
+  }
+  :global(.viva) .aguja {
+    animation-name: marca;
+    animation-duration: 2.4s;
+    animation-timing-function: ease-in-out;
+  }
+  @keyframes marca {
+    from {
+      transform: rotate(-330deg);
+    }
+  }
+  .campana {
+    transform-origin: 120px 14px;
+  }
+  :global(.viva) .campana {
+    animation-name: suena;
+    animation-duration: 1.8s;
+    animation-timing-function: ease-in-out;
+  }
+  @keyframes suena {
+    15%,
+    45% {
+      transform: rotate(13deg);
+    }
+    30%,
+    60% {
+      transform: rotate(-12deg);
+    }
+    78% {
+      transform: rotate(5deg);
+    }
+  }
+  :global(.viva) .arrastra {
+    animation-name: arrastra;
+    animation-duration: 1.6s;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1);
+  }
+  @keyframes arrastra {
+    from {
+      transform: translate(-50px, -4px);
+    }
+    40% {
+      transform: translate(-44px, -16px);
     }
   }
   :global(.viva) .rosca {

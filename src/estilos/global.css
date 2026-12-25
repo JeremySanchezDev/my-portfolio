@@ -137,6 +137,12 @@ button {
   z-index: 2;
   padding: var(--aire) var(--margen);
 }
+/* En pantallas estrechas el margen es menor: que la cabecera no tape el título al llegar desde el menú. */
+@media (max-width: 1199px) {
+  .bloque {
+    scroll-margin-top: 1.8rem;
+  }
+}
 .centro {
   max-width: 70rem;
   margin-inline: auto;

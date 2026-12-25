@@ -1,5 +1,5 @@
 ---
-/* La experiencia es un álbum en 3D: una doble página por empleo y, al final, una de evento.
+/* La experiencia es un álbum en 3D: una o varias dobles páginas por empleo y, al final, una de evento.
  * A la izquierda, el trabajo contado; a la derecha, la foto elegida con su historia y, debajo, las demás para elegir. */
 import { contenido, type Idioma } from "../contenido";
 import Foto from "./Foto.astro";
@@ -7,8 +7,11 @@ const { idioma } = Astro.props as { idioma: Idioma };
 const t = contenido[idioma].experiencia;
 const c = t.carrera;
 const PAPELES = ["coral", "menta", "ambar"];
-const N = t.empleos.length;
-const esEvento = (i: number) => i === N - 1;
+const esEvento = (i: number) => i === t.empleos.length - 1;
+/* Las dobles páginas, una detrás de otra, cada una con su empleo. */
+const paginas = t.empleos.flatMap((e, i) => e.paginas.map((p, k) => ({ ...p, e, i, k })));
+const N = paginas.length;
+const primera = (i: number) => paginas.findIndex((p) => p.i === i) + 1;
 /* Cada hoja tiene dos caras: la 0 es la tapa y, detrás, el primer empleo; al pasarla queda a la vista su doble página. */
 const hojas = Array.from({ length: N + 1 }, (_, h) => ({ h, delante: h - 1, detras: h }));
 ---
@@ -16,110 +19,133 @@ const hojas = Array.from({ length: N + 1 }, (_, h) => ({ h, delante: h - 1, detr
 <section class="bloque" id="experiencia" data-paleta="experiencia">
   <h2>{t.titulo}</h2>
 
-  <div class="atril">
-    <div class="album" data-abierto="1">
-      {/* Las pestañas son la línea de tiempo. El evento va aparte y tiene forma de entrada. */}
-      <div class="fechas" role="group" aria-label={t.elegir}>
+  <div class="libro">
+    {/* Atrás y adelante: a los lados de las pestañas o, en el celular, al terminar de leer la página. */}
+    <button type="button" class="paso anterior" data-pasar="-1" aria-disabled="true" title={t.volver}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+      {t.anterior}
+    </button>
+    <button type="button" class="paso siguiente" data-pasar="1" title={t.pasar}>
+      {t.siguiente}
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+    </button>
+    <output class="cuenta" aria-live="polite" data-de={t.de}>1 {t.de} {N}</output>
+
+    <div class="atril">
+      <div class="album" data-abierto="1">
+        {/* Las pestañas son la línea de tiempo. El evento va aparte y tiene forma de entrada. */}
+        <div class="fechas" role="group" aria-label={t.elegir}>
+          {
+            t.empleos.map((e, i) => (
+              <button type="button" class:list={[PAPELES[i], { boleto: esEvento(i) }]} data-ir={primera(i)} aria-current={i === 0 ? "true" : undefined}>
+                <b>{e.corto}</b>
+                <span>{e.cuando}</span>
+                <span class="anos" aria-hidden="true">{esEvento(i) ? e.cuando : [...new Set(e.cuando.match(/\d{4}/g))].join(" – ")}</span>
+              </button>
+            ))
+          }
+        </div>
+
+        <div class="lomo" aria-hidden="true"></div>
+        <div class="anillas" aria-hidden="true">{Array.from({ length: 8 }, () => <i />)}</div>
         {
-          t.empleos.map((e, i) => (
-            <button type="button" class:list={[PAPELES[i], { boleto: esEvento(i) }]} data-ir={i + 1} aria-current={i === 0 ? "true" : undefined}>
-              <b>{e.corto}</b>
-              <span>{e.cuando}</span>
-              <span class="anos" aria-hidden="true">{esEvento(i) ? e.cuando : [...new Set(e.cuando.match(/\d{4}/g))].join(" – ")}</span>
-            </button>
+          hojas.map(({ h, delante, detras }) => (
+            <div class:list={["hoja", { tapa: h === 0, fondo: h === N }]} data-hoja={h} data-pasada={h < 1 ? "" : undefined} style={`--h:${h};--n:${N}`}>
+              {delante < 0 ? (
+                <div class="cara portadilla" aria-hidden="true">
+                  <p>{t.tapa}</p>
+                  <b>Jeremy Sánchez</b>
+                </div>
+              ) : (
+                <div class:list={["cara", "derecha", PAPELES[paginas[delante].i]]} data-doble={delante + 1} inert={delante > 0}>
+                  {/* Todas las historias comparten celda: la página no salta al cambiar de foto. */}
+                  <div class="visor">
+                    {paginas[delante].fotos.map(([, titulo, texto, escena, enlace], i) => (
+                      <div class="panel" role="tabpanel" id={`foto-${delante}-${i}`} aria-labelledby={`elegir-${delante}-${i}`} data-ahora={i === 0 ? "" : undefined}>
+                        <div class="papel" style={`--g:${[-1.6, 1.3, -1.1, 1.7, -1.4, 1.2][i]}deg`}>
+                          {escena === "flota" ? (
+                            <div class="carrera">
+                              {[[c.antes, "lenta", "16.7 s"], [c.despues, "rapida", "27 ms"]].map(([rotulo, cual, tiempo]) => (
+                                <div aria-hidden="true">
+                                  <span>{rotulo}</span>
+                                  <output class={`reloj-${cual}`}>{tiempo}</output>
+                                  <div class="via">
+                                    <i class={cual}>
+                                      <svg viewBox="20 42 114 56"><path d="M22 50a6 6 0 0 1 6-6h60a6 6 0 0 1 6 6v34H22z" fill="#fff3e0" /><path d="M94 54h18l18 21v9H94z" fill="#fff3e0" /><path d="M100 60h11l10 13h-21z" fill="#150c1a" /><circle cx="44" cy="86" r="10" fill="#1b0d12" stroke="#fff3e0" stroke-width="4" /><circle cx="112" cy="86" r="10" fill="#1b0d12" stroke="#fff3e0" stroke-width="4" /></svg>
+                                    </i>
+                                  </div>
+                                </div>
+                              ))}
+                              <button type="button" class="repetir">{c.repetir}</button>
+                            </div>
+                          ) : (
+                            <Foto escena={escena} />
+                          )}
+                          <h4>{titulo}</h4>
+                        </div>
+                        <div class="historia">
+                          <p>{texto}</p>
+                          {enlace && <a class="enlace" href={enlace[1]} target="_blank" rel="noopener">{enlace[0]}</a>}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  <div class={`tira de-${paginas[delante].fotos.length}`} role="tablist" aria-label={`${t.fotos} ${paginas[delante].titulo ?? paginas[delante].e.empresa}`}>
+                    {paginas[delante].fotos.map(([corto, , , escena], i) => (
+                      <button type="button" role="tab" id={`elegir-${delante}-${i}`} aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1} style={`--i:${i}`}>
+                        <Foto escena={escena} />
+                        <b>{corto}</b>
+                      </button>
+                    ))}
+                  </div>
+                  {/* Las esquinas repiten los botones de abajo: son un atajo para el puntero. */}
+                  {delante < N - 1 && <button type="button" class="esquina" data-pasar="1" tabindex="-1" aria-hidden="true" title={t.pasar} />}
+                </div>
+              )}
+              {detras < N && (
+                <div class:list={["cara", "izquierda", PAPELES[paginas[detras].i]]} data-doble={detras + 1} inert={detras > 0}>
+                  {[paginas[detras]].map(({ e, i, k, titulo, resumen, cifras, grande }) => (
+                    <>
+                      {esEvento(i) ? (
+                        <div class="credencial">
+                          <p class="tipo">{t.evento}</p>
+                          <h3>{e.empresa}</h3>
+                          <p class="cargo">{e.cargo}</p>
+                          {resumen.map((p) => <p class="resumen">{p}</p>)}
+                          <p class="fecha">{e.fecha}</p>
+                        </div>
+                      ) : (
+                        <>
+                          <h3>{titulo ?? e.empresa}</h3>
+                          <p class="cargo">{k === 0 ? e.cargo : `${e.corto}, ${t.parte} ${k + 1} ${t.de} ${e.paginas.length}`}</p>
+                          {k === 0 && <p class="fecha">{e.fecha}</p>}
+                          {resumen.map((p) => <p class="resumen">{p}</p>)}
+                        </>
+                      )}
+                      {cifras && (
+                        <dl class="sellos">
+                          {cifras.map(([n, que], j) => <div style={`--i:${j};--g:${[-3, 2, -1.5, 3][j]}deg`}><dt>{que}</dt><dd>{n}</dd></div>)}
+                        </dl>
+                      )}
+                      {grande && (
+                        <div class="marco">
+                          <div class="papel apaisada" data-sola>
+                            <Foto escena={grande[3]} />
+                            <h4>{grande[1]}</h4>
+                            <p>{grande[2]}</p>
+                            {grande[4] && <a class="enlace" href={grande[4][1]} target="_blank" rel="noopener">{grande[4][0]}</a>}
+                          </div>
+                        </div>
+                      )}
+                    </>
+                  ))}
+                  {detras > 0 && <button type="button" class="esquina atras" data-pasar="-1" tabindex="-1" aria-hidden="true" title={t.volver} />}
+                </div>
+              )}
+            </div>
           ))
         }
       </div>
-
-      <div class="lomo" aria-hidden="true"></div>
-      <div class="anillas" aria-hidden="true">{Array.from({ length: 8 }, () => <i />)}</div>
-      {
-        hojas.map(({ h, delante, detras }) => (
-          <div class:list={["hoja", { tapa: h === 0, fondo: h === N }]} data-hoja={h} data-pasada={h < 1 ? "" : undefined} style={`--h:${h}`}>
-            {delante < 0 ? (
-              <div class="cara portadilla" aria-hidden="true">
-                <p>{t.tapa}</p>
-                <b>Jeremy Sánchez</b>
-              </div>
-            ) : (
-              <div class:list={["cara", "derecha", PAPELES[delante]]} data-doble={delante + 1} inert={delante > 0}>
-                {/* Todas las historias comparten celda: la página no salta al cambiar de foto. */}
-                <div class="visor">
-                  {t.empleos[delante].fotos.map(([, titulo, texto, escena], i) => (
-                    <div class="panel" role="tabpanel" id={`foto-${delante}-${i}`} aria-labelledby={`elegir-${delante}-${i}`} data-ahora={i === 0 ? "" : undefined}>
-                      <div class="papel" style={`--g:${[-1.6, 1.3, -1.1, 1.7, -1.4, 1.2][i]}deg`}>
-                        {escena === "flota" ? (
-                          <div class="carrera">
-                            {[[c.antes, "lenta", "16.7 s"], [c.despues, "rapida", "27 ms"]].map(([rotulo, cual, tiempo]) => (
-                              <div aria-hidden="true">
-                                <span>{rotulo}</span>
-                                <output class={`reloj-${cual}`}>{tiempo}</output>
-                                <div class="via">
-                                  <i class={cual}>
-                                    <svg viewBox="20 42 114 56"><path d="M22 50a6 6 0 0 1 6-6h60a6 6 0 0 1 6 6v34H22z" fill="#fff3e0" /><path d="M94 54h18l18 21v9H94z" fill="#fff3e0" /><path d="M100 60h11l10 13h-21z" fill="#150c1a" /><circle cx="44" cy="86" r="10" fill="#1b0d12" stroke="#fff3e0" stroke-width="4" /><circle cx="112" cy="86" r="10" fill="#1b0d12" stroke="#fff3e0" stroke-width="4" /></svg>
-                                  </i>
-                                </div>
-                              </div>
-                            ))}
-                            <button type="button" class="repetir">{c.repetir}</button>
-                          </div>
-                        ) : (
-                          <Foto escena={escena} />
-                        )}
-                        <h4>{titulo}</h4>
-                      </div>
-                      <p>{texto}</p>
-                    </div>
-                  ))}
-                </div>
-                <div class={`tira de-${t.empleos[delante].fotos.length}`} role="tablist" aria-label={`${t.fotos} ${t.empleos[delante].corto}`}>
-                  {t.empleos[delante].fotos.map(([corto, , , escena], i) => (
-                    <button type="button" role="tab" id={`elegir-${delante}-${i}`} aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1} style={`--i:${i}`}>
-                      <Foto escena={escena} />
-                      <b>{corto}</b>
-                    </button>
-                  ))}
-                </div>
-                {delante < N - 1 && <button type="button" class="esquina" data-pasar aria-label={t.pasar} title={t.pasar} />}
-              </div>
-            )}
-            {detras < N && (
-              <div class:list={["cara", "izquierda", PAPELES[detras]]} data-doble={detras + 1} inert={detras > 0}>
-                {esEvento(detras) ? (
-                  <div class="credencial">
-                    <p class="tipo">{t.evento}</p>
-                    <h3>{t.empleos[detras].empresa}</h3>
-                    <p class="cargo">{t.empleos[detras].cargo}</p>
-                    {t.empleos[detras].resumen.map((p) => <p class="resumen">{p}</p>)}
-                    <p class="fecha">{t.empleos[detras].fecha}</p>
-                  </div>
-                ) : (
-                  <>
-                    <h3>{t.empleos[detras].empresa}</h3>
-                    <p class="cargo">{t.empleos[detras].cargo}</p>
-                    <p class="fecha">{t.empleos[detras].fecha}</p>
-                    {t.empleos[detras].resumen.map((p) => <p class="resumen">{p}</p>)}
-                  </>
-                )}
-                {t.empleos[detras].cifras.length > 0 && (
-                  <dl class="sellos">
-                    {t.empleos[detras].cifras.map(([n, que], i) => <div style={`--i:${i};--g:${[-3, 2, -1.5, 3][i]}deg`}><dt>{que}</dt><dd>{n}</dd></div>)}
-                  </dl>
-                )}
-                {[t.empleos[detras].grande].map((g) => g && (
-                  <div class="marco">
-                    <div class="papel apaisada" data-sola>
-                      <Foto escena={g[2]} />
-                      <h4>{g[0]}</h4>
-                      <p>{g[1]}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        ))
-      }
     </div>
   </div>
 </section>
@@ -129,8 +155,6 @@ const hojas = Array.from({ length: N + 1 }, (_, h) => ({ h, delante: h - 1, detr
     overflow-x: clip;
   }
   .atril {
-    max-width: 77rem;
-    margin: 1rem auto 0;
     perspective: 2100px;
     perspective-origin: 50% 20%;
   }
@@ -219,7 +243,7 @@ const hojas = Array.from({ length: N + 1 }, (_, h) => ({ h, delante: h - 1, detr
     min-width: 0;
     transform-style: preserve-3d;
     transform-origin: 0 50%;
-    transform: translateZ(calc((3 - var(--h)) * 3px)) rotateY(0deg);
+    transform: translateZ(calc((var(--n) - var(--h)) * 3px)) rotateY(0deg);
   }
   .hoja[data-pasada] {
     transform: translateZ(calc(var(--h) * 3px)) rotateY(-180deg);
@@ -353,15 +377,17 @@ const hojas = Array.from({ length: N + 1 }, (_, h) => ({ h, delante: h - 1, detr
   .panel[data-ahora] {
     visibility: inherit;
   }
-  .panel > p {
+  .historia {
     max-width: 32rem;
-    font-size: 1.15rem;
-    line-height: 1.45;
-    text-wrap: balance;
     opacity: 0;
     translate: 0 0.6rem;
   }
-  .panel[data-ahora] > p {
+  .historia p {
+    font-size: 1.15rem;
+    line-height: 1.45;
+    text-wrap: balance;
+  }
+  .panel[data-ahora] > .historia {
     opacity: 1;
     translate: 0 0;
     transition: opacity 0.3s 0.18s, translate 0.45s var(--salida) 0.18s;
@@ -393,6 +419,23 @@ const hojas = Array.from({ length: N + 1 }, (_, h) => ({ h, delante: h - 1, detr
     padding: 0.35rem 0;
     font-size: 1.22rem;
     line-height: 1.12;
+  }
+
+  .enlace {
+    display: inline-block;
+    padding: 0.45rem 0.6rem;
+    color: var(--nota);
+    font-weight: 700;
+    text-decoration: underline 2px;
+    text-underline-offset: 0.25em;
+  }
+  .enlace:hover {
+    text-decoration-thickness: 4px;
+  }
+  .apaisada .enlace {
+    justify-self: center;
+    margin: -0.6rem 0 0.5rem;
+    color: #8a2f1c;
   }
 
   /* La flota, a la carrera: la misma consulta antes y después. */
@@ -678,9 +721,77 @@ const hojas = Array.from({ length: N + 1 }, (_, h) => ({ h, delante: h - 1, detr
     transform: translateZ(3px);
     transition: scale 0.3s var(--salida);
   }
-  .derecha:hover .esquina,
+  .atras {
+    right: auto;
+    left: 0;
+    border-radius: 0 0 0 10px;
+    background: linear-gradient(225deg, #6b5279 46%, #fff 49%, #b59dc4 58%, #e2643f 59%);
+    transform-origin: 0 100%;
+  }
+  .cara:hover .esquina,
   .esquina:focus-visible {
     scale: 1.35;
+  }
+
+  /* ---------- Atrás y adelante ---------- */
+  .libro {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    max-width: 77rem;
+    margin: 1rem auto 0;
+    scroll-margin-top: 5.5rem;
+  }
+  .atril {
+    grid-area: 1 / 1 / auto / -1;
+    min-width: 0;
+  }
+  .paso {
+    position: relative;
+    z-index: 1;
+    grid-area: 1 / 1;
+    place-self: start;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    min-width: 8.2rem;
+    min-height: 2.9rem;
+    margin-top: 0.2rem;
+    padding: 0.4rem 0.9rem;
+    border: 2px solid #ffc765;
+    border-radius: 10px;
+    background: #2d1f36;
+    font-size: 1.08rem;
+    font-weight: 700;
+    touch-action: manipulation;
+    transition: background-color 0.2s, color 0.2s;
+  }
+  .siguiente {
+    grid-area: 1 / 2;
+    justify-self: end;
+  }
+  .paso:not([aria-disabled="true"]):hover {
+    background: #ffc765;
+    color: #1b0d12;
+  }
+  .paso[aria-disabled="true"] {
+    border-color: #6b5279;
+    color: #b9a8c4;
+    cursor: default;
+  }
+  .paso svg {
+    width: 1.2rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .cuenta {
+    grid-area: 2 / 1 / auto / -1;
+    justify-self: center;
+    margin-top: 2.6rem;
+    font: 700 1.15rem/1 var(--titulo);
   }
 
   /* ---------- Cerrado, antes de llegar a la sección ---------- */
@@ -725,12 +836,38 @@ const hojas = Array.from({ length: N + 1 }, (_, h) => ({ h, delante: h - 1, detr
       align-items: center;
       gap: 1.3rem;
     }
-    .panel > p {
+    .historia p {
       font-size: 1.1rem;
       line-height: 1.42;
     }
     .carrera {
       padding-inline: 0.6rem;
+    }
+    /* La foto ancha también se tumba: dibujo a un lado y texto al otro. */
+    .marco {
+      width: min(100%, 32rem);
+    }
+    .apaisada {
+      display: grid;
+      grid-template-columns: 15.5rem minmax(0, 1fr);
+      align-content: center;
+      padding-bottom: 0.5rem;
+    }
+    .apaisada :global(.foto) {
+      grid-row: 1 / 5;
+      align-self: center;
+    }
+    .apaisada h4 {
+      align-self: end;
+      padding-top: 0;
+    }
+    .apaisada > p {
+      padding-bottom: 0.2rem;
+      font-size: 1.05rem;
+    }
+    .apaisada .enlace {
+      margin: 0;
+      padding-block: 0.2rem;
     }
     .tira {
       margin-top: 1.4rem;
@@ -748,6 +885,14 @@ const hojas = Array.from({ length: N + 1 }, (_, h) => ({ h, delante: h - 1, detr
     }
   }
   @media (max-width: 1199px) {
+    /* Con cinco, tres arriba y dos abajo, centradas. */
+    .tira.de-5 {
+      flex-wrap: wrap;
+    }
+    .tira.de-5 button {
+      flex: 0 0 min(6.4rem, (100% - 0.8rem) / 3);
+      max-width: none;
+    }
     .sellos {
       grid-template-columns: repeat(2, minmax(0, 9rem));
       justify-content: center;
@@ -774,9 +919,25 @@ const hojas = Array.from({ length: N + 1 }, (_, h) => ({ h, delante: h - 1, detr
 
   /* ---------- Pantallas estrechas: el álbum se abre hacia arriba, como un calendario ---------- */
   @media (max-width: 959px) {
-    .atril {
+    .libro {
       max-width: 38rem;
+      grid-template-columns: 1fr auto 1fr;
+    }
+    .atril {
       perspective: 1500px;
+    }
+    .paso {
+      grid-area: 2 / 1;
+      margin-top: 3.2rem;
+    }
+    .siguiente {
+      grid-area: 2 / 3;
+    }
+    .cuenta {
+      grid-area: 2 / 2;
+      align-self: center;
+      margin-top: 3.2rem;
+      padding-inline: 0.5rem;
     }
     .album {
       grid-template: auto 1fr 1fr / minmax(0, 1fr);
@@ -805,7 +966,7 @@ const hojas = Array.from({ length: N + 1 }, (_, h) => ({ h, delante: h - 1, detr
     .hoja {
       grid-area: 3 / 1;
       transform-origin: 50% 0;
-      transform: translateZ(calc((3 - var(--h)) * 3px)) rotateX(0deg);
+      transform: translateZ(calc((var(--n) - var(--h)) * 3px)) rotateX(0deg);
     }
     .hoja[data-pasada] {
       transform: translateZ(calc(var(--h) * 3px)) rotateX(180deg);
@@ -866,7 +1027,7 @@ const hojas = Array.from({ length: N + 1 }, (_, h) => ({ h, delante: h - 1, detr
       margin-bottom: 1.4rem;
     }
     /* En renglones cortos, «balance» no llega a tantas líneas. */
-    :is(.panel > p, .resumen) {
+    :is(.historia p, .resumen) {
       text-wrap: pretty;
     }
     .credencial {
@@ -881,10 +1042,14 @@ const hojas = Array.from({ length: N + 1 }, (_, h) => ({ h, delante: h - 1, detr
   const seccion = document.querySelector<HTMLElement>("#experiencia")!;
   const album = seccion.querySelector<HTMLElement>(".album")!;
   const atril = seccion.querySelector<HTMLElement>(".atril")!;
+  const libro = seccion.querySelector<HTMLElement>(".libro")!;
   const hojas = [...seccion.querySelectorAll<HTMLElement>(".hoja")];
   const caras = [...seccion.querySelectorAll<HTMLElement>("[data-doble]")];
   const pestanas = [...seccion.querySelectorAll<HTMLButtonElement>("[data-ir]")];
   const solas = [...seccion.querySelectorAll<HTMLElement>("[data-sola]")];
+  const pasos = [...seccion.querySelectorAll<HTMLButtonElement>(".paso")];
+  const cuenta = seccion.querySelector<HTMLOutputElement>(".cuenta")!;
+  const ultima = hojas.length - 1;
   let abierto = 1;
 
   /* ---------- La foto elegida: no cambia sola, para poder leer con calma ---------- */
@@ -958,14 +1123,27 @@ const hojas = Array.from({ length: N + 1 }, (_, h) => ({ h, delante: h - 1, detr
       c.inert = !si;
       c.toggleAttribute("data-a-la-vista", si);
     }
+    // La pestaña del empleo sigue marcada en todas sus páginas.
+    const actual = pestanas.findLast((p) => Number(p.dataset.ir) <= Math.max(1, n));
     for (const p of pestanas) {
-      if (Number(p.dataset.ir) === Math.max(1, n)) p.setAttribute("aria-current", "true");
+      if (p === actual) p.setAttribute("aria-current", "true");
       else p.removeAttribute("aria-current");
     }
+    // En los extremos el botón se apaga, pero no pierde el foco del teclado.
+    pasos[0].setAttribute("aria-disabled", String(n <= 1));
+    pasos[1].setAttribute("aria-disabled", String(n === ultima));
+    cuenta.value = `${Math.max(1, n)} ${cuenta.dataset.de} ${ultima}`;
     avivar();
   }
   for (const p of pestanas) p.addEventListener("click", () => Number(p.dataset.ir) !== abierto && abrir(Number(p.dataset.ir)));
-  for (const b of seccion.querySelectorAll("[data-pasar]")) b.addEventListener("click", () => abrir(abierto + 1));
+  for (const b of seccion.querySelectorAll<HTMLElement>("[data-pasar]"))
+    b.addEventListener("click", () => {
+      const n = Math.max(1, abierto) + Number(b.dataset.pasar);
+      if (n < 1 || n > ultima) return;
+      abrir(n);
+      // En el celular el botón queda al final: se sube al principio de la página nueva.
+      if (album.getBoundingClientRect().top < 0) libro.scrollIntoView({ behavior: raiz.hasAttribute("data-pausa") ? "auto" : "smooth" });
+    });
 
   /* ---------- La carrera de la consulta, en tiempo real ---------- */
   const ANTES = 16700;
