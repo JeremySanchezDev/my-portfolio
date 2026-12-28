@@ -9,6 +9,8 @@ export const enlaces = {
   linkedinCertificados: "https://www.linkedin.com/in/jeremydevsoft/details/certifications/",
   github: "https://github.com/JeremySanchezDev",
   novix: "https://jeremysanchezdev.github.io/novix-web/",
+  tiendas: "https://jeremysanchezdev.github.io/tiendas-3d/",
+  tiendasCodigo: "https://github.com/JeremySanchezDev/tiendas-3d",
   novixDescarga: "https://github.com/JeremySanchezDev/novix-web/releases/latest",
 };
 
@@ -63,14 +65,13 @@ const es = {
   },
   saltar: "Saltar al contenido",
   menu: { abrir: "Menú", idioma: "English", idiomaCorto: "EN" },
-  nav: { novix: "N.O.V.I.X", experiencia: "Experiencia", certificados: "Certificados", stack: "Stack", contacto: "Contacto" },
+  nav: { experiencia: "Experiencia", proyectos: "Proyectos", certificados: "Certificados", stack: "Stack", contacto: "Contacto" },
   animacion: { pausar: "Pausar animación", seguir: "Reanudar animación" },
   portada: {
     rol: "Desarrollador Full Stack",
     sobre: "Hago la interfaz, el servidor y la base de datos, y ahora mi foco está en Rust y los agentes de IA. Soy Analista Programador certificado, estudio Ingeniería de Software en la Universidad Autónoma del Perú y vivo en Lima. Hablo español e inglés intermedio.",
     cv: "Descargar CV",
     contacto: "Contactar",
-    uso: "Arrastra los objetos y suéltalos. Toca uno para ir a verlo.",
   },
   capas: [
     {
@@ -117,7 +118,8 @@ const es = {
       { id: "jeremy", texto: "¿Quién es Jeremy?", herramienta: "buscar_en_memoria()", respuesta: "Es quien me creó: un desarrollador Full Stack de Lima. Hace la interfaz, el servidor y la base de datos, y ahora se centra en Rust y en agentes de IA." },
       { id: "certificados", texto: "Enséñame sus certificados", herramienta: "abrir_seccion()", respuesta: "Le llevo a verlos." },
       { id: "contacto", texto: "Quiero escribirle", herramienta: "abrir_seccion()", respuesta: "Le llevo a sus datos de contacto." },
-      { id: "proyectos", texto: "¿Qué viene después?", herramienta: "abrir_seccion()", respuesta: "Le enseño lo que está en desarrollo." },
+      { id: "proyectos", texto: "Enséñame sus proyectos", herramienta: "abrir_seccion()", respuesta: "Le llevo a verlos." },
+      { id: "desarrollo", texto: "¿Qué viene después?", herramienta: "abrir_seccion()", respuesta: "Le enseño lo que está en desarrollo." },
       { id: "saludo", texto: "Hola", herramienta: "", respuesta: "Le escucho." },
     ],
     visibles: ["musica", "colores", "luces", "jeremy"],
@@ -249,10 +251,25 @@ const es = {
     ] as Empleo[],
     carrera: { antes: "Antes", despues: "Después", repetir: "Repetir la carrera" },
   },
-  /* Para añadir un proyecto: { nombre, estado, texto, enlace }. El enlace puede quedarse vacío. */
   proyectos: {
+    titulo: "Proyectos",
+    texto: "Dos tiendas en 3D que se recorren caminando. Se abren en el navegador, sin instalar nada.",
+    tiendas: [
+      { id: "tierra-suelta", nombre: "Tierra Suelta", texto: "Un vivero para aprender a cuidar plantas: las tomas, las miras de cerca y siembras en el huerto.", entrar: "Entrar al vivero" },
+      { id: "tornillo-suelto", nombre: "Tornillo Suelto", texto: "Una tienda de computadoras para aprender a armar la tuya: eliges las piezas, las montas y la enciendes.", entrar: "Entrar a la tienda" },
+    ],
+    gente: "En las dos hay personas que atienden y responden con IA lo que les preguntes.",
+    codigo: "Ver el código en GitHub",
+    intranet: {
+      nombre: "Intranet de Nova Smart",
+      texto: "El sistema con el que una empresa de telecomunicaciones lleva sus ventas, su almacén y a su personal. Es privada, así que aquí la cuento con dibujos.",
+      ver: "Ver qué hice en ella",
+    },
+  },
+  /* Para añadir un proyecto pendiente: { nombre, estado, texto, enlace }. El enlace puede quedarse vacío. */
+  desarrollo: {
     titulo: "En desarrollo",
-    texto: "Tengo proyectos pendientes en camino. Aparecerán aquí cuando se puedan probar.",
+    texto: "Tengo más proyectos en camino. Aparecerán aquí cuando se puedan probar.",
     objeto: "Romper el cubo para que se arme otra vez",
     ver: "Ver el proyecto",
     lista: [] as Proyecto[],
@@ -313,14 +330,13 @@ const en: Contenido = {
   },
   saltar: "Skip to content",
   menu: { abrir: "Menu", idioma: "Español", idiomaCorto: "ES" },
-  nav: { novix: "N.O.V.I.X", experiencia: "Experience", certificados: "Certificates", stack: "Stack", contacto: "Contact" },
+  nav: { experiencia: "Experience", proyectos: "Projects", certificados: "Certificates", stack: "Stack", contacto: "Contact" },
   animacion: { pausar: "Pause animation", seguir: "Resume animation" },
   portada: {
     rol: "Full Stack Developer",
     sobre: "I build the interface, the server and the database, and right now I'm focused on Rust and AI agents. I'm a certified Programmer Analyst, I study Software Engineering at Universidad Autónoma del Perú and I live in Lima. I speak Spanish and intermediate English.",
     cv: "Download résumé",
     contacto: "Get in touch",
-    uso: "Drag the objects and let go. Tap one to go to it.",
   },
   capas: [
     {
@@ -367,7 +383,8 @@ const en: Contenido = {
       { id: "jeremy", texto: "Who is Jeremy?", herramienta: "search_memory()", respuesta: "He made me: a Full Stack developer from Lima. He builds the interface, the server and the database, and now focuses on Rust and AI agents." },
       { id: "certificados", texto: "Show me his certificates", herramienta: "open_section()", respuesta: "Taking you there." },
       { id: "contacto", texto: "I want to contact him", herramienta: "open_section()", respuesta: "Here is how to reach him." },
-      { id: "proyectos", texto: "What comes next?", herramienta: "open_section()", respuesta: "Here is what's in development." },
+      { id: "proyectos", texto: "Show me his projects", herramienta: "open_section()", respuesta: "Taking you there." },
+      { id: "desarrollo", texto: "What comes next?", herramienta: "open_section()", respuesta: "Here is what's in development." },
       { id: "saludo", texto: "Hello", herramienta: "", respuesta: "I'm listening." },
     ],
     visibles: ["musica", "colores", "luces", "jeremy"],
@@ -496,6 +513,21 @@ const en: Contenido = {
     carrera: { antes: "Before", despues: "After", repetir: "Run the race again" },
   },
   proyectos: {
+    titulo: "Projects",
+    texto: "Two 3D stores you can walk around. They open in your browser, with nothing to install.",
+    tiendas: [
+      { id: "tierra-suelta", nombre: "Tierra Suelta", texto: "A plant nursery that teaches you to care for plants: pick them up, look closely and sow in the garden. In Spanish.", entrar: "Enter the nursery" },
+      { id: "tornillo-suelto", nombre: "Tornillo Suelto", texto: "A computer store that teaches you to build your own: choose the parts, fit them and switch it on. In Spanish.", entrar: "Enter the store" },
+    ],
+    gente: "Both have staff and customers who use AI to answer what you ask them.",
+    codigo: "See the code on GitHub",
+    intranet: {
+      nombre: "Nova Smart intranet",
+      texto: "The system a telecom company uses to run its sales, its warehouse and its staff. It is private, so here I show it with drawings.",
+      ver: "See what I did on it",
+    },
+  },
+  desarrollo: {
     titulo: "In development",
     texto: "I have more projects on the way. They will appear here once you can try them.",
     objeto: "Break the cube so it builds itself again",

@@ -25,7 +25,6 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
     <span class="oculto">Jeremy Sánchez</span>
     <span aria-hidden="true">{nombre.map((palabra, p) => <span class="palabra">{[...palabra].map((l, i) => <i style={`--i:${p * 6 + i}`}>{l}</i>)}</span>)}</span>
   </h1>
-  <Hueco class="portatil" objeto="portatil" giro={0.5} href="#frontend" rotulo={t.capas[0].etiqueta} />
   <div class="pie">
     <p class="rol">{t.portada.rol}</p>
     <p class="sobre" id="sobre">{t.portada.sobre}</p>
@@ -33,20 +32,16 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
       <a class="boton lleno" href={`${base}Jeremy-Sanchez-CV.pdf`} target="_blank">{t.portada.cv}</a>
       <a class="boton" href="#contacto">{t.portada.contacto}</a>
     </div>
-    <p class="uso">{t.portada.uso}</p>
   </div>
-  <Hueco class="datos" objeto="datos" giro={-0.45} href="#backend" rotulo={t.capas[1].etiqueta} />
 </section>
 
-{/* De dos en dos: cada objeto baja recto desde la portada hasta su columna. */}
+{/* De dos en dos: cada objeto vive solo en su columna. */}
 {
   [0, 2].map((k) => (
     <div class="par" data-paleta={k ? "motores" : "frontend"}>
       {t.capas.slice(k, k + 2).map((c, i) => (
         <section class:list={["capa", c.id]} id={c.id}>
           <Hueco class="escenario" objeto={OBJETOS[k + i]} giro={i ? -0.32 : 0.36} etiqueta={c.uso} />
-          {/* En pantallas estrechas la base de datos hace una parada de camino a su sección. */}
-          {c.id === "frontend" && <Hueco class="compania" objeto="datos" giro={-0.4} />}
           <div class="texto">
             <p class="nombre">{c.etiqueta}</p>
             <h2>{c.titulo}</h2>
@@ -90,19 +85,17 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
     position: relative;
     z-index: 2;
     display: grid;
-    grid-template:
-      "retrato retrato retrato" minmax(10rem, 1fr)
-      "nombre nombre nombre" auto
-      "portatil pie datos" auto / 1fr minmax(20rem, 34rem) 1fr;
-    gap: 0.5rem clamp(0.5rem, 2vw, 2rem);
+    grid-template: minmax(10rem, 1fr) auto auto / minmax(0, 1fr);
+    gap: 0.5rem;
     min-height: max(100svh, 40rem);
     padding: 5rem var(--margen) clamp(1rem, 3svh, 2.5rem);
     user-select: none;
   }
   .portada :global(.retrato) {
-    grid-area: retrato;
     justify-self: center;
     max-width: 20rem;
+    max-height: 24rem;
+    align-self: end;
   }
   /* El disco y la cara son dos imágenes: al mover el ratón, la cara se desplaza un poco más. */
   .marco {
@@ -117,20 +110,8 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
     object-fit: contain;
     pointer-events: none;
   }
-  /* El margen los separa del nombre, que tiene letras que bajan de la línea. */
-  .portada :global(.portatil) {
-    grid-area: portatil;
-    height: auto;
-    margin-top: clamp(1.5rem, 5svh, 3.2rem);
-  }
-  .portada :global(.datos) {
-    grid-area: datos;
-    height: auto;
-    margin-top: clamp(1.5rem, 5svh, 3.2rem);
-  }
-  /* El nombre va siempre por delante del 3D para que se lea entero. */
+  /* El nombre va por delante del retrato para que se lea entero. */
   h1 {
-    grid-area: nombre;
     position: relative;
     z-index: 2;
     font-size: clamp(3.2rem, 8.1vw, 9rem);
@@ -178,10 +159,10 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
     }
   }
   .pie {
-    grid-area: pie;
     position: relative;
     z-index: 2;
     align-self: center;
+    padding-block: clamp(0.5rem, 2svh, 1.5rem);
   }
   .uso {
     text-wrap: balance;
@@ -191,15 +172,6 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
   }
   :global([data-calidad="dibujo"]) .uso {
     display: none;
-  }
-  .pie .uso {
-    margin: 0.9rem auto 0;
-    font-size: 1rem;
-    transition: opacity 0.5s;
-  }
-  /* Ya sabe usarlo: la pista sobra. */
-  :global([data-usado]) .pie .uso {
-    opacity: 0;
   }
   .rol {
     margin-bottom: 0.4rem;
@@ -234,9 +206,6 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
     max-width: 34rem;
     margin-inline: auto;
   }
-  .capa :global(.compania) {
-    display: none;
-  }
   @media (max-width: 899px) {
     .par {
       grid-template-columns: 1fr;
@@ -245,18 +214,6 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
     }
     .capa {
       grid-template-rows: clamp(13rem, 32svh, 20rem) auto;
-    }
-    .frontend {
-      grid-template-rows: clamp(13rem, 32svh, 20rem) auto auto;
-    }
-    .capa :global(.compania) {
-      display: block;
-      justify-self: end;
-      width: 42%;
-      height: clamp(6rem, 13svh, 10rem);
-    }
-    :global([data-calidad="dibujo"]) .capa :global(.compania) {
-      display: none;
     }
   }
   .texto {
@@ -309,12 +266,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
   }
   @media (max-width: 899px) {
     .portada {
-      grid-template:
-        "retrato retrato" minmax(8.5rem, 1fr)
-        "nombre nombre" auto
-        "pie pie" auto
-        "portatil datos" minmax(9rem, 1fr) / 1fr 1fr;
-      gap: 0.9rem 0;
+      gap: 0.9rem;
       padding-inline: 1rem;
     }
   }

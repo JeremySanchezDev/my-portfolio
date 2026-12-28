@@ -1,75 +1,203 @@
 ---
-import { contenido, type Idioma } from "../contenido";
-import Hueco from "./Hueco.astro";
+import { contenido, enlaces, type Idioma } from "../contenido";
+import Foto from "./Foto.astro";
 const { idioma } = Astro.props as { idioma: Idioma };
 const t = contenido[idioma].proyectos;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 ---
 
-<section class="bloque" id="proyectos" data-paleta="proyectos">
-  <div class="obra"><Hueco objeto="obra" etiqueta={t.objeto} /></div>
-  <div>
+<section class="bloque" data-paleta="proyectos">
+  <div class="centro">
     <h2>{t.titulo}</h2>
     <p class="entrada">{t.texto}</p>
-    {
-      t.lista.length > 0 && (
-        <ul>
-          {t.lista.map((p) => (
-            <li>
-              <h3>{p.nombre}</h3>
-              <p class="estado">{p.estado}</p>
-              <p>{p.texto}</p>
-              {p.enlace && (
-                <a class="boton" href={p.enlace} aria-label={`${t.ver}: ${p.nombre}`}>
-                  {t.ver}
-                </a>
-              )}
-            </li>
-          ))}
-        </ul>
-      )
-    }
+
+    <ul class="tiendas">
+      {
+        t.tiendas.map((p) => (
+          <li class={p.id}>
+            {/* El botón de abajo lleva al mismo sitio: con el teclado basta con uno. */}
+            <a class="ventana" href={`${enlaces.tiendas}${p.id}/`} target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+              <video src={`${base}tiendas/${p.id}.mp4`} poster={`${base}tiendas/${p.id}.webp`} width="960" height="540" muted loop playsinline preload="none" />
+            </a>
+            <h3>{p.nombre}</h3>
+            <p>{p.texto}</p>
+            <a class="boton lleno" href={`${enlaces.tiendas}${p.id}/`} target="_blank" rel="noopener">
+              {p.entrar}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="gente">{t.gente} <a href={enlaces.tiendasCodigo} target="_blank" rel="noopener">{t.codigo}</a></p>
+
+    <article class="intranet">
+      <div class="abanico" aria-hidden="true">
+        {["servicios", "almacen", "tiendas"].map((e) => <div class="hoja"><Foto escena={e} /></div>)}
+      </div>
+      <div>
+        <h3>{t.intranet.nombre}</h3>
+        <p>{t.intranet.texto}</p>
+        <a class="boton" href="#experiencia">{t.intranet.ver}</a>
+      </div>
+    </article>
   </div>
 </section>
 
 <style>
   .bloque {
-    display: grid;
-    grid-template-columns: minmax(0, 22rem) minmax(0, 34rem);
-    justify-content: center;
-    align-items: center;
-    gap: 1.5rem clamp(1.5rem, 5vw, 4rem);
+    padding-bottom: 2rem;
   }
-  .obra {
-    height: clamp(14rem, 34svh, 20rem);
-  }
-  @media (max-width: 899px) {
-    .bloque {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
-  ul {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 2.5rem clamp(2rem, 7vw, 6rem);
-    margin-top: 2.8rem;
-  }
-  li {
-    flex: 0 1 21rem;
+  .centro {
+    max-width: 80rem;
   }
   h3 {
     font-size: var(--t-l);
+  }
+  .tiendas {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem clamp(1.5rem, 4vw, 4rem);
+    margin-top: clamp(1.8rem, 4vw, 3rem);
+  }
+  .tiendas li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 0;
+    perspective: 1300px;
+  }
+  .tierra-suelta {
+    --acento: #8fdc8a;
+    --giro: 13deg;
+  }
+  .tornillo-suelto {
+    --acento: #ffc83d;
+    --giro: -13deg;
+  }
+  /* Dos escaparates que se miran; al acercarse, el elegido se pone de frente. */
+  .ventana {
+    position: relative;
+    display: block;
+    width: 100%;
+    transform: rotateY(var(--giro));
+    transition: transform 0.7s var(--salida);
+  }
+  .tiendas li:hover .ventana,
+  .tiendas li:focus-within .ventana {
+    transform: scale(1.03);
+  }
+  .ventana::before {
+    content: "";
+    position: absolute;
+    inset: -10% -8% -14%;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--acento) 32%, transparent), transparent);
+  }
+  video {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border: 3px solid var(--acento);
+    border-radius: 14px;
+    background: #14080f;
+  }
+  .tiendas h3 {
+    margin: 1.6rem 0 0.5rem;
+    color: var(--acento);
+  }
+  .tiendas p,
+  .intranet p {
+    max-width: 30rem;
+    margin-bottom: 1.2rem;
+    color: #f0e2e8;
+    line-height: 1.45;
+  }
+  .tiendas .boton {
+    margin-top: auto;
+  }
+  .gente {
+    margin-top: 2.2rem;
+    color: var(--bruma);
+  }
+  .gente a {
+    color: var(--hielo);
+    font-weight: 600;
     white-space: nowrap;
   }
-  .estado {
-    margin: 0.35rem 0 0.4rem;
-    color: #ffb3a0;
-    font-weight: 600;
+  .intranet {
+    display: grid;
+    grid-template-columns: 7fr 6fr;
+    align-items: center;
+    gap: 2rem clamp(1.5rem, 5vw, 4rem);
+    max-width: 66rem;
+    margin: clamp(3.5rem, 8vw, 6rem) auto 0;
   }
-  li p:not(.estado) {
-    color: #f0e2e8;
+  .intranet h3 {
+    margin-bottom: 0.6rem;
   }
-  .boton {
-    margin-top: 1.1rem;
+  .intranet p {
+    margin-inline: auto;
+  }
+  /* Tres pantallas de la intranet, una delante de otra. */
+  .abanico {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    align-items: center;
+    perspective: 1200px;
+  }
+  .hoja {
+    margin-inline: -18%;
+    transform: rotateY(24deg);
+    transform-style: preserve-3d;
+  }
+  .hoja:nth-child(2) {
+    z-index: 1;
+    margin-inline: -24%;
+    transform: translateZ(70px);
+  }
+  .hoja:nth-child(3) {
+    transform: rotateY(-24deg);
+  }
+  @media (max-width: 899px) {
+    .tiendas,
+    .intranet {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .ventana {
+      transform: none;
+    }
+    .abanico {
+      max-width: 30rem;
+      width: 84%;
+      margin-inline: auto;
+    }
   }
 </style>
+
+<script>
+  const raiz = document.documentElement;
+  // Los recorridos solo se cargan y se mueven mientras se ven. Con ahorro de datos se queda la imagen.
+  const ahorra = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+  const videos = [...document.querySelectorAll<HTMLVideoElement>(".ventana video")];
+  const abanico = document.querySelector(".abanico")!;
+  const visibles = new Set<Element>();
+  function animar() {
+    const quieto = raiz.hasAttribute("data-pausa");
+    for (const v of videos) {
+      if (visibles.has(v) && !quieto && !ahorra) v.play().catch(() => {});
+      else v.pause();
+    }
+    abanico.classList.toggle("viva", visibles.has(abanico) && !quieto);
+  }
+  const vigia = new IntersectionObserver(
+    (cambios) => {
+      for (const c of cambios) c.isIntersecting ? visibles.add(c.target) : visibles.delete(c.target);
+      animar();
+    },
+    { rootMargin: "10% 0px" },
+  );
+  for (const el of [...videos, abanico]) vigia.observe(el);
+  addEventListener("novedad-pausa", animar);
+</script>

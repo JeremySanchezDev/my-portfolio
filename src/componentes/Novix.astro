@@ -8,7 +8,7 @@ const t = contenido[idioma].novix;
 
 <section class="bloque novix" id="novix" data-paleta="novix">
   <div class="centro">
-    <h2>{t.titulo}</h2>
+    <h3>{t.titulo}</h3>
     <p class="entrada">{t.texto}</p>
 
     <div class="demo">
@@ -62,8 +62,8 @@ const t = contenido[idioma].novix;
   .novix {
     --acento: var(--rosa);
   }
-  h2 {
-    font-size: clamp(2.4rem, 6vw, 5rem);
+  h3 {
+    font: 800 clamp(2.4rem, 6vw, 5rem) / 1.1 var(--nombre);
     letter-spacing: 0;
   }
   .entrada {
@@ -507,6 +507,7 @@ const t = contenido[idioma].novix;
     certificados: () => irA("certificados"),
     contacto: () => irA("contacto"),
     proyectos: () => irA("proyectos"),
+    desarrollo: () => irA("desarrollo"),
     saludo: () => orbe?.react("happy"),
   };
 
