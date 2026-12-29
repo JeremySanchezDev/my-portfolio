@@ -255,10 +255,10 @@ const es = {
     titulo: "Proyectos",
     texto: "Dos tiendas en 3D que se recorren caminando. Se abren en el navegador, sin instalar nada.",
     tiendas: [
-      { id: "tierra-suelta", nombre: "Tierra Suelta", texto: "Un vivero para aprender a cuidar plantas: las tomas, las miras de cerca y siembras en el huerto.", entrar: "Entrar al vivero" },
-      { id: "tornillo-suelto", nombre: "Tornillo Suelto", texto: "Una tienda de computadoras para aprender a armar la tuya: eliges las piezas, las montas y la enciendes.", entrar: "Entrar a la tienda" },
+      { id: "raiz-cuadrada", nombre: "Raíz Cuadrada", texto: "Un vivero para aprender a cuidar plantas: las miras de cerca, siembras en la chacra y pagas tu cosecha en la caja.", entrar: "Entrar al vivero" },
+      { id: "al-cubo", nombre: "Al Cubo", texto: "Una tienda de computadoras para aprender a armar la tuya: eliges las piezas, las montas y la enciendes.", entrar: "Entrar a la tienda" },
     ],
-    gente: "En las dos hay personas que atienden y responden con IA lo que les preguntes.",
+    gente: "En las dos puedes comprar o atender la caja, con un sistema de ventas propio. Las personas responden con IA lo que les preguntes.",
     codigo: "Ver el código en GitHub",
     intranet: {
       nombre: "Intranet de Nova Smart",
@@ -516,10 +516,10 @@ const en: Contenido = {
     titulo: "Projects",
     texto: "Two 3D stores you can walk around. They open in your browser, with nothing to install.",
     tiendas: [
-      { id: "tierra-suelta", nombre: "Tierra Suelta", texto: "A plant nursery that teaches you to care for plants: pick them up, look closely and sow in the garden. In Spanish.", entrar: "Enter the nursery" },
-      { id: "tornillo-suelto", nombre: "Tornillo Suelto", texto: "A computer store that teaches you to build your own: choose the parts, fit them and switch it on. In Spanish.", entrar: "Enter the store" },
+      { id: "raiz-cuadrada", nombre: "Raíz Cuadrada", texto: "A plant nursery that teaches you to care for plants: look at them closely, sow in the field and pay for your harvest at the till. In Spanish.", entrar: "Enter the nursery" },
+      { id: "al-cubo", nombre: "Al Cubo", texto: "A computer store that teaches you to build your own: choose the parts, fit them and switch it on. In Spanish.", entrar: "Enter the store" },
     ],
-    gente: "Both have staff and customers who use AI to answer what you ask them.",
+    gente: "In both you can shop or run the till, on a sales system I built. The people use AI to answer what you ask them.",
     codigo: "See the code on GitHub",
     intranet: {
       nombre: "Nova Smart intranet",
