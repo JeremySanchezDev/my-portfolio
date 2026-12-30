@@ -22,7 +22,7 @@ const t = contenido[idioma].novix;
       <ol class="pasos">
         {t.pasos.map((p, i) => <li><b>{p}</b><span>{t.motores[i]}</span></li>)}
       </ol>
-      <form class="hablar" data-idioma={idioma} data-ordenes={JSON.stringify(t.ordenes)} data-desconocida={t.desconocida} data-motor={t.motores[2]}>
+      <form class="hablar" data-idioma={idioma} data-ordenes={JSON.stringify(t.ordenes)} data-voces={idioma === "es" ? `${import.meta.env.BASE_URL.replace(/\/?$/, "/")}novix/voz/` : undefined} data-desconocida={t.desconocida} data-motor={t.motores[2]}>
         <label class="oculto" for="orden">{t.campo}</label>
         <input id="orden" name="orden" type="text" placeholder={t.ejemplo} autocomplete="off" maxlength="80" enterkeyhint="send" />
         <button class="boton lleno" type="submit">{t.enviar}</button>
@@ -406,19 +406,33 @@ const t = contenido[idioma].novix;
   function calmar() {
     tareas.forEach(clearTimeout);
     tareas = [];
+    grabacion.pause();
     if ("speechSynthesis" in window) speechSynthesis.cancel();
     orbe?.setState("idle");
   }
 
   /* ---------- Voz ---------- */
-  function pronunciar(texto: string) {
+  /* En español habla con grabaciones de la voz Jorge, iguales en cualquier equipo. */
+  const grabacion = new Audio();
+  function pronunciar(texto: string, id: string) {
     const seguir = () => orbe?.setState("idle");
     orbe?.setState("speaking");
-    if (!conVoz || musica.sonando || !("speechSynthesis" in window)) return luego(Math.min(5200, 900 + texto.length * 55), seguir);
+    const callar = () => luego(Math.min(5200, 900 + texto.length * 55), seguir);
+    if (!conVoz || musica.sonando) return callar();
+    const voces = hablar.dataset.voces;
+    if (voces) {
+      // La hora cambia cada minuto y no se puede grabar: esa respuesta sale solo escrita.
+      if (id === "hora") return callar();
+      grabacion.onended = grabacion.onerror = seguir;
+      grabacion.src = `${voces}${id}.mp3`;
+      grabacion.play().catch(seguir);
+      return;
+    }
+    if (!("speechSynthesis" in window)) return callar();
     const frase = new SpeechSynthesisUtterance(texto);
     frase.lang = idioma === "es" ? "es-PE" : "en-US";
-    const voces = speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith(idioma));
-    frase.voice = voces.find((v) => /natural|neural|google/i.test(v.name)) ?? voces.find((v) => /-(mx|pe|us|419)/i.test(v.lang)) ?? voces[0] ?? null;
+    const disponibles = speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith(idioma));
+    frase.voice = disponibles.find((v) => /natural|neural|google/i.test(v.name)) ?? disponibles.find((v) => /-(mx|pe|us|419)/i.test(v.lang)) ?? disponibles[0] ?? null;
     frase.onend = frase.onerror = seguir;
     speechSynthesis.speak(frase);
     luego(12000, seguir);
@@ -428,7 +442,9 @@ const t = contenido[idioma].novix;
     altavoz.classList.toggle("muda", !conVoz);
     altavoz.title = (conVoz ? altavoz.dataset.callar : altavoz.dataset.hablar)!;
     altavoz.setAttribute("aria-label", altavoz.title);
-    if (!conVoz && "speechSynthesis" in window) speechSynthesis.cancel();
+    if (conVoz) return;
+    grabacion.pause();
+    if ("speechSynthesis" in window) speechSynthesis.cancel();
   });
 
   /* ---------- Música y barras alrededor del orbe ---------- */
@@ -546,7 +562,7 @@ const t = contenido[idioma].novix;
       if (orden) HACER[orden]();
       else orbe?.react("curious");
       dispatchEvent(new Event("ambiente"));
-      if (!callado) pronunciar(respuesta);
+      if (!callado) pronunciar(respuesta, orden ?? "desconocida");
     });
     luego(9000, () => {
       paso(-1);

@@ -131,12 +131,12 @@ const abrir = (enlace: string) => (enlace.startsWith("https") ? enlace : base + 
 </style>
 
 <script>
-  const carrusel = document.querySelector<HTMLElement>(".carrusel")!;
+  const carrusel = document.querySelector<HTMLElement>("#certificados .carrusel")!;
   const tarjetas = [...carrusel.children] as HTMLElement[];
   const centro = (el: HTMLElement) => el.offsetLeft + el.offsetWidth / 2 - carrusel.clientWidth / 2;
   const actual = () => tarjetas.reduce((a, b) => (Math.abs(centro(b) - carrusel.scrollLeft) < Math.abs(centro(a) - carrusel.scrollLeft) ? b : a));
 
-  for (const b of document.querySelectorAll<HTMLButtonElement>("[data-mover]")) {
+  for (const b of document.querySelectorAll<HTMLButtonElement>("#certificados [data-mover]")) {
     b.addEventListener("click", () => {
       // Al llegar al final vuelve a empezar.
       const n = (tarjetas.indexOf(actual()) + Number(b.dataset.mover) + tarjetas.length) % tarjetas.length;
