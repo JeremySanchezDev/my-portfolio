@@ -320,7 +320,10 @@ export async function montar(lienzo: HTMLCanvasElement, ajustes: Ajustes, alPerd
       c.crece += ((enMano ? 1.35 : sobre === hueco ? 1 : 0) - c.crece) * (1 - Math.exp(-dt * 10));
 
       const r = Math.max(hueco.w, hueco.h) * 0.75;
-      const visible = y > -r && y < alto + r;
+      // En el escenario de las áreas solo se dibuja el elegido; al volver, entra girando otra vez.
+      const fuera = hueco.el.closest("[data-fuera]") !== null;
+      if (fuera) c.entra = 0;
+      const visible = !fuera && y > -r && y < alto + r;
       if (visible && listo) c.entra = Math.min(1, c.entra + dt);
       const flota = Math.sin(tiempo * 0.9 + n * 1.9) * Math.min(9, hueco.h * 0.028);
       const llega = rebote(c.entra);

@@ -1,5 +1,5 @@
 /* Reconoce las órdenes de la demostración con reglas sencillas. En la app esto lo decide un modelo de IA. */
-export type Orden = "musica" | "parar" | "colores" | "luces" | "encender" | "saltar" | "hora" | "proyectos" | "desarrollo" | "certificados" | "contacto" | "jeremy" | "saludo";
+export type Orden = "musica" | "parar" | "colores" | "luces" | "encender" | "saltar" | "hora" | "proyectos" | "certificados" | "contacto" | "jeremy" | "saludo";
 
 const REGLAS: [Orden, RegExp][] = [
   ["parar", /\b(para|parar|deten|quita|calla|silencio|stop|quiet|shut)\b/],
@@ -9,7 +9,6 @@ const REGLAS: [Orden, RegExp][] = [
   ["saltar", /\b(fiesta|salta|saltar|baila|mueve|party|jump|dance|shake)\b/],
   ["hora", /\b(hora|time|clock|reloj)\b/],
   ["certificados", /\b(certificad\w*|certificacion\w*|certificat\w*|diplomas?)\b/],
-  ["desarrollo", /\b(desarrollo|despues|next|upcoming)\b/],
   ["proyectos", /\b(proyectos?|trabajos|projects?|tiendas?|intranet|stores?)\b/],
   ["contacto", /\b(contact\w*|correo|escribir\w*|whatsapp|email|hire)\b/],
   ["jeremy", /\b(jeremy|quien|sobre el|who|about)\b/],

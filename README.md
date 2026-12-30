@@ -6,10 +6,12 @@ Mi web personal, en español e inglés: https://jeremysanchezdev.github.io/my-po
 
 ## Qué tiene
 
-- Objetos 3D que cuentan cada parte de mi trabajo: un portátil (frontend), un servidor con su base de datos (backend), un chip (agentes de IA) y un motor (Rust). Cada uno vive en su área: se arrastra, se lanza y hace algo al tocarlo.
-- Mis proyectos: dos [tiendas en 3D](https://github.com/JeremySanchezDev/tiendas-3d) que se ven en movimiento y se abren con un clic, la intranet de Nova Smart y N.O.V.I.X.
+- Un escenario 3D con mis cuatro áreas: un portátil (frontend), un servidor con su base de datos (backend), un chip (agentes de IA) y un motor (Rust). Se eligen con un botón, y cada objeto se arrastra, se lanza y hace algo al tocarlo.
+- Mi stack en una esfera de orbes que se gira con el dedo o el ratón y se filtra por área.
+- Mi experiencia en una línea de tiempo, con lo que hice en cada empleo.
+- Mis proyectos juntos: las [tiendas en 3D](https://github.com/JeremySanchezDev/tiendas-3d) y sus apps móviles, la intranet de Nova Smart y N.O.V.I.X.
 - El orbe real de [N.O.V.I.X](https://github.com/JeremySanchezDev/novix-web), en vivo. Entiende órdenes escritas y controla la página: pone música, cambia los colores o apaga las luces.
-- Mis certificados, con enlace a cada documento.
+- Mis certificados, con enlace a cada documento, y todas las formas de escribirme.
 - Un fondo de color animado que cambia de paleta en cada sección.
 - Un botón para pausar la animación.
 

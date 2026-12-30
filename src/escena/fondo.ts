@@ -16,7 +16,7 @@ export const PALETAS: Record<string, Paleta> = {
   frontend: { base: "#04100f", a: "#00b89a", b: "#0b5a63", c: "#b9d84a", brillo: 0.8 },
   motores: { base: "#0f0610", a: "#8b3dff", b: "#8a1f5a", c: "#ff7a1a", brillo: 0.85 },
   novix: { base: "#120713", a: "#d92c96", b: "#6a1ba6", c: "#ff5a78", brillo: 0.6 },
-  experiencia: { base: "#06100f", a: "#0f9c8c", b: "#1f4d6b", c: "#e2683a", brillo: 0.42 },
+  experiencia: { base: "#080a12", a: "#25346b", b: "#1b2244", c: "#2f4d85", brillo: 0.35 },
   certificados: { base: "#14060c", a: "#ff6a3c", b: "#a3186f", c: "#ffb547", brillo: 0.55 },
   proyectos: { base: "#10060f", a: "#b0246f", b: "#5a1f8a", c: "#ff7a3c", brillo: 0.45 },
   stack: { base: "#130804", a: "#e0561c", b: "#8a1c3e", c: "#ffb547", brillo: 0.45 },

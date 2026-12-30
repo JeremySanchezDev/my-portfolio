@@ -6,7 +6,6 @@ import Cabecera from "../componentes/Cabecera.astro";
 import Capas from "../componentes/Capas.astro";
 import Certificados from "../componentes/Certificados.astro";
 import Contacto from "../componentes/Contacto.astro";
-import Desarrollo from "../componentes/Desarrollo.astro";
 import Experiencia from "../componentes/Experiencia.astro";
 import Novix from "../componentes/Novix.astro";
 import Proyectos from "../componentes/Proyectos.astro";
@@ -70,14 +69,13 @@ const persona = {
     <Cabecera idioma={idioma} />
     <main id="contenido">
       <Capas idioma={idioma} />
+      <Stack idioma={idioma} />
       <Experiencia idioma={idioma} />
       <div id="proyectos">
         <Proyectos idioma={idioma} />
         <Novix idioma={idioma} />
       </div>
       <Certificados idioma={idioma} />
-      <Stack idioma={idioma} />
-      <Desarrollo idioma={idioma} />
       <Contacto idioma={idioma} />
     </main>
   </body>

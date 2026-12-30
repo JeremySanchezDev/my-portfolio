@@ -1,20 +1,29 @@
 ---
+/* El cierre de la página: una tarjeta grande por cada forma de escribirme. */
 import { contenido, enlaces, type Idioma } from "../contenido";
 const { idioma } = Astro.props as { idioma: Idioma };
 const t = contenido[idioma];
 const c = t.contacto;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+/* Lo que se ve bajo cada nombre: el usuario de cada perfil, sacado de su propia dirección. */
+const usuario = (url: string) => url.replace(/\/+$/, "").split("/").pop();
 ---
 
 <section class="cierre" id="contacto" data-paleta="inicio">
-  <div class="texto">
-    <h2>{c.titulo}</h2>
-    <p class="entrada">{c.texto}</p>
-    <div class="acciones">
-      <a class="boton lleno" href={`mailto:${enlaces.correo}`}>{c.correo}</a>
-      <button class="boton" type="button" data-copiar={enlaces.correo} data-hecho={c.copiado}>{c.copiar}</button>
-      <a class="boton" href={`https://wa.me/${enlaces.whatsapp}?text=${encodeURIComponent(c.mensaje)}`}>{c.whatsapp}</a>
-      <a class="boton" href={enlaces.linkedin}>LinkedIn</a>
-      <a class="boton" href={enlaces.github}>GitHub</a>
+  <div class="cuerpo">
+    <div class="texto">
+      <h2>{c.titulo}</h2>
+      <p class="entrada">{c.texto}</p>
+      <ul class="vias">
+        <li class="via correo">
+          <a href={`mailto:${enlaces.correo}`}><b>{c.correo}</b><span>{enlaces.correo}</span></a>
+          <button type="button" data-copiar={enlaces.correo} data-hecho={c.copiado}>{c.copiar}</button>
+        </li>
+        <li class="via"><a href={`https://wa.me/${enlaces.whatsapp}?text=${encodeURIComponent(c.mensaje)}`}><b>{c.whatsapp}</b><span>{c.whatsappTexto}</span></a></li>
+        <li class="via"><a href={enlaces.linkedin}><b>LinkedIn</b><span>{usuario(enlaces.linkedin)}</span></a></li>
+        <li class="via"><a href={enlaces.github}><b>GitHub</b><span>{usuario(enlaces.github)}</span></a></li>
+      </ul>
+      <a class="boton lleno" href={`${base}Jeremy-Sanchez-CV.pdf`} target="_blank">{t.portada.cv}</a>
     </div>
   </div>
   <footer>{t.pie}</footer>
@@ -24,20 +33,81 @@ const c = t.contacto;
   .cierre {
     display: grid;
     grid-template-rows: 1fr auto;
-    min-height: max(62svh, 27rem);
-    padding: 4rem var(--margen) 1.4rem;
+    gap: 1.5rem;
+    min-height: 100svh;
+    padding: 5rem var(--margen) 1.4rem;
   }
-  .texto {
+  .cuerpo {
     position: relative;
     z-index: 2;
+    display: grid;
     align-self: center;
+    width: 100%;
+    max-width: 46rem;
+    margin-inline: auto;
   }
   h2 {
-    font-size: clamp(2.4rem, 7vw, 6rem);
+    font-size: clamp(2.4rem, 6vw, 5rem);
   }
   .entrada {
-    margin: 0.7rem auto 1.7rem;
+    margin: 0.6rem auto 1.4rem;
     color: #f6ecee;
+  }
+  .vias {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 0.7rem;
+    margin-bottom: 1.4rem;
+    text-align: left;
+  }
+  .via {
+    min-width: 0;
+    border: 1px solid var(--linea);
+    border-radius: 16px;
+    background: rgb(10 5 12 / 0.62);
+    transition:
+      translate 0.25s var(--salida),
+      border-color 0.25s;
+  }
+  .via:hover,
+  .via:focus-within {
+    border-color: var(--hielo);
+    translate: 0 -3px;
+  }
+  .via a {
+    display: grid;
+    gap: 0.15rem;
+    padding: 0.9rem 1.1rem;
+    border-radius: 16px;
+    color: inherit;
+    text-decoration: none;
+  }
+  .via b {
+    font: 700 1.2rem / 1.25 var(--titulo);
+  }
+  .via span {
+    overflow-wrap: anywhere;
+    color: var(--bruma);
+    font-size: 1rem;
+  }
+  .correo {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .correo a {
+    flex: 1;
+    min-width: 14rem;
+  }
+  .correo button {
+    min-height: 2.75rem;
+    margin: 0.5rem 0.8rem;
+    padding: 0.3rem 1rem;
+    border: 1px solid var(--linea);
+    border-radius: 99px;
+    background: none;
+    font-weight: 600;
   }
   footer {
     position: relative;
@@ -45,6 +115,21 @@ const c = t.contacto;
     padding-inline: 3rem;
     color: var(--bruma);
     font-size: 1rem;
+  }
+  @media (max-width: 799px) {
+    .cierre {
+      padding-inline: 1rem;
+    }
+    .vias {
+      grid-template-columns: 1fr;
+      gap: 0.5rem;
+    }
+    .via a {
+      padding-block: 0.6rem;
+    }
+    footer {
+      padding-inline: 0;
+    }
   }
 </style>
 

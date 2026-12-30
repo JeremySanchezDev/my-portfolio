@@ -35,24 +35,32 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
   </div>
 </section>
 
-{/* De dos en dos: cada objeto vive solo en su columna. */}
-{
-  [0, 2].map((k) => (
-    <div class="par" data-paleta={k ? "motores" : "frontend"}>
-      {t.capas.slice(k, k + 2).map((c, i) => (
-        <section class:list={["capa", c.id]} id={c.id}>
-          <Hueco class="escenario" objeto={OBJETOS[k + i]} giro={i ? -0.32 : 0.36} etiqueta={c.uso} />
-          <div class="texto">
-            <p class="nombre">{c.etiqueta}</p>
-            <h2>{c.titulo}</h2>
-            <p class="cuerpo">{c.texto}</p>
-            <p class="uso">{c.uso}</p>
-          </div>
-        </section>
+{/* Las cuatro áreas comparten un escenario: se elige una y su objeto entra girando. */}
+<section class="areas" data-paleta="frontend">
+  <div class="pestanas" role="tablist">
+    {t.capas.map((c, k) => (
+      <button type="button" role="tab" class={c.id} id={`ver-${c.id}`} aria-controls={c.id} aria-selected={k === 0 ? "true" : "false"} tabindex={k === 0 ? 0 : -1}>{c.etiqueta}</button>
+    ))}
+  </div>
+  <div class="tablado">
+    <div class="sitio">
+      {t.capas.map((c, k) => (
+        <div class="objeto" data-fuera={k === 0 ? undefined : ""}>
+          <Hueco class="escenario" objeto={OBJETOS[k]} giro={0.36} etiqueta={c.uso} />
+        </div>
       ))}
     </div>
-  ))
-}
+    <div class="textos">
+      {t.capas.map((c, k) => (
+        <div class:list={["capa", c.id]} id={c.id} role="tabpanel" aria-labelledby={`ver-${c.id}`} data-fuera={k === 0 ? undefined : ""}>
+          <h2>{c.titulo}</h2>
+          <p class="cuerpo">{c.texto}</p>
+          <p class="uso">{c.uso}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
 
 <style>
   .fondo {
@@ -185,84 +193,128 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
     line-height: 1.45;
     text-wrap: pretty;
   }
-  .par {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: clamp(1.5rem, 4vw, 4rem);
-    max-width: 88rem;
+  .areas {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1.5rem;
+    max-width: 80rem;
+    min-height: 100svh;
     margin-inline: auto;
-    padding: 4.5rem var(--margen) 2rem;
+    padding: 4.5rem var(--margen) 1.5rem;
+  }
+  .frontend {
+    --color: var(--cian);
+  }
+  .backend {
+    --color: var(--verde);
+  }
+  .agentes {
+    --color: var(--violeta);
+  }
+  .rust {
+    --color: var(--ambar);
+  }
+  .pestanas {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+  .pestanas button {
+    min-height: 3rem;
+    padding: 0.4rem 1.3rem;
+    border: 1.5px solid color-mix(in srgb, var(--color) 55%, transparent);
+    border-radius: 99px;
+    background: rgb(10 5 12 / 0.6);
+    font-weight: 600;
+  }
+  .pestanas [aria-selected="true"] {
+    border-color: var(--color);
+    background: var(--color);
+    color: var(--noche);
+  }
+  .tablado {
+    display: grid;
+    grid-template-columns: 7fr 5fr;
+    align-items: center;
+    gap: 2rem;
+  }
+  .sitio,
+  .textos {
+    display: grid;
+    min-width: 0;
+  }
+  .sitio {
+    height: clamp(16rem, 62svh, 34rem);
+  }
+  .objeto,
+  .capa {
+    grid-area: 1 / 1;
+    min-width: 0;
+    min-height: 0;
+  }
+  [data-fuera] {
+    visibility: hidden;
   }
   .capa {
     position: relative;
     z-index: 2;
-    display: grid;
-    grid-template-rows: clamp(15rem, 40svh, 22rem) auto;
-    gap: 1rem;
-    align-content: start;
-    min-width: 0;
+    align-self: center;
   }
-  .capa :global(.escenario) {
-    max-width: 34rem;
-    margin-inline: auto;
+  .capa:not([data-fuera]) {
+    animation: llega 0.5s var(--salida) both;
   }
-  @media (max-width: 899px) {
-    .par {
-      grid-template-columns: 1fr;
-      gap: 4rem;
-      padding-top: 3.5rem;
+  @keyframes llega {
+    from {
+      opacity: 0;
+      translate: 1.5rem 0;
     }
-    .capa {
-      grid-template-rows: clamp(13rem, 32svh, 20rem) auto;
-    }
-  }
-  .texto {
-    position: relative;
-    z-index: 2;
-    max-width: 36rem;
-    margin-inline: auto;
-    --color: var(--cian);
-  }
-  .texto::before {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    inset: -2.5rem -3rem -3rem;
-    background: radial-gradient(closest-side, rgb(12 6 14 / 0.72), rgb(12 6 14 / 0.42) 60%, transparent);
-  }
-  .backend .texto {
-    --color: var(--verde);
-  }
-  .agentes .texto {
-    --color: var(--violeta);
-  }
-  .rust .texto {
-    --color: var(--ambar);
-  }
-  .nombre {
-    color: var(--color);
-    font: 600 var(--t-m) / 1.2 var(--texto);
   }
   .capa h2 {
-    margin: 0.3rem 0 0.7rem;
+    margin-bottom: 0.8rem;
+    color: var(--hielo);
     font: 700 clamp(1.9rem, 1.4rem + 1.5vw, 2.8rem) / 1.08 var(--titulo);
   }
-  .backend h2 {
+  .capa.backend h2 {
     font: 800 clamp(1.6rem, 1.15rem + 1.25vw, 2.3rem) / 1.14 var(--nombre);
   }
-  .agentes h2 {
+  .capa.agentes h2 {
     font: italic 600 clamp(2.1rem, 1.5rem + 1.7vw, 3.1rem) / 1.05 var(--idioma);
   }
-  .rust h2 {
+  .capa.rust h2 {
     font: 800 clamp(2.4rem, 1.7rem + 2vw, 3.7rem) / 0.98 var(--maquina);
     letter-spacing: 0;
   }
   .cuerpo {
-    max-width: 36rem;
-    margin-inline: auto;
     color: #f0e6ea;
     font-size: clamp(1.08rem, 1rem + 0.3vw, 1.2rem);
     line-height: 1.45;
+  }
+  @media (max-width: 899px) {
+    .areas {
+      justify-content: flex-start;
+      gap: 1rem;
+      padding-inline: 1rem;
+    }
+    .pestanas button {
+      min-height: 2.75rem;
+      padding-inline: 0.9rem;
+      font-size: 0.98rem;
+    }
+    .tablado {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1rem;
+    }
+    .sitio {
+      height: clamp(13rem, 38svh, 20rem);
+    }
+    .capa {
+      align-self: start;
+    }
   }
   @media (max-width: 899px) {
     .portada {
@@ -306,6 +358,28 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
     }
   }
   letrasElasticas(document.querySelector<HTMLElement>("h1")!);
+
+  /* ---------- Las cuatro áreas ---------- */
+  const pestanas = [...document.querySelectorAll<HTMLButtonElement>(".pestanas [role=tab]")];
+  const objetos = [...document.querySelectorAll<HTMLElement>(".sitio .objeto")];
+  function elegir(n: number) {
+    pestanas.forEach((b, k) => {
+      b.setAttribute("aria-selected", String(k === n));
+      b.tabIndex = k === n ? 0 : -1;
+      objetos[k].toggleAttribute("data-fuera", k !== n);
+      document.getElementById(b.getAttribute("aria-controls")!)!.toggleAttribute("data-fuera", k !== n);
+    });
+  }
+  pestanas.forEach((b, k) => {
+    b.addEventListener("click", () => elegir(k));
+    b.addEventListener("keydown", (e) => {
+      const a = { ArrowRight: k + 1, ArrowLeft: k - 1 }[e.key];
+      if (a === undefined) return;
+      const n = (a + pestanas.length) % pestanas.length;
+      elegir(n);
+      pestanas[n].focus();
+    });
+  });
 
   // Primero se pinta el texto. El 3D espera a que ese pintado esté en pantalla,
   // porque abrir WebGL ocupa la GPU y lo retrasaría.

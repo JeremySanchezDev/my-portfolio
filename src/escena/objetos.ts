@@ -21,7 +21,6 @@ import {
   Vector2,
 } from "three";
 import { AMBAR, CIAN, bloque, capaAgentes, capaWeb, engranaje, limitar, luz, materia, pintar, poner, suave, unir, type Punto } from "./piezas";
-import { teclado } from "./teclado";
 
 export interface Objeto {
   grupo: Group;
@@ -395,5 +394,5 @@ export function obra(): Objeto {
   };
 }
 
-export const FABRICA = { portatil, datos, chip, motor, obra, teclado } as const;
+export const FABRICA = { portatil, datos, chip, motor, obra } as const;
 export type NombreObjeto = keyof typeof FABRICA;

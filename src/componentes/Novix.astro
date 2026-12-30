@@ -6,9 +6,10 @@ const { idioma } = Astro.props as { idioma: Idioma };
 const t = contenido[idioma].novix;
 ---
 
-<section class="bloque novix" id="novix" data-paleta="novix">
+<dialog class="novix" id="novix" aria-labelledby="novix-titulo" closedby="any">
   <div class="centro">
-    <h3>{t.titulo}</h3>
+    <form method="dialog" class="cerrar"><button class="boton" autofocus>{contenido[idioma].proyectos.novix.cerrar}</button></form>
+    <h2 id="novix-titulo">{t.titulo}</h2>
     <p class="entrada">{t.texto}</p>
 
     <div class="demo">
@@ -56,14 +57,37 @@ const t = contenido[idioma].novix;
     </div>
     </div>
   </div>
-</section>
+</dialog>
 
 <style>
   .novix {
     --acento: var(--rosa);
+    width: min(74rem, 96vw);
+    max-width: none;
+    max-height: 92svh;
+    margin: auto;
+    padding: 1rem clamp(1rem, 3vw, 2.5rem) 2rem;
+    border: 1px solid var(--linea);
+    border-radius: 16px;
+    background: rgb(18 7 19 / 0.94);
+    color: var(--hielo);
+    text-align: center;
+    overscroll-behavior: contain;
   }
-  h3 {
-    font: 800 clamp(2.4rem, 6vw, 5rem) / 1.1 var(--nombre);
+  .novix::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+    background: rgb(0 0 0 / 0.6);
+  }
+  .cerrar {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    justify-content: flex-end;
+  }
+  h2 {
+    font: 800 clamp(2rem, 4vw, 3rem) / 1.1 var(--nombre);
     letter-spacing: 0;
   }
   .entrada {
@@ -303,23 +327,6 @@ const t = contenido[idioma].novix;
     width: 100%;
     height: auto; /* las esquinas ya vienen redondeadas en la imagen */
   }
-  /* La captura se levanta de la mesa mientras se baja por la página. */
-  @supports (animation-timeline: view()) {
-    .marco :global(img) {
-      transform-origin: 50% 100%;
-      /* Propiedades sueltas: juntas en «animation», el compresor crea una abreviatura que los navegadores ignoran. */
-      animation-name: levantar;
-      animation-timing-function: linear;
-      animation-fill-mode: both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 48%;
-    }
-    @keyframes levantar {
-      from {
-        transform: rotateX(46deg) scale(0.86);
-      }
-    }
-  }
   @media (max-width: 560px) {
     .hablar {
       flex-wrap: wrap;
@@ -359,7 +366,7 @@ const t = contenido[idioma].novix;
 
   const raiz = document.documentElement;
   const $ = <T extends Element>(q: string) => document.querySelector<T>(q)!;
-  const seccion = $<HTMLElement>("#novix");
+  const seccion = $<HTMLDialogElement>("#novix");
   const casa = $<HTMLElement>("#novix .orbe");
   const escala = $<HTMLElement>("#novix .escala");
   const lienzo = $<HTMLCanvasElement>("#orbe");
@@ -479,7 +486,11 @@ const t = contenido[idioma].novix;
   }
 
   /* ---------- Lo que hace cada herramienta ---------- */
-  const irA = (id: string) => luego(1100, () => document.getElementById(id)!.scrollIntoView());
+  const irA = (id: string) =>
+    luego(1100, () => {
+      seccion.close();
+      document.getElementById(id)!.scrollIntoView();
+    });
   const luces = (si: boolean) => {
     ambiente.luzMeta = si ? 1 : 0;
     rotular("luces", si ? "luces" : "encender");
@@ -507,7 +518,6 @@ const t = contenido[idioma].novix;
     certificados: () => irA("certificados"),
     contacto: () => irA("contacto"),
     proyectos: () => irA("proyectos"),
-    desarrollo: () => irA("desarrollo"),
     saludo: () => orbe?.react("happy"),
   };
 
@@ -636,5 +646,12 @@ const t = contenido[idioma].novix;
       { threshold: 0.7 },
     ).observe(casa);
   }
-  addEventListener("escena-lista", () => preparar(), { once: true });
+  // El orbe se prepara la primera vez que se abre la ventana; al cerrarla, todo se calla.
+  seccion.addEventListener("abrir-novix", () => preparar());
+  seccion.addEventListener("close", () => {
+    calmar();
+    sonar(false);
+    paso(-1);
+    decir(invitacion);
+  });
 </script>
